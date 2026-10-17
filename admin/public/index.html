@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Batik Astina</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-isi">
+        <div>
+          <span class="bar-tag">ADMIN</span>
+          <h1 class="bar-judul">Batik Astina</h1>
+        </div>
+        <button id="tombol-terbit" class="btn btn-utama" disabled>Terkadang simpan &amp; terbitkan</button>
+      </div>
+      <div id="status" class="status">Memuat katalog…</div>
+    </header>
+
+    <main class="isi">
+      <p class="petunjuk">
+        Ubah data di bawah, lalu tekan <b>Simpan &amp; terbitkan</b>. Situs di-update otomatis dalam ±1–2 menit.
+        Riwayat perubahan tersimpan otomatis (bisa dibatalkan lewat git).
+      </p>
+      <p class="petunjuk petunjuk-kecil">
+        Sembunyikan warna yang sudah sold-out tanpa menghapus foto. Foto baru: upload dari HP, nama berkas = warna
+        (mis. <code>sage.jpg</code>).
+      </p>
+      <div id="daftar-produk"></div>
+
+      <section class="kartu kartu-baru">
+        <h2 class="kartu-judul">Tambah model baru</h2>
+        <div class="baris">
+          <label>Nama model <input id="iled-nama" class="input" placeholder="mis. Kencana" /></label>
+          <label>Slug (URL) <input id="iled-slug" class="input" placeholder="otomatis dari nama" /></label>
+          <button id="tombol-tambah" class="btn">Tambah</button>
+        </div>
+      </section>
+    </main>
+
+    <template id="tpl-produk">
+      <section class="kartu" data-kartu>
+        <div class="kartu-atas">
+          <a class="kartu-nama" data-nama-link></a>
+          <label class="toggle">
+            <input type="checkbox" data-aktif />
+            <span>Tampil di situs</span>
+          </label>
+        </div>
+        <div class="baris">
+          <label class="medan">Nama <input class="input" data-nama /></label>
+          <label class="medan">Harga (Rp) <input class="input input-harga" type="number" min="0" step="1000" /></label>
+          <div class="medan medan-harga"><span data-harga-tampil></span></div>
+        </div>
+        <div class="blok-warna"></div>
+        <div class="blok-foto-baru"></div>
+        <label class="unggah">
+          <input type="file" accept="image/*" multiple data-berkas />
+          <span>+ Upload foto baru (nama berkas = nama warna)</span>
+        </label>
+      </section>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

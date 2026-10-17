@@ -1,0 +1,98 @@
+/* Admin Batik Astina — piramidan kecil, sadar HP dulu. */
+:root {
+  --krem: #f8f5ee;
+  --ink: #202820;
+  --hutan: #244536;
+  --tanah: #a75d3d;
+  --emas: #c19b61;
+  --pasir: #e9e1d2;
+  --ruang: clamp(12px, 3vw, 28px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--krem);
+  color: var(--ink);
+  font: 14px/1.6 "Manrope", system-ui, sans-serif;
+  padding-bottom: 90px;
+}
+
+.bar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--hutan); color: #fff;
+  padding: 10px var(--ruang);
+  box-shadow: 0 2px 14px rgba(32, 40, 32, .25);
+}
+.bar-isi { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 900px; margin: 0 auto; }
+.bar-tag { font-size: 9px; letter-spacing: .3em; opacity: .65; text-transform: uppercase; display: block; }
+.bar-judul { font: 600 20px "Cormorant Garamond", serif; margin: 0; letter-spacing: .05em; }
+.status { max-width: 900px; margin: 6px auto 0; font-size: 11px; opacity: .85; min-height: 1.4em; }
+.status.error { color: #ffd7d7; font-weight: 600; }
+
+.isi { max-width: 900px; margin: 0 auto; padding: var(--ruang); }
+.petunjuk { margin: 0 0 6px; }
+.petunjuk-kecil { color: #6b6b5f; font-size: 12px; margin-bottom: 14px; }
+.petunjuk code { background: var(--pasir); padding: 1px 5px; border-radius: 3px; }
+
+.kartu {
+  background: #fff; border: 1px solid rgba(32, 40, 32, .1);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+}
+.kartu-baru { border-style: dashed; }
+.kartu-atas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.kartu-nama { font: 600 19px "Cormorant Garamond", serif; color: var(--ink); text-decoration: none; }
+.kartu-judul { font: 600 19px "Cormorant Garamond", serif; margin: 2px 0 10px; }
+.kartu.mati { opacity: .55; }
+.kartu[aria-busy]::after { content: " menggabung-berkas…"; font-size: 11px; color: #8a8a7d; }
+
+.baris { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.medan { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #6b6b5f; }
+.medan-harga { font: 600 15px var(--hutan); color: var(--hutan); padding-bottom: 7px; }
+.medan-harga:empty { display: none; }
+
+.input {
+  border: 1px solid rgba(32, 40, 32, .25); background: var(--krem);
+  padding: 8px 10px; border-radius: 6px; font: inherit; color: var(--ink); min-width: 0;
+}
+.input:focus { outline: 2px solid var(--emas); outline-offset: -1px; }
+.input-harga { width: 110px; }
+
+.btn {
+  border: 1px solid rgba(32, 40, 32, .35); background: transparent; color: var(--ink);
+  padding: 9px 14px; border-radius: 6px; font: 600 12px inherit;
+  letter-spacing: .04em; cursor: pointer;
+}
+.btn:hover { border-color: var(--hutan); color: var(--hutan); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn-utama { background: var(--hutan); border-color: var(--hutan); color: #fff; }
+.btn-utama:not(:disabled):hover { background: var(--ink); color: #fff; }
+.btn-kecil { padding: 5px 9px; font-size: 11px; }
+
+.toggle { display: flex; gap: 6px; align-items: center; font-size: 12px; white-space: nowrap; }
+.toggle input { width: 17px; height: 17px; accent-color: var(--hutan); }
+
+.blok-warna { display: flex; flex-wrap: wrap; gap: 7px; margin: 6px 0 4px; }
+.warna { display: flex; align-items: center; gap: 6px; border: 1px solid rgba(32, 40, 32, .16); padding: 4px 9px 4px 6px; border-radius: 999px; font-size: 12px; }
+.warna.on { border-color: var(--hutan); background: rgba(36, 69, 54, .06); }
+.warna .titik { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(32, 40, 32, .2); }
+.warna input { display: none; }
+.warna.on input + .nama-warna::after { content: "·"; margin-left: 2px; }
+.warna input:not(:checked) ~ .titik { filter: grayscale(1) opacity(.45); }
+.warna input:not(:checked) + .nama-warna { text-decoration: line-through; opacity: .55; }
+.nama-warna { cursor: pointer; }
+.blok-warna .kosong { color: #9a9a8d; font-size: 12px; }
+
+.blok-foto-baru { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.foto-baru { position: relative; }
+.foto-baru img { width: 62px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(32,40,32,.15); display: block; }
+.foto-baru b { position: absolute; left: 2px; bottom: 2px; background: rgba(36,69,54,.85); color: #fff; font-size: 8px; padding: 1px 4px; border-radius: 3px; }
+.foto-baru button { position: absolute; top: -5px; right: -5px; width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--tanah); color: #fff; font: 700 10px/18px sans-serif; cursor: pointer; }
+
+.unggah { display: inline-flex; margin-top: 10px; }
+.unggah input { display: none; }
+.unggah span { border: 1px dashed rgba(32, 40, 32, .35); color: #6b6b5f; padding: 8px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.unggah:hover span { border-color: var(--hutan); color: var(--hutan); }
+
+/* Toast angka melayang */
+#toast { position: fixed; inset: auto 16px 16px auto; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 12px; display: none; }
+#toast.tampak { display: block; }
