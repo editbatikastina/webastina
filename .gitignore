@@ -10,3 +10,6 @@ dist/
 # os
 Thumbs.db
 .DS_Store
+
+# wrangler local state
+admin/.wrangler/
