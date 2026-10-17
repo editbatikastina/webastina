@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import katalogJson from '../data/katalog.json';
 
 /** Satu varian warna dari sebuah produk. */
 export interface VariantFoto {
@@ -18,11 +19,30 @@ export interface Produk {
 }
 
 /**
- * Harga seragam sampai panel admin siap (lihat issue GitHub).
- * Data terverifikasi sebelumnya: Almina Rp85.000 & Lukis Rp100.000 di marketplace;
- * pemilik memutuskan harga web Rp100.000 untuk semua model.
+ * Fallback harga seragam kalau `katalog.json` tidak punya `hargaDefault`.
+ * Harga per model sekarang diatur di `src/data/katalog.json`
+ * (diedit lewat admin nanti — issue #7).
  */
 export const HARGA = 100000;
+
+/** Satu baris metadata produk di `src/data/katalog.json`; semua kecuali `slug` opsional. */
+interface MetaKatalog {
+  slug: string;
+  nama?: string;
+  urut?: number;
+  harga?: number;
+  aktif?: boolean;
+  warnaSembunyi?: string[];
+}
+
+interface DokKatalog {
+  hargaDefault?: number;
+  produk?: MetaKatalog[];
+}
+
+const DOK = katalogJson as unknown as DokKatalog;
+/** Metadata per slug; berkas ini yang ditulis admin saat "Publikasikan". */
+const META = new Map<string, MetaKatalog>(DOK.produk?.map((e) => [e.slug, e]) ?? []);
 
 export const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
 
@@ -53,8 +73,9 @@ export function labelWarna(slug: string): string {
  * `src/assets/products/`: folder `NN-nama` = satu produk, nama berkas =
  * satu varian warna. Menambah produk = menambah folder foto, tanpa daftar manual.
  *
- * Produk dengan beberapa folder (mis. `03-jogja` + `12-jogja`) digabung:
- * warna yang sama mengambil foto dari folder bernomor lebih kecil.
+ * Produk dengan beberapa folder bernama sama digabung (urut = nomor folder
+ * terkecil), lalu overlay `katalog.json` bisa menata ulang urutan, harga,
+ * mematikan produk, atau menyembunyikan warna — tanpa menyentuh foto.
  */
 const berkas = import.meta.glob<{ default: ImageMetadata }>('../assets/products/*/*.jpg', {
   eager: true,
@@ -80,9 +101,29 @@ export function getProduk(): Produk[] {
     kumpulan.set(slug, entri);
   }
 
+  // Overlay metadata katalog.json: nama, urutan, harga per model, produk di-
+  // matikan (`aktif: false`), warna disembunyikan (`warnaSembunyi`) — tanpa
+  // menyentuh foto. Inilah titik tukar adaptor nanti (mode file / scalev).
   return [...kumpulan.entries()]
-    .sort(([a, ea], [b, eb]) => ea.urut - eb.urut || a.localeCompare(b))
-    .map(([slug, { warna }]) => ({ slug, nama: labelWarna(slug), harga: HARGA, foto: [...warna.values()] }));
+    .filter(([slug]) => META.get(slug)?.aktif !== false)
+    .map(([slug, { urut, warna }]) => {
+      const meta = META.get(slug);
+      const sembunyi = new Set(meta?.warnaSembunyi ?? []);
+      const foto = [...warna.values()].filter((v) => !sembunyi.has(v.slugWarna));
+      return {
+        slug,
+        urut: meta?.urut ?? urut,
+        p: {
+          slug,
+          nama: meta?.nama ?? labelWarna(slug),
+          harga: meta?.harga ?? DOK.hargaDefault ?? HARGA,
+          foto,
+        } as Produk,
+      };
+    })
+    .filter(({ p }) => p.foto.length > 0)
+    .sort((a, b) => a.urut - b.urut || a.slug.localeCompare(b.slug))
+    .map(({ p }) => p);
 }
 
 /** Foto satu produk; warna pertama bila `slugWarna` tidak diberikan. */
