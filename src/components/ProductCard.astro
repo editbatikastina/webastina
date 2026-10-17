@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import { rupiah, warnaHex, type Produk } from '../data/products';
+
+interface Props {
+  p: Produk;
+}
+
+const { p } = Astro.props;
+const ditampilkan = p.foto.slice(0, 6);
+const sisa = p.foto.length - ditampilkan.length;
+---
+
+<a
+  href={`/produk/${p.slug}/`}
+  class="group block bg-white p-3 shadow-soft transition hover:-translate-y-0.5"
+  data-produk
+  data-nama={`${p.nama} ${p.slug}`.toLowerCase()}
+  data-warna={p.foto.map((f) => f.slugWarna).join(' ')}
+>
+  <div class="relative aspect-square overflow-hidden bg-sand">
+    <Image
+      src={p.foto[0].src}
+      alt={`Kaftan ${p.nama} warna ${p.foto[0].warna}`}
+      width={720}
+      format="webp"
+      loading="lazy"
+      class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+    />
+  </div>
+  <div class="flex items-start justify-between gap-3 px-1 pt-3">
+    <div>
+      <h3 class="font-serif text-[21px] font-semibold leading-tight">{p.nama}</h3>
+      <p class="text-[10px] uppercase tracking-[.12em] text-ink/50">{p.foto.length} warna</p>
+    </div>
+    <p class="pt-0.5 text-[13px] font-semibold text-forest">{rupiah(p.harga)}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-2.5">
+    {
+      ditampilkan.map((f) => (
+        <span class="h-3.5 w-3.5 rounded-full border border-ink/15" style={`background:${warnaHex(f.slugWarna)}`} title={f.warna} />
+      ))
+    }
+    {sisa > 0 && <span class="text-[10px] text-ink/45">+{sisa}</span>}
+  </div>
+</a>

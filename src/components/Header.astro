@@ -1,0 +1,49 @@
+---
+const nav = [
+  { href: '/', label: 'Beranda' },
+  { href: '/katalog/', label: 'Koleksi' },
+  { href: '/#cerita', label: 'Cerita Kami' },
+  { href: '/#kontak', label: 'Hubungi' },
+];
+---
+
+<div class="bg-forest px-4 py-2 text-center text-[10px] uppercase tracking-[.18em] text-cream sm:text-[11px]">
+  Karya Pekalongan · gaya yang terasa dekat
+</div>
+
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-cream/95 backdrop-blur">
+  <div class="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-10">
+    <button id="tombol-nav" class="md:hidden" aria-label="Buka navigasi" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+
+    <a href="/" class="flex items-center gap-3 text-ink no-underline">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full border border-gold font-serif text-[22px] text-forest">A</span>
+      <span>
+        <span class="block font-serif text-[23px] font-semibold leading-none tracking-[.04em]">BATIK ASTINA</span>
+        <span class="mt-1 block text-[8px] uppercase tracking-[.3em] text-ink/60">Pekalongan · Indonesia</span>
+      </span>
+    </a>
+
+    <nav
+      id="nav"
+      class="absolute inset-x-0 top-[76px] hidden flex-col gap-5 border-b border-ink/10 bg-cream p-5 text-[11px] uppercase tracking-[.12em] md:static md:flex md:flex-row md:items-center md:gap-9 md:border-0 md:bg-transparent md:p-0"
+    >
+      {nav.map((item) => <a class="hover:text-clay" href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <a href="/katalog/" class="flex items-center gap-2 border-b border-ink/30 pb-1 text-[11px] uppercase tracking-[.1em] hover:border-forest hover:text-forest">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+      Katalog
+    </a>
+  </div>
+</header>
+
+<script>
+  const tombol = document.getElementById('tombol-nav');
+  const nav = document.getElementById('nav');
+  tombol?.addEventListener('click', () => {
+    const terbuka = !nav?.classList.toggle('hidden');
+    tombol.setAttribute('aria-expanded', String(terbuka));
+  });
+</script>
