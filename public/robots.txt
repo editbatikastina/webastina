@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+# URL harus sama dengan `site` di astro.config.mjs (issue #3).
+Sitemap: https://webastina.pages.dev/sitemap-index.xml

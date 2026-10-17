@@ -24,6 +24,9 @@ const META_VERIFIKASI = '';
 
 /* og:image aktif setelah `site` diset di astro.config.mjs (saat deploy). */
 const ogGambar = Astro.site ? new URL('og.jpg', Astro.site).href : null;
+/* URL kanonik halaman ini —_absolut_, syarat benar-benar_;
+   `Astro.url` sudah absolut saat `site` diset. */
+const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
 ---
 
 <!doctype html>
@@ -35,6 +38,8 @@ const ogGambar = Astro.site ? new URL('og.jpg', Astro.site).href : null;
     <meta name="generator" content={Astro.generator} />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
+    <link rel="canonical" href={kanonik} />
+    <meta property="og:url" content={kanonik} />
     <meta property="og:title" content={judul} />
     <meta property="og:description" content={deskripsi} />
     <meta property="og:type" content="website" />
