@@ -13,6 +13,17 @@ const {
 
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f8f5ee' stroke='%23c19b61' stroke-width='3'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='32' fill='%23244536' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E";
+
+/**
+ * Slot integrasi Meta (issue #6). Kosong = tidak dirender sama sekali
+ * (nol berat, nol error console). Diisi saat akun Meta Business siap,
+ * tanpa menyentuh halaman mana pun.
+ */
+const META_PIXEL_ID = '';
+const META_VERIFIKASI = '';
+
+/* og:image aktif setelah `site` diset di astro.config.mjs (saat deploy). */
+const ogGambar = Astro.site ? new URL('og.jpg', Astro.site).href : null;
 ---
 
 <!doctype html>
@@ -29,6 +40,9 @@ const favicon =
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Batik Astina" />
     <meta property="og:locale" content="id_ID" />
+    {ogGambar && <meta property="og:image" content={ogGambar} />}
+    {ogGambar && <meta name="twitter:card" content="summary_large_image" />}
+    {META_VERIFIKASI && <meta name="facebook-domain-verification" content={META_VERIFIKASI} />}
     <link rel="icon" href={favicon} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,6 +50,13 @@ const favicon =
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    {META_PIXEL_ID && (
+      <script is:inline define:vars={{ META_PIXEL_ID }}>
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', META_PIXEL_ID);
+        fbq('track', 'PageView');
+      </script>
+    )}
   </head>
   <body class="bg-cream font-sans text-ink antialiased">
     <slot />

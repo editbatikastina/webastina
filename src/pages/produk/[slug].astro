@@ -5,6 +5,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import { getProduk, rupiah, warnaHex, type Produk } from '../../data/products';
+import { linkWa, NOMOR_WA } from '../../data/toko';
 
 export async function getStaticPaths() {
   const semua = getProduk();
@@ -85,11 +86,20 @@ const { p, tetangga } = Astro.props;
         <div class="mt-10 border-t border-ink/10 pt-8">
           <div class="mb-3 text-[10px] uppercase tracking-[.18em] text-ink/50">Pesan lewat kanal resmi</div>
           <div class="flex flex-wrap gap-3">
-            <a class="bg-forest px-6 py-4 text-[10px] uppercase tracking-[.14em] text-white hover:bg-ink" href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer">Tokopedia ↗</a>
+            <a
+              id="tombol-wa"
+              href={linkWa(`Halo Batik Astina! Saya mau pesan ${p.nama} warna ${p.foto[0]!.warna}. Masih ada stok?`)}
+              data-produk-nama={p.nama}
+              data-wa-base={`https://wa.me/${NOMOR_WA}`}
+              target="_blank"
+              rel="noreferrer"
+              class="bg-forest px-6 py-4 text-[10px] uppercase tracking-[.14em] text-white hover:bg-ink"
+            >WhatsApp ↗</a>
+            <a class="border border-ink/25 px-6 py-4 text-[10px] uppercase tracking-[.14em] hover:border-forest" href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer">Tokopedia ↗</a>
             <a class="border border-ink/25 px-6 py-4 text-[10px] uppercase tracking-[.14em] hover:border-forest" href="https://shopee.co.id/elrumycollection" target="_blank" rel="noreferrer">Shopee (El-Rumy Collection) ↗</a>
           </div>
           <p class="mt-4 max-w-[420px] text-[11px] leading-6 text-ink/55">
-            Ketersediaan warna dan ukuran bisa berubah tiap hari — cek halaman marketplace sebelum memesan.
+            Cara tercepat: pilih warna di atas, lalu tap WhatsApp — pesan sudah menyebut model &amp; warna yang kamu pilih.
           </p>
         </div>
 
@@ -117,6 +127,7 @@ const { p, tetangga } = Astro.props;
 <script>
   const tombol = [...document.querySelectorAll<HTMLButtonElement>('[data-ganti-warna]')];
   const label = document.getElementById('label-warna');
+  const wa = document.getElementById('tombol-wa');
   for (const b of tombol) {
     b.addEventListener('click', () => {
       const target = b.dataset.gantiWarna;
@@ -129,6 +140,10 @@ const { p, tetangga } = Astro.props;
       }
       if (label && b.dataset.warnaLabel) {
         label.textContent = b.dataset.warnaLabel;
+      }
+      if (wa) {
+        const teks = `Halo Batik Astina! Saya mau pesan ${wa.dataset.produkNama ?? 'kaftan'} warna ${b.dataset.warnaLabel ?? ''}. Masih ada stok?`;
+        wa.href = `${wa.dataset.waBase}?text=${encodeURIComponent(teks)}`;
       }
     });
   }

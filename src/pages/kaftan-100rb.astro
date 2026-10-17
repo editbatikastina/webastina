@@ -1,0 +1,150 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getProduk, foto, rupiah, HARGA, type Produk } from '../data/products';
+import { linkWa } from '../data/toko';
+
+const semua = getProduk();
+const jumlahModel = semua.length;
+const jumlahWarna = semua.reduce((n, p) => n + p.foto.length, 0);
+const deskripsiLp = `Semua model kaftan & gamis batik Pekalongan Rp100.000. Rayon santung adem & jatuh, ${jumlahWarna} pilihan warna. Pesan langsung lewat WhatsApp — dijawab pengelola toko.`;
+
+// Model galeri landing — foto-foto yang terverifikasi bersih (lihat issue #2).
+const urutanUnggulan = ['almina', 'pamela', 'madina', 'lukis', 'sonya', 'polkadot', 'claudya', 'kirania'];
+const unggulan = urutanUnggulan
+  .map((s) => semua.find((p) => p.slug === s))
+  .filter((p): p is Produk => p != null);
+
+const heroImg = foto('pamela', 'sage') ?? semua[0]!.foto[0]!.src;
+
+const pesanUtama =
+  'Halo Batik Astina! Saya mau pesan kaftan Rp100.000. Boleh lihat list model & warna yang masih tersedia?';
+const waUtama = linkWa(pesanUtama);
+const waTutup = linkWa('Halo Batik Astina! Saya mau pesan kaftan. Masih ada stok ya?');
+---
+
+<Base judul="Kaftan Batik Pekalongan Rp100.000 — Pesan via WhatsApp | Batik Astina" deskripsi={deskripsiLp}>
+  <Header />
+  <main>
+    <!-- Hero -->
+    <section class="mx-auto max-w-[1440px] px-5 pb-12 pt-7 md:px-10 md:pb-16 md:pt-10">
+      <div class="relative grid overflow-hidden bg-[#eee8dc] lg:min-h-[540px] lg:grid-cols-[1.02fr_.98fr]">
+        <div class="reveal relative z-10 flex flex-col justify-center px-7 py-10 md:px-16 md:py-14">
+          <div class="mb-6 flex items-center gap-3 text-[10px] uppercase tracking-[.22em] text-clay">
+            <span class="h-px w-8 bg-clay"></span>
+            <span>Langsung dari Pekalongan · tanpa perantara</span>
+          </div>
+          <h1 class="max-w-[540px] font-serif text-[46px] font-medium leading-[.94] md:text-[66px]">
+            Kaftan batik,<br /><em class="text-forest">satu harga:</em> {rupiah(HARGA)}.
+          </h1>
+          <p class="mt-6 max-w-[430px] text-[13px] leading-7 text-ink/70 md:text-[14px]">
+            {jumlahModel} model batik gaya pesisir Pekalongan dan {jumlahWarna} pilihan warna. Harga sama semua —
+            tap tombol, chat, beres.
+          </p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a
+              href={waUtama}
+              target="_blank"
+              rel="noreferrer"
+              class="flex items-center justify-center gap-3 bg-forest px-7 py-4 text-[10px] uppercase tracking-[.16em] text-white transition hover:bg-ink"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.1 8.1 0 0 1-4.2-1.2l-.5-.3-3 .8.8-2.9-.3-.5A8.2 8.2 0 0 1 12 3.8Zm-3.6 3.9c-.2 0-.5 0-.7.4-.7.9-1 1.9-.7 3 .7 2.3 2.4 4.5 4.4 5.8 1 .7 2.3 1.2 3.3 1.2.6 0 1.3-.3 1.6-.9.2-.4.4-1 .3-1.2 0-.2-.2-.3-.4-.4l-1.6-.8c-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1a10 10 0 0 1-4.5-4c-.1-.2-.1-.3 0-.5l.6-.7c.2-.2.2-.4.1-.6l-.7-1.6c-.2-.4-.3-.4-.5-.4h-.4Z"/></svg>
+              <span>Pesan via WhatsApp</span>
+            </a>
+            <a href="/katalog/" class="flex items-center justify-center gap-2 border border-ink/30 px-7 py-4 text-[10px] uppercase tracking-[.16em] hover:border-forest">
+              <span>Lihat koleksi</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </div>
+        </div>
+        <div class="relative min-h-[360px] overflow-hidden lg:min-h-[540px]">
+          <Image
+            src={heroImg}
+            alt="Kaftan batik Batik Astina warna sage, motif gaya pesisir"
+            width={640}
+            loading="eager"
+            class="h-full w-full object-cover"
+          />
+        </div>
+      </div>
+
+      <!-- Strip fakta cepat -->
+      <div class="mt-8 grid grid-cols-2 gap-4 border-y border-ink/10 py-6 text-center md:grid-cols-4 md:gap-0">
+        <div><b class="block font-serif text-[26px] text-forest">{rupiah(HARGA)}</b><span class="text-[10px] uppercase tracking-[.15em] text-ink/55">semua model</span></div>
+        <div><b class="block font-serif text-[26px] text-forest">{jumlahModel}</b><span class="text-[10px] uppercase tracking-[.15em] text-ink/55">model pilihan</span></div>
+        <div><b class="block font-serif text-[26px] text-forest">{jumlahWarna}</b><span class="text-[10px] uppercase tracking-[.15em] text-ink/55">pilihan warna</span></div>
+        <div><b class="block font-serif text-[26px] text-forest">Pekalongan</b><span class="text-[10px] uppercase tracking-[.15em] text-ink/55">kota batik asal</span></div>
+      </div>
+    </section>
+
+    <!-- Galeri -->
+    <section class="mx-auto max-w-[1440px] px-5 py-14 md:px-10 md:py-20">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Sedang tersedia</div>
+          <h2 class="font-serif text-[36px] leading-none md:text-[48px]">Pilih modelnya, <em class="text-forest">warnanya nanti di chat.</em></h2>
+        </div>
+        <a href="/katalog/" class="flex items-center gap-2 border-b border-forest pb-1.5 text-[10px] uppercase tracking-[.15em] hover:text-clay">
+          <span>Semua {jumlahModel} model</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        {unggulan.map((p) => <ProductCard p={p} />)}
+      </div>
+    </section>
+
+    <!-- Cara pesan -->
+    <section class="relative overflow-hidden bg-[#eae4d8]">
+      <div class="batik-lines absolute inset-y-0 left-0 w-1/2 opacity-60"></div>
+      <div class="relative mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
+        <div class="mb-12 max-w-[520px]">
+          <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Cara pesan</div>
+          <h2 class="font-serif text-[38px] leading-[.96] md:text-[52px]">Tiga langkah, <em class="text-forest">tanpa ribet.</em></h2>
+        </div>
+        <ol class="grid gap-10 md:grid-cols-3">
+          {[
+            ['01', 'Tap tombol WhatsApp', 'Tombol di halaman ini membuka chat ke nomor toko — isian pesan sudah tersedia, tinggal kirim.'],
+            ['02', 'Chat pilih model & warna', 'Kirim model dan warna yang diinginkan. Pengelola membalas soal stok dan warna terbaru.'],
+            ['03', 'Bayar & dikirim', 'Setelah pembayaran terkonfirmasi, kaftan dipacking aman dan dikirim dari Pekalongan.'],
+          ].map(([no, judul2, isi]) => (
+            <li>
+              <div class="flex items-center gap-4">
+                <span class="font-serif text-[40px] leading-none text-clay/80">{no}</span>
+                <span class="h-px flex-1 bg-ink/15"></span>
+              </div>
+              <h3 class="mt-4 font-serif text-[26px] leading-tight">{judul2}</h3>
+              <p class="mt-2 text-[12px] leading-6 text-ink/65">{isi}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- CTA penutup -->
+    <section class="bg-forest py-16 text-cream md:py-20">
+      <div class="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-9 px-5 md:flex-row md:items-center md:px-10">
+        <div>
+          <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-cream/60">Batik Astina · Pekalongan</div>
+          <h2 class="font-serif text-[40px] leading-[.98] md:text-[54px]">Satu chat, <em class="text-cream/80">langsung beres.</em></h2>
+          <p class="mt-3 max-w-[430px] text-[13px] leading-7 text-cream/70">
+            Semua model {rupiah(HARGA)}. Chat dijawab langsung oleh pengelola toko — bukan bot.
+          </p>
+        </div>
+        <a
+          href={waTutup}
+          target="_blank"
+          rel="noreferrer"
+          class="flex shrink-0 items-center gap-3 bg-cream px-8 py-5 text-[10px] uppercase tracking-[.16em] text-forest transition hover:bg-white"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.1 8.1 0 0 1-4.2-1.2l-.5-.3-3 .8.8-2.9-.3-.5A8.2 8.2 0 0 1 12 3.8Zm-3.6 3.9c-.2 0-.5 0-.7.4-.7.9-1 1.9-.7 3 .7 2.3 2.4 4.5 4.4 5.8 1 .7 2.3 1.2 3.3 1.2.6 0 1.3-.3 1.6-.9.2-.4.4-1 .3-1.2 0-.2-.2-.3-.4-.4l-1.6-.8c-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1a10 10 0 0 1-4.5-4c-.1-.2-.1-.3 0-.5l.6-.7c.2-.2.2-.4.1-.6l-.7-1.6c-.2-.4-.3-.4-.5-.4h-.4Z"/></svg>
+          <span>Pesan via WhatsApp</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
