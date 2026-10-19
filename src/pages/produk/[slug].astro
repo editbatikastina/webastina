@@ -3,9 +3,8 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import ProductCard from '../../components/ProductCard.astro';
 import { getProduk, rupiah, warnaHex, type Produk } from '../../data/products';
-import { linkWa, NOMOR_WA } from '../../data/toko';
+import { WA_CATATAN } from '../../data/toko';
 
 export async function getStaticPaths() {
   const semua = getProduk();
@@ -21,61 +20,77 @@ interface Props {
 }
 
 const { p, tetangga } = Astro.props;
+const total = getProduk().length;
+const nomor = String(p.nomor).padStart(2, '0');
+const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slugWarna));
 ---
 
 <Base
-  judul={`${p.nama} — Kaftan Batik Astina, Pekalongan`}
-  deskripsi={`Kaftan ${p.nama} dari Batik Astina, Pekalongan. Rayon santung yang adem dan jatuh, ${p.foto.length} pilihan warna, ${rupiah(p.harga)}. Tersedia di Tokopedia & Shopee.`}
+  judul={`${p.nama}: Kaftan Batik Pekalongan | Batik Astina`}
+  deskripsi={`${p.nama}. Kaftan batik Batik Astina dari Pekalongan. Rayon santung, ${p.foto.length} pilihan warna, ${rupiah(p.harga)}.`}
 >
   <Header />
-  <main class="mx-auto max-w-[1440px] px-5 pb-24 pt-8 md:px-10">
-    <nav class="mb-8 text-[10px] uppercase tracking-[.15em] text-ink/50">
-      <a href="/" class="hover:text-clay">Beranda</a>
-      <span class="px-1.5">/</span>
-      <a href="/katalog/" class="hover:text-clay">Koleksi</a>
-      <span class="px-1.5">/</span>
-      <span class="text-ink/80">{p.nama}</span>
+  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-8 md:px-8 md:pb-28 md:pt-10">
+    <nav aria-label="Breadcrumb" class="mb-6 text-[12px] text-muted">
+      <ol class="flex flex-wrap items-center gap-1">
+        <li><a class="inline-flex min-h-11 items-center hover:text-soga" href="/">Beranda</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a class="inline-flex min-h-11 items-center hover:text-soga" href="/katalog/">Katalog</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="text-ink" aria-current="page">{p.nama}</span></li>
+      </ol>
     </nav>
 
-    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.05fr_.95fr]">
-      <!-- Galeri foto -->
-      <div class="relative aspect-square overflow-hidden bg-sand md:sticky md:top-[100px] md:self-start">
-        {
-          p.foto.map((f, i) => (
-            <div class={`absolute inset-0 ${i > 0 ? 'hidden' : ''}`} data-variant-img={f.slugWarna}>
-              <Image
-                src={f.src}
-                alt={`Kaftan ${p.nama} warna ${f.warna}`}
-                width={960}
-                format="webp"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                class="h-full w-full object-cover"
-              />
-            </div>
-          ))
-        }
+    <div class="grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
+      <!-- Galeri -->
+      <div class="lg:sticky lg:top-[96px]">
+        <div class="plate-photo relative aspect-[4/5] overflow-hidden">
+          <span class="img-fallback">{p.nama}</span>
+          {
+            p.foto.map((f, i) => (
+              <div class={`absolute inset-0 ${i === awal ? '' : 'hidden'}`} data-variant-img={f.slugWarna}>
+                <Image
+                  src={f.src}
+                  alt={`Kaftan ${p.nama} warna ${f.warna}`}
+                  width={700}
+                  format="webp"
+                  loading={i === awal ? 'eager' : 'lazy'}
+                  class="h-full w-full object-cover"
+                  data-foto
+                />
+              </div>
+            ))
+          }
+        </div>
+        <div class="mt-3 flex items-start justify-between gap-4 border-t border-ink/20 pt-3">
+          <p class="text-[12px] text-soga">Plate {nomor} / {total}</p>
+          <p class="text-right text-[12px] text-muted">Foto katalog Batik Astina</p>
+        </div>
       </div>
 
-      <!-- Info -->
+      <!-- Informasi -->
       <div>
-        <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Rayon santung · Pekalongan</div>
-        <h1 class="font-serif text-[46px] leading-[.96] md:text-[58px]">{p.nama}</h1>
-        <p class="mt-4 text-[20px] font-semibold text-forest">{rupiah(p.harga)}</p>
+        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Rayon santung / Pekalongan</p>
+        <h1 class="mt-3 font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.96]">{p.nama}</h1>
+        <p class="tabular mt-4 text-[22px] font-medium text-indigo">{rupiah(p.harga)}</p>
+        <p class="mt-3 text-[14px] leading-6 text-muted">{p.foto.length} warna tersedia. Pilih warna untuk melihat fotonya.</p>
 
-        <div class="mt-8">
-          <div class="mb-3 text-[10px] uppercase tracking-[.18em] text-ink/50">
-            Warna: <span id="label-warna" class="text-[11px] normal-case tracking-normal text-ink">{p.foto[0]!.warna}</span>
+        <div class="mt-8 border-t border-ink/15 pt-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Warna</h2>
+            <p class="text-[14px] text-ink">Warna: <span id="label-warna" class="font-medium" aria-live="polite">{p.fotoUtama.warna}</span></p>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="mt-3 flex flex-wrap gap-2">
             {
               p.foto.map((f, i) => (
                 <button
+                  type="button"
                   data-ganti-warna={f.slugWarna}
                   data-warna-label={f.warna}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
-                  class="flex items-center gap-2 border border-ink/15 px-3 py-2 text-[11px] hover:border-forest aria-pressed:border-forest"
+                  aria-pressed={i === awal ? 'true' : 'false'}
+                  class="flex min-h-11 items-center gap-2 border border-line px-3 text-[13px] text-ink hover:border-indigo aria-pressed:border-indigo aria-pressed:bg-indigo/5"
                 >
-                  <span class="h-3 w-3 rounded-full border border-ink/15" style={`background:${warnaHex(f.slugWarna)}`} />
+                  <span class="h-3.5 w-3.5 rounded-full border border-ink/20" style={`background:${warnaHex(f.slugWarna)}`} aria-hidden="true"></span>
                   {f.warna}
                 </button>
               ))
@@ -83,41 +98,72 @@ const { p, tetangga } = Astro.props;
           </div>
         </div>
 
-        <div class="mt-10 border-t border-ink/10 pt-8">
-          <div class="mb-3 text-[10px] uppercase tracking-[.18em] text-ink/50">Pesan lewat kanal resmi</div>
-          <div class="flex flex-wrap gap-3">
+        <div class="mt-8 border-t border-ink/15 pt-5">
+          <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Beli</h2>
+          <div class="mt-3 flex flex-col gap-3 sm:flex-row">
             <a
-              id="tombol-wa"
-              href={linkWa(`Halo Batik Astina! Saya mau pesan ${p.nama} warna ${p.foto[0]!.warna}. Masih ada stok?`)}
-              data-produk-nama={p.nama}
-              data-wa-base={`https://wa.me/${NOMOR_WA}`}
+              class="inline-flex min-h-11 items-center justify-center gap-2 bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+              href="https://www.tokopedia.com/batik-astina/product"
               target="_blank"
               rel="noreferrer"
-              class="bg-forest px-6 py-4 text-[10px] uppercase tracking-[.14em] text-white hover:bg-ink"
-            >WhatsApp ↗</a>
-            <a class="border border-ink/25 px-6 py-4 text-[10px] uppercase tracking-[.14em] hover:border-forest" href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer">Tokopedia ↗</a>
-            <a class="border border-ink/25 px-6 py-4 text-[10px] uppercase tracking-[.14em] hover:border-forest" href="https://shopee.co.id/elrumycollection" target="_blank" rel="noreferrer">Shopee (El-Rumy Collection) ↗</a>
+              aria-label={`Beli ${p.nama} di Tokopedia, membuka tab baru`}
+            >Beli di Tokopedia <span aria-hidden="true">↗</span></a>
+            <a
+              class="inline-flex min-h-11 items-center justify-center gap-2 border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo"
+              href="https://shopee.co.id/elrumycollection"
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Beli ${p.nama} di Shopee, membuka tab baru`}
+            >Beli di Shopee <span aria-hidden="true">↗</span></a>
           </div>
-          <p class="mt-4 max-w-[420px] text-[11px] leading-6 text-ink/55">
-            Cara tercepat: pilih warna di atas, lalu tap WhatsApp — pesan sudah menyebut model &amp; warna yang kamu pilih.
-          </p>
+          <p class="mt-4 max-w-[440px] text-[13px] leading-6 text-soga">{WA_CATATAN}</p>
         </div>
 
-        <div class="mt-10 border-t border-ink/10 pt-8 text-[12px] leading-7 text-ink/65">
-          <p><b class="font-semibold text-ink">Bahan.</b> Rayon santung — adem, jatuh, nyaman dipakai seharian.</p>
-          <p><b class="font-semibold text-ink">Potongan.</b> Potongan longgar dengan lengan karet; siluet yang memberi ruang bergerak.</p>
-          <p><b class="font-semibold text-ink">Motif.</b> Motif batik gaya pesisir Pekalongan.</p>
-        </div>
+        <dl class="mt-8 grid gap-4 border-t border-ink/15 pt-5 text-[14px] sm:grid-cols-3">
+          <div>
+            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Bahan</dt>
+            <dd class="mt-1 leading-6">Rayon santung</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Potongan</dt>
+            <dd class="mt-1 leading-6">Longgar, lengan karet</dd>
+          </div>
+          <div>
+            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Motif</dt>
+            <dd class="mt-1 leading-6">Batik pesisir</dd>
+          </div>
+        </dl>
+
+        <p class="mt-6 max-w-[520px] text-[13px] leading-6 text-muted">
+          Foto menunjukkan warna {p.fotoUtama.warna}. Warna di layar bisa sedikit berbeda dari kain. Harga dan stok akhir ada di marketplace.
+        </p>
       </div>
     </div>
 
-    <section class="mt-24">
-      <div class="mb-8 flex items-end justify-between">
-        <h2 class="font-serif text-[34px] md:text-[44px]">Model lainnya.</h2>
-        <a href="/katalog/" class="border-b border-forest pb-1.5 text-[10px] uppercase tracking-[.15em] hover:text-clay">Semua koleksi</a>
+    <!-- Model berikutnya -->
+    <section class="mt-20 border-t border-ink/15 pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-[12px] uppercase tracking-[.08em] text-soga">Model lainnya</p>
+          <h2 class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Lanjutkan melihat.</h2>
+        </div>
+        <a href="/katalog/" class="inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga">Buka katalog</a>
       </div>
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
-        {tetangga.map((t) => <ProductCard p={t} />)}
+      <div class="mt-8 grid gap-x-10 md:grid-cols-3">
+        {
+          tetangga.map((t) => (
+            <a
+              href={`/produk/${t.slug}/`}
+              class="group flex min-h-14 items-center justify-between gap-4 border-b border-ink/15 py-2 text-ink hover:text-soga"
+            >
+              <span class="flex min-w-0 items-baseline gap-3">
+                <span class="tabular shrink-0 text-[12px] text-soga">{String(t.nomor).padStart(2, '0')}</span>
+                <span class="truncate font-serif text-[24px] leading-tight">{t.nama}</span>
+              </span>
+              <span class="tabular shrink-0 text-[13px] text-muted">{rupiah(t.harga)}</span>
+            </a>
+          ))
+        }
       </div>
     </section>
   </main>
@@ -126,12 +172,12 @@ const { p, tetangga } = Astro.props;
 
 <script>
   const tombol = [...document.querySelectorAll<HTMLButtonElement>('[data-ganti-warna]')];
+  const gambar = [...document.querySelectorAll<HTMLElement>('[data-variant-img]')];
   const label = document.getElementById('label-warna');
-  const wa = document.getElementById('tombol-wa');
+
   for (const b of tombol) {
     b.addEventListener('click', () => {
       const target = b.dataset.gantiWarna;
-      const gambar = document.querySelectorAll<HTMLElement>('[data-variant-img]');
       for (const el of gambar) {
         el.classList.toggle('hidden', el.dataset.variantImg !== target);
       }
@@ -140,10 +186,6 @@ const { p, tetangga } = Astro.props;
       }
       if (label && b.dataset.warnaLabel) {
         label.textContent = b.dataset.warnaLabel;
-      }
-      if (wa) {
-        const teks = `Halo Batik Astina! Saya mau pesan ${wa.dataset.produkNama ?? 'kaftan'} warna ${b.dataset.warnaLabel ?? ''}. Masih ada stok?`;
-        wa.href = `${wa.dataset.waBase}?text=${encodeURIComponent(teks)}`;
       }
     });
   }

@@ -1,49 +1,86 @@
 ---
 const nav = [
-  { href: '/', label: 'Beranda' },
-  { href: '/katalog/', label: 'Koleksi' },
-  { href: '/#cerita', label: 'Cerita Kami' },
-  { href: '/#kontak', label: 'Hubungi' },
+  { href: '/katalog/', label: 'Katalog' },
+  { href: '/#cerita', label: 'Cerita' },
+  { href: '/#cara-pesan', label: 'Cara pesan' },
 ];
+const path = Astro.url.pathname;
 ---
 
-<div class="bg-forest px-4 py-2 text-center text-[10px] uppercase tracking-[.18em] text-cream sm:text-[11px]">
-  Karya Pekalongan · gaya yang terasa dekat
+<a class="skip-link" href="#main">Lewati ke konten</a>
+
+<div class="border-b border-paper/15 bg-indigo text-paper">
+  <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 py-2 md:px-8">
+    <p class="text-[12px] leading-5">26 model · Rp100.000 · Katalog Pekalongan</p>
+    <a
+      href="/kaftan-100rb/"
+      class="shrink-0 text-[12px] leading-5 underline decoration-paper/40 underline-offset-4 hover:decoration-paper"
+    >Lembar pesanan</a>
+  </div>
 </div>
 
-<header class="sticky top-0 z-40 border-b border-ink/10 bg-cream/95 backdrop-blur">
-  <div class="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 md:px-10">
-    <button id="tombol-nav" class="md:hidden" aria-label="Buka navigasi" aria-expanded="false">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-    </button>
-
-    <a href="/" class="flex items-center gap-3 text-ink no-underline">
-      <span class="flex h-10 w-10 items-center justify-center rounded-full border border-gold font-serif text-[22px] text-forest">A</span>
-      <span>
-        <span class="block font-serif text-[23px] font-semibold leading-none tracking-[.04em]">BATIK ASTINA</span>
-        <span class="mt-1 block text-[8px] uppercase tracking-[.3em] text-ink/60">Pekalongan · Indonesia</span>
-      </span>
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-mori">
+  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 md:px-8">
+    <a href="/" class="group flex min-h-11 flex-col justify-center text-ink no-underline">
+      <span class="font-serif text-[27px] leading-none tracking-[-0.01em]">Batik <em class="text-indigo">Astina</em></span>
+      <span class="mt-1 block text-[12px] leading-none text-muted">Pekalongan</span>
     </a>
+
+    <button
+      id="tombol-nav"
+      class="flex h-11 w-11 items-center justify-center text-indigo md:hidden"
+      aria-label="Buka navigasi"
+      aria-expanded="false"
+      aria-controls="nav"
+      type="button"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
 
     <nav
       id="nav"
-      class="absolute inset-x-0 top-[76px] hidden flex-col gap-5 border-b border-ink/10 bg-cream p-5 text-[11px] uppercase tracking-[.12em] md:static md:flex md:flex-row md:items-center md:gap-9 md:border-0 md:bg-transparent md:p-0"
+      class="absolute inset-x-0 top-[72px] hidden flex-col gap-1 border-b border-ink/10 bg-mori p-5 text-[15px] md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0"
+      aria-label="Navigasi utama"
     >
-      {nav.map((item) => <a class="hover:text-clay" href={item.href}>{item.label}</a>)}
+      {
+        nav.map((item) => (
+          <a
+            class="flex min-h-11 items-center px-1 text-ink hover:text-soga"
+            href={item.href}
+            aria-current={path === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        ))
+      }
     </nav>
-
-    <a href="/katalog/" class="flex items-center gap-2 border-b border-ink/30 pb-1 text-[11px] uppercase tracking-[.1em] hover:border-forest hover:text-forest">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-      Katalog
-    </a>
   </div>
 </header>
 
 <script>
   const tombol = document.getElementById('tombol-nav');
   const nav = document.getElementById('nav');
+
+  const tutup = () => {
+    nav?.classList.add('hidden');
+    nav?.classList.remove('flex');
+    tombol?.setAttribute('aria-expanded', 'false');
+    tombol?.setAttribute('aria-label', 'Buka navigasi');
+  };
+
   tombol?.addEventListener('click', () => {
-    const terbuka = !nav?.classList.toggle('hidden');
+    const terbuka = nav?.classList.contains('hidden') ?? false;
+    nav?.classList.toggle('hidden', !terbuka);
+    nav?.classList.toggle('flex', terbuka);
     tombol.setAttribute('aria-expanded', String(terbuka));
+    tombol.setAttribute('aria-label', terbuka ? 'Tutup navigasi' : 'Buka navigasi');
+  });
+
+  nav?.querySelectorAll('a').forEach((tautan) => {
+    tautan.addEventListener('click', tutup);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') tutup();
   });
 </script>

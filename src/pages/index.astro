@@ -3,117 +3,240 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ProductCard from '../components/ProductCard.astro';
-import { getProduk, foto, type Produk } from '../data/products';
+import { getProduk, foto, ringkasanKatalog, rupiah, type Produk } from '../data/products';
 
 const semua = getProduk();
+const ringkasan = ringkasanKatalog();
 
-const urutanUnggulan = ['almina', 'lukis', 'madina', 'sonya', 'polkadot', 'hana', 'claudya', 'sultan-hitam'];
-const unggulan = urutanUnggulan
+const urutanIndeks = ['asmat', 'madina', 'hana', 'india', 'pita', 'ainun', 'semprot', 'pamela'];
+const indeks = urutanIndeks
   .map((slug) => semua.find((p) => p.slug === slug))
   .filter((p): p is Produk => p != null);
 
-const heroImg = foto('lukis', 'putih') ?? semua[0]!.foto[0]!.src;
-const ceritaImg = foto('pamela', 'sage') ?? heroImg;
+const heroProduk = semua.find((p) => p.slug === 'lukis')!;
+const heroImg = foto('lukis', 'putih') ?? semua[0]!.fotoUtama.src;
+const ceritaImg = foto('pita', 'maroon') ?? heroImg;
+const nomor = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base>
   <Header />
-  <main>
-    <!-- Hero -->
-    <section id="home" class="mx-auto max-w-[1440px] px-5 pb-14 pt-7 md:px-10 md:pb-20 md:pt-10">
-      <div class="relative grid overflow-hidden bg-[#eee8dc] lg:min-h-[520px] lg:grid-cols-[.88fr_1.12fr]">
-        <div class="reveal relative z-10 flex flex-col justify-center px-7 py-12 md:px-16 md:py-16">
-          <div class="mb-6 flex items-center gap-3 text-[10px] uppercase tracking-[.22em] text-clay">
-            <span class="h-px w-8 bg-clay"></span>
-            <span>Busana batik dari Pekalongan</span>
+  <main id="main">
+    <!-- Masthead dan plate utama -->
+    <section class="mx-auto max-w-[1320px] px-5 pb-14 pt-10 md:px-8 md:pb-24 md:pt-16">
+      <div class="grid gap-10 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+        <div class="max-w-[640px]">
+          <div class="flex items-center gap-3">
+            <span class="block h-[2px] w-10 bg-terakota" aria-hidden="true"></span>
+            <p class="text-[12px] uppercase tracking-[.08em] text-soga">Katalog Pekalongan / 2026</p>
           </div>
-          <h1 class="max-w-[520px] font-serif text-[54px] font-medium leading-[.93] md:text-[74px]">
-            Cerita batik,<br /><em class="text-forest">rasa nyaman.</em>
+          <h1 class="mt-5 font-serif text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.94]">
+            <span class="block">Batik pesisir,</span>
+            <span class="block">potongan yang bergerak.</span>
           </h1>
-          <p class="mt-7 max-w-[410px] text-[13px] leading-7 text-ink/70 md:text-[14px]">
-            Motif yang membawa cerita. Siluet yang memberi ruang untuk bergerak, bertumbuh, dan menjadi diri sendiri.
+          <p class="mt-6 max-w-[520px] text-[16px] leading-7 text-muted">
+            {ringkasan.model} model kaftan dan gamis batik Pekalongan dalam rayon santung. Satu harga {rupiah(100000)}. Pilih warna, lalu lanjut ke marketplace.
           </p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a href="/katalog/" class="flex items-center gap-3 bg-forest px-6 py-4 text-[10px] uppercase tracking-[.16em] text-white transition hover:bg-ink">
-              <span>Jelajahi koleksi</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
-            <a href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer" class="border border-ink/30 px-6 py-4 text-[10px] uppercase tracking-[.16em] hover:border-forest">
-              Toko Tokopedia
-            </a>
-          </div>
-          <div class="mt-12 flex gap-9 text-[10px] uppercase tracking-[.11em] text-ink/60">
-            <span><b class="mb-1 block text-[13px] font-semibold text-forest">Dari Pekalongan</b>Dijahit &amp; dikirim dari kota batik</span>
-            <span><b class="mb-1 block text-[13px] font-semibold text-forest">Rayon santung</b>Adem, jatuh, nyaman</span>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href="/katalog/"
+              class="inline-flex min-h-11 items-center justify-center bg-indigo px-6 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+            >Lihat {ringkasan.model} model</a>
+            <a
+              href="/kaftan-100rb/"
+              class="inline-flex min-h-11 items-center justify-center border border-line px-6 py-3 text-[14px] text-indigo hover:border-indigo"
+            >Lembar pesanan {rupiah(100000)}</a>
           </div>
         </div>
-        <div class="relative min-h-[390px] overflow-hidden lg:min-h-[520px]">
-          <Image
-            src={heroImg}
-            alt="Kaftan batik Batik Astina dengan motif bunga gaya pesisir"
-            width={640}
-            loading="eager"
-            class="h-full w-full object-cover"
-          />
-        </div>
-      </div>
-    </section>
 
-    <!-- Koleksi unggulan -->
-    <section class="mx-auto max-w-[1440px] px-5 py-16 md:px-10 md:py-24">
-      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <figure class="lg:w-full lg:max-w-[500px] lg:justify-self-end">
+          <div class="plate-photo aspect-[4/5] overflow-hidden">
+            <Image
+              src={heroImg}
+              alt="Kaftan Lukis warna putih dengan motif bunga hitam"
+              width={700}
+              format="webp"
+              loading="eager"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          <figcaption class="mt-3 flex items-start justify-between gap-6 border-t border-ink/20 pt-3">
+            <div>
+              <p class="text-[12px] text-soga">Plate {nomor(heroProduk.nomor)} / {heroProduk.nama}</p>
+              <p class="mt-1 font-serif text-[24px] leading-none">{heroProduk.fotoUtama.warna}</p>
+            </div>
+            <div class="text-right text-[13px] leading-5 text-muted">
+              <p>{heroProduk.foto.length} warna</p>
+              <p class="tabular mt-1 text-indigo">{rupiah(heroProduk.harga)}</p>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <dl class="mt-10 grid grid-cols-2 gap-5 border-y border-ink/15 py-5 sm:grid-cols-4">
         <div>
-          <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Koleksi</div>
-          <h2 class="font-serif text-[38px] leading-none md:text-[52px]">Model pilihan <em class="text-forest">minggu ini.</em></h2>
+          <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Model</dt>
+          <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.model}</dd>
         </div>
-        <a href="/katalog/" class="flex items-center gap-2 border-b border-forest pb-1.5 text-[10px] uppercase tracking-[.15em] hover:text-clay">
-          <span>Lihat semua {semua.length} model</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </a>
-      </div>
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
-        {unggulan.map((p) => <ProductCard p={p} />)}
-      </div>
-    </section>
-
-    <!-- Cerita -->
-    <section id="cerita" class="relative overflow-hidden bg-[#eae4d8]">
-      <div class="batik-lines absolute inset-y-0 right-0 w-1/2 opacity-70"></div>
-      <div class="relative mx-auto grid items-center gap-10 px-5 py-20 md:grid-cols-[1fr_.9fr] md:px-10 md:py-28">
-        <div class="max-w-[590px]">
-          <div class="mb-4 text-[10px] uppercase tracking-[.22em] text-clay">Batik Astina · Pekalongan</div>
-          <h2 class="font-serif text-[44px] leading-[.96] md:text-[60px]">
-            Dari kota batik,<br /><em class="text-forest">untuk setiap cerita.</em>
-          </h2>
-          <p class="mt-7 max-w-[510px] text-[13px] leading-7 text-ink/65">
-            Astina menghadirkan busana batik dan muslimah yang berangkat dari Pekalongan — kota batik pesisir yang akrab dengan warna dan cerita. Pilih potongan yang nyaman, motif yang punya karakter, dan warna yang terasa dekat dengan keseharian.
-          </p>
-          <p class="mt-3 max-w-[510px] text-[13px] leading-7 text-ink/65">
-            Kaftan dan gamis kami berbahan rayon santung yang adem dan jatuh, dengan motif batik gaya pesisir Pekalongan — dipakai sehari-hari, acara, maupun sebagai hadiah.
-          </p>
-          <a href="https://shopee.co.id/elrumycollection" target="_blank" rel="noreferrer" class="mt-8 inline-flex items-center gap-3 border-b border-forest pb-2 text-[10px] uppercase tracking-[.15em] hover:text-clay">
-            <span>Jelajahi El-Rumy Collection di Shopee</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </a>
-        </div>
-        <div class="relative max-w-[460px] md:justify-self-end">
-          <Image src={ceritaImg} alt="Kaftan Batik Astina warna sage" width={640} loading="lazy" class="w-full object-cover shadow-soft" />
-        </div>
-      </div>
-    </section>
-
-    <!-- Kontak -->
-    <section id="kontak" class="bg-[#f2eee5] py-16">
-      <div class="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-7 px-5 md:flex-row md:px-10">
         <div>
-          <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Belanja lewat kanal resmi</div>
-          <h2 class="font-serif text-[38px] md:text-[46px]">Temukan Batik Astina.</h2>
-          <p class="mt-2 text-[12px] text-ink/60">Pilih marketplace favoritmu untuk melihat katalog dan ketersediaan terbaru.</p>
+          <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Warna unik</dt>
+          <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.warna}</dd>
         </div>
-        <div class="flex gap-3">
-          <a class="bg-forest px-6 py-4 text-[10px] uppercase tracking-[.14em] text-white hover:bg-ink" href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer">Tokopedia ↗</a>
-          <a class="border border-ink/25 px-6 py-4 text-[10px] uppercase tracking-[.14em] hover:border-forest" href="https://shopee.co.id/elrumycollection" target="_blank" rel="noreferrer">Shopee ↗</a>
+        <div>
+          <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Foto warna</dt>
+          <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.foto}</dd>
+        </div>
+        <div>
+          <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Harga</dt>
+          <dd class="tabular mt-1 text-[20px] font-medium leading-none text-indigo">{rupiah(100000)}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Index model -->
+    <section id="katalog" class="border-t border-ink/15 bg-paper">
+      <div class="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
+        <div class="grid gap-10 lg:grid-cols-[.7fr_1.3fr]">
+          <div>
+            <p class="text-[12px] uppercase tracking-[.08em] text-soga">Index</p>
+            <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">{ringkasan.model} model, satu harga.</h2>
+            <p class="mt-4 max-w-[380px] text-[15px] leading-7 text-muted">
+              Nomor plate mengikuti katalog lengkap. Delapan model ini mewakili ragam warna dan potongan di katalog.
+            </p>
+            <a
+              href="/katalog/"
+              class="mt-6 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga"
+            >Buka katalog lengkap</a>
+          </div>
+
+          <div class="grid gap-x-10 md:grid-cols-2">
+            {
+              indeks.map((p) => (
+                <a
+                  href={`/produk/${p.slug}/`}
+                  class="group flex min-h-14 items-center justify-between gap-4 border-b border-ink/15 py-2 text-ink hover:text-soga"
+                >
+                  <span class="flex min-w-0 items-baseline gap-4">
+                    <span class="tabular shrink-0 text-[12px] text-soga">{nomor(p.nomor)}</span>
+                    <span class="truncate font-serif text-[22px] leading-tight">{p.nama}</span>
+                  </span>
+                  <span class="shrink-0 text-right text-[12px] leading-5 text-muted">
+                    <span class="block">{p.foto.length} warna</span>
+                    <span class="tabular block text-indigo">{rupiah(p.harga)}</span>
+                  </span>
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cerita dan motif -->
+    <section id="cerita" class="bg-mori">
+      <div class="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-24">
+        <div class="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-center">
+          <div class="max-w-[560px]">
+            <p class="text-[12px] uppercase tracking-[.08em] text-soga">Motif dan bahan</p>
+            <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.0]">Motif pesisir, bukan wallpaper.</h2>
+            <p class="mt-6 text-[15px] leading-7 text-muted">
+              Batik Pekalongan tumbuh dari pertemuan warna pesisir dan kehidupan sehari-hari. Koleksi ini memakai motif bunga, garis, dan bentuk sederhana yang tidak terlalu ramai, dengan rayon santung.
+            </p>
+            <p class="mt-4 text-[15px] leading-7 text-muted">
+              Setiap model hadir dalam beberapa warna, dari navy dan hitam sampai sage dan biru muda. Pilih yang paling dekat dengan hari-harimu.
+            </p>
+            <dl class="mt-8 grid gap-4 border-t border-ink/15 pt-5 text-[13px] sm:grid-cols-3">
+              <div>
+                <dt class="text-soga">Bahan</dt>
+                <dd class="mt-1">Rayon santung</dd>
+              </div>
+              <div>
+                <dt class="text-soga">Motif</dt>
+                <dd class="mt-1">Batik pesisir</dd>
+              </div>
+              <div>
+                <dt class="text-soga">Harga</dt>
+                <dd class="tabular mt-1">{rupiah(100000)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="lg:justify-self-end">
+            <div class="plate-photo aspect-[4/5] max-w-[520px] overflow-hidden">
+              <Image
+                src={ceritaImg}
+                alt="Kaftan Pita warna maroon dengan motif sederhana"
+                width={700}
+                format="webp"
+                loading="eager"
+                class="h-full w-full object-cover"
+              />
+            </div>
+            <figcaption class="mt-3 max-w-[520px] border-t border-ink/20 pt-3 text-[12px] leading-5 text-muted">
+              Foto katalog model Pita warna maroon. Motif dan warna mengikuti stok yang tersedia.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cara pesan -->
+    <section id="cara-pesan" class="border-y border-ink/15 bg-paper">
+      <div class="mx-auto max-w-[1320px] px-5 py-16 md:px-8 md:py-20">
+        <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p class="text-[12px] uppercase tracking-[.08em] text-soga">Cara pesan</p>
+            <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">Dua langkah, tanpa keranjang.</h2>
+            <p class="mt-4 max-w-[420px] text-[15px] leading-7 text-muted">
+              Tidak perlu membuat akun di sini. Katalog ini membantu memilih model dan warna, lalu pembelian selesai di marketplace.
+            </p>
+          </div>
+
+          <ol class="grid gap-6 sm:grid-cols-2">
+            <li class="border-t border-ink/20 pt-4">
+              <p class="tabular text-[12px] text-soga">01</p>
+              <h3 class="mt-2 font-serif text-[26px] leading-tight">Pilih model dan warna</h3>
+              <p class="mt-2 text-[14px] leading-6 text-muted">
+                Buka halaman model untuk melihat semua warna dan foto yang tersedia.
+              </p>
+            </li>
+            <li class="border-t border-ink/20 pt-4">
+              <p class="tabular text-[12px] text-soga">02</p>
+              <h3 class="mt-2 font-serif text-[26px] leading-tight">Belanja di marketplace</h3>
+              <p class="mt-2 text-[14px] leading-6 text-muted">
+                Cek stok, pembayaran, dan pengiriman lewat Tokopedia atau Shopee. WhatsApp toko belum tersedia.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kontak marketplace -->
+    <section id="kontak" class="bg-indigo text-paper">
+      <div class="mx-auto flex max-w-[1320px] flex-col gap-8 px-5 py-14 md:flex-row md:items-end md:justify-between md:px-8 md:py-20">
+        <div>
+          <p class="text-[12px] uppercase tracking-[.08em] text-paper/70">Marketplace</p>
+          <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">Lanjutkan di toko resmi.</h2>
+          <p class="mt-4 max-w-[480px] text-[15px] leading-7 text-paper/80">
+            Harga dan stok terakhir ada di Tokopedia dan Shopee. WhatsApp toko belum tersedia.
+          </p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <a
+            class="inline-flex min-h-11 items-center justify-center gap-2 bg-paper px-6 py-3 text-[14px] font-medium text-indigo hover:bg-white"
+            href="https://www.tokopedia.com/batik-astina/product"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Beli di Tokopedia, membuka tab baru"
+          >Beli di Tokopedia <span aria-hidden="true">↗</span></a>
+          <a
+            class="inline-flex min-h-11 items-center justify-center gap-2 border border-paper/40 px-6 py-3 text-[14px] text-paper hover:border-paper"
+            href="https://shopee.co.id/elrumycollection"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Beli di Shopee, membuka tab baru"
+          >Beli di Shopee <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>

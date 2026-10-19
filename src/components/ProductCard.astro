@@ -1,46 +1,50 @@
 ---
 import { Image } from 'astro:assets';
-import { rupiah, warnaHex, type Produk } from '../data/products';
+import { rupiah, type Produk } from '../data/products';
 
 interface Props {
   p: Produk;
 }
 
 const { p } = Astro.props;
-const ditampilkan = p.foto.slice(0, 6);
-const sisa = p.foto.length - ditampilkan.length;
+const nomor = String(p.nomor).padStart(2, '0');
+const cari = `${p.nama} ${p.slug} ${p.foto.map((f) => f.warna).join(' ')}`.toLowerCase();
 ---
 
 <a
   href={`/produk/${p.slug}/`}
-  class="group block bg-white p-3 shadow-soft transition hover:-translate-y-0.5"
+  class="group block text-ink no-underline"
   data-produk
-  data-nama={`${p.nama} ${p.slug}`.toLowerCase()}
+  data-slug={p.slug}
+  data-nama={p.nama}
+  data-cari={cari}
   data-warna={p.foto.map((f) => f.slugWarna).join(' ')}
+  data-warna-utama={p.fotoUtama.slugWarna}
+  data-label-utama={p.fotoUtama.warna}
 >
-  <div class="relative aspect-square overflow-hidden bg-sand">
+  <div class="plate-photo relative aspect-[4/5] overflow-hidden">
+    <span class="img-fallback">{p.nama}</span>
     <Image
-      src={p.foto[0].src}
-      alt={`Kaftan ${p.nama} warna ${p.foto[0].warna}`}
-      width={720}
+      src={p.fotoUtama.src}
+      alt={`Kaftan ${p.nama} warna ${p.fotoUtama.warna}`}
+      width={640}
       format="webp"
       loading="lazy"
-      class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+      class="relative h-full w-full object-cover"
+      data-foto
     />
   </div>
-  <div class="flex items-start justify-between gap-3 px-1 pt-3">
-    <div>
-      <h3 class="font-serif text-[21px] font-semibold leading-tight">{p.nama}</h3>
-      <p class="text-[10px] uppercase tracking-[.12em] text-ink/50">{p.foto.length} warna</p>
-    </div>
-    <p class="pt-0.5 text-[13px] font-semibold text-forest">{rupiah(p.harga)}</p>
+
+  <div class="mt-3 flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2">
+    <span class="tabular text-[12px] leading-none text-soga">{nomor}</span>
+    <span class="text-right text-[12px] leading-none text-muted" data-label-warna>{p.fotoUtama.warna}</span>
   </div>
-  <div class="flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-2.5">
-    {
-      ditampilkan.map((f) => (
-        <span class="h-3.5 w-3.5 rounded-full border border-ink/15" style={`background:${warnaHex(f.slugWarna)}`} title={f.warna} />
-      ))
-    }
-    {sisa > 0 && <span class="text-[10px] text-ink/45">+{sisa}</span>}
+
+  <div class="pt-3">
+    <h3 class="font-serif text-[22px] leading-tight group-hover:text-soga md:text-[26px]">{p.nama}</h3>
+    <div class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] leading-5">
+      <span class="text-muted">{p.foto.length} warna</span>
+      <span class="tabular font-medium text-indigo">{rupiah(p.harga)}</span>
+    </div>
   </div>
 </a>

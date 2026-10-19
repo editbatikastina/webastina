@@ -1,88 +1,229 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { getProduk, warnaHex, labelWarna, rupiah, HARGA } from '../data/products';
+import { getProduk, warnaHex, labelWarna, rupiah, ringkasanKatalog } from '../data/products';
 
 const semua = getProduk();
+const ringkasan = ringkasanKatalog();
 
 const hitung = new Map<string, number>();
 for (const p of semua) {
-  for (const f of p.foto) {
-    hitung.set(f.slugWarna, (hitung.get(f.slugWarna) ?? 0) + 1);
+  for (const slug of new Set(p.foto.map((f) => f.slugWarna))) {
+    hitung.set(slug, (hitung.get(slug) ?? 0) + 1);
   }
 }
-const warnaTersedia = [...hitung.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const warnaTersedia = [...hitung.entries()].sort(
+  (a, b) => b[1] - a[1] || labelWarna(a[0]).localeCompare(labelWarna(b[0]), 'id'),
+);
+
+/**
+ * Peta foto per produk dan warna. Dipakai filter agar card menampilkan warna
+ * yang sedang dipilih, bukan selalu foto utama. URL dibuat dengan ukuran yang
+ * sama seperti card supaya kualitas dan beratnya konsisten.
+ */
+const fotoMap: Record<string, Record<string, { src: string; label: string }>> = {};
+for (const p of semua) {
+  const entri = await Promise.all(
+    p.foto.map(async (f) => {
+      const gambar = await getImage({ src: f.src, width: 640, format: 'webp' });
+      return [f.slugWarna, { src: gambar.src, label: f.warna }] as const;
+    }),
+  );
+  fotoMap[p.slug] = Object.fromEntries(entri);
+}
 ---
 
 <Base
-  judul={`Koleksi Batik Astina — ${semua.length} Model Kaftan & Gamis Batik`}
-  deskripsi={`Katalog lengkap Batik Astina: ${semua.length} model kaftan & gamis batik dari Pekalongan, rayon santung, ${rupiah(HARGA)}. Pilih warna favoritmu.`}
+  judul={`Katalog Batik Astina: ${ringkasan.model} Model Kaftan & Gamis`}
+  deskripsi={`Katalog Batik Astina. ${ringkasan.model} model kaftan dan gamis batik Pekalongan, rayon santung, ${rupiah(100000)}. Saring menurut warna atau cari nama model.`}
 >
   <Header />
-  <main class="mx-auto max-w-[1440px] px-5 pb-24 pt-10 md:px-10">
-    <div class="mb-10 max-w-[640px]">
-      <div class="mb-3 text-[10px] uppercase tracking-[.22em] text-clay">Katalog lengkap</div>
-      <h1 class="font-serif text-[44px] leading-[.96] md:text-[60px]">Semua koleksi.</h1>
-      <p class="mt-4 text-[13px] leading-7 text-ink/65">
-        {semua.length} model kaftan &amp; gamis — rayon santung, {rupiah(HARGA)} semua. Cari nama model atau saring menurut warna.
+  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
+    <div class="max-w-[720px]">
+      <p class="text-[12px] uppercase tracking-[.08em] text-soga">Katalog lengkap</p>
+      <h1 class="mt-3 font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.94]">Pilih modelnya.</h1>
+      <p class="mt-5 text-[16px] leading-7 text-muted">
+        {ringkasan.model} model kaftan dan gamis batik Pekalongan. Rayon santung, {rupiah(100000)}, {ringkasan.warna} warna unik. Saring menurut warna atau cari nama model.
+      </p>
+      <p class="mt-2 text-[13px] leading-6 text-soga">
+        Harga dan stok akhir ada di marketplace.
+        <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/kaftan-100rb/">Lihat lembar pesanan</a>.
       </p>
     </div>
 
-    <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <label class="flex w-full max-w-xs items-center gap-2 border-b border-ink/25 pb-1.5">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="text-ink/50"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <span class="sr-only">Cari model</span>
-        <input id="cari" type="search" placeholder="Cari model…" class="w-full bg-transparent text-[13px] outline-none placeholder:text-ink/40" />
-      </label>
-      <div id="chips" class="flex flex-wrap gap-1.5">
-        {
-          warnaTersedia.map(([slug, jumlah]) => (
-            <button class="chip flex items-center gap-1.5 border border-ink/15 px-2.5 py-1 text-[10px] uppercase tracking-[.08em] hover:border-forest" data-warna={slug} title={`${jumlah} model`}>
-              <span class="h-2.5 w-2.5 rounded-full" style={`background:${warnaHex(slug)}`} />
-              {labelWarna(slug)}
-            </button>
-          ))
-        }
+    <div class="mt-10 grid gap-8 lg:grid-cols-[260px_1fr] lg:items-start">
+      <!-- Rail filter -->
+      <aside class="lg:sticky lg:top-[96px] lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2">
+        <div>
+          <label for="cari" class="text-[12px] uppercase tracking-[.08em] text-soga">Cari model</label>
+          <div class="relative mt-2">
+            <svg
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+            <input
+              id="cari"
+              type="search"
+              placeholder="Nama model atau warna"
+              autocomplete="off"
+              class="h-11 w-full border border-line bg-paper pl-10 pr-3 text-[16px] text-ink placeholder:text-muted focus:border-indigo"
+            />
+          </div>
+        </div>
+
+        <fieldset class="mt-6 border-t border-ink/15 pt-5">
+          <legend class="text-[12px] uppercase tracking-[.08em] text-soga">Warna</legend>
+          <div class="mt-2 max-h-[320px] overflow-y-auto pr-1 lg:max-h-none lg:overflow-visible">
+            <label class="filter-row flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-1 py-1 text-[14px]">
+              <input type="radio" name="warna" value="" class="peer sr-only" checked />
+              <span class="filter-mark flex h-4 w-4 shrink-0 items-center justify-center border border-line" aria-hidden="true"></span>
+              <span class="min-w-0 flex-1 leading-5">Semua warna</span>
+              <span class="tabular shrink-0 text-[12px] text-muted">{semua.length}</span>
+            </label>
+
+            {
+              warnaTersedia.map(([slug, jumlah]) => (
+                <label class="filter-row flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/10 px-1 py-1 text-[14px]">
+                  <input type="radio" name="warna" value={slug} class="peer sr-only" />
+                  <span
+                    class="filter-swatch h-4 w-4 shrink-0 rounded-full border border-ink/20"
+                    style={`background:${warnaHex(slug)}`}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="min-w-0 flex-1 leading-5">{labelWarna(slug)}</span>
+                  <span class="tabular shrink-0 text-[12px] text-muted">{jumlah}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <p id="jumlah" class="mt-5 text-[13px] leading-5 text-muted" aria-live="polite" aria-atomic="true">
+          Menampilkan {semua.length} dari {semua.length} model
+        </p>
+        <button
+          id="reset"
+          type="button"
+          class="mt-3 inline-flex min-h-11 items-center border-b border-indigo text-[14px] text-indigo hover:text-soga"
+        >Reset filter</button>
+      </aside>
+
+      <!-- Grid plate -->
+      <div>
+        <div id="grid" class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+          {semua.map((p) => <ProductCard p={p} />)}
+        </div>
+
+        <div id="kosong" class="hidden border-t border-ink/15 py-16">
+          <h2 class="font-serif text-[30px] leading-tight">Tidak ada model yang cocok.</h2>
+          <p class="mt-2 max-w-[440px] text-[15px] leading-7 text-muted">
+            Coba kata kunci lain atau pilih semua warna. Filter bisa direset tanpa memuat ulang halaman.
+          </p>
+          <button
+            id="reset-kosong"
+            type="button"
+            class="mt-5 inline-flex min-h-11 items-center bg-indigo px-5 py-2 text-[14px] text-paper hover:bg-ink"
+          >Reset filter</button>
+        </div>
+
+        <noscript>
+          <p class="mt-6 border-t border-ink/15 pt-5 text-[14px] leading-7 text-muted">
+            Pencarian dan filter warna membutuhkan JavaScript. Semua {semua.length} model tetap tampil di bawah dan bisa dibuka satu per satu.
+          </p>
+        </noscript>
       </div>
     </div>
-
-    <div id="grid" class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
-      {semua.map((p) => <ProductCard p={p} />)}
-    </div>
-    <p id="kosong" class="hidden py-16 text-center text-[13px] text-ink/55">
-      Tidak ada model yang cocok. Coba kata kunci atau warna lain.
-    </p>
   </main>
   <Footer />
+  <script is:inline type="application/json" id="foto-map" set:html={JSON.stringify(fotoMap)}></script>
 </Base>
 
 <script>
   const cari = document.getElementById('cari') as HTMLInputElement | null;
-  const chips = [...document.querySelectorAll<HTMLButtonElement>('#chips .chip')];
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="warna"]')];
   const kartu = [...document.querySelectorAll<HTMLElement>('[data-produk]')];
   const kosong = document.getElementById('kosong');
+  const jumlah = document.getElementById('jumlah');
+  const reset = document.getElementById('reset');
+  const resetKosong = document.getElementById('reset-kosong');
+
+  let petaFoto: Record<string, Record<string, { src: string; label: string }>> = {};
+  try {
+    petaFoto = JSON.parse(document.getElementById('foto-map')?.textContent || '{}');
+  } catch {
+    petaFoto = {};
+  }
+
+  for (const k of kartu) {
+    const img = k.querySelector<HTMLImageElement>('img[data-foto]');
+    if (!img) continue;
+    img.dataset.srcUtama = img.getAttribute('src') || '';
+    img.dataset.altUtama = img.alt;
+  }
+
+  const aturFoto = (k: HTMLElement, warna: string) => {
+    const img = k.querySelector<HTMLImageElement>('img[data-foto]');
+    const label = k.querySelector<HTMLElement>('[data-label-warna]');
+    if (!img || !label) return;
+
+    const entri = warna ? petaFoto[k.dataset.slug || '']?.[warna] : undefined;
+    if (entri) {
+      img.loading = 'eager';
+      img.src = entri.src;
+      img.alt = `Kaftan ${k.dataset.nama} warna ${entri.label}`;
+      label.textContent = entri.label;
+      return;
+    }
+
+    if (img.dataset.srcUtama) img.src = img.dataset.srcUtama;
+    if (img.dataset.altUtama) img.alt = img.dataset.altUtama;
+    label.textContent = k.dataset.labelUtama || '';
+  };
 
   const terapkan = () => {
     const kueri = (cari?.value ?? '').toLowerCase().trim();
-    const warnaAktif = chips.find((c) => c.classList.contains('chip-active'))?.dataset.warna ?? '';
-    let ada = false;
+    const warnaAktif = radios.find((r) => r.checked)?.value ?? '';
+    let tampil = 0;
+
     for (const k of kartu) {
-      const cocokNama = (k.dataset.nama || '').includes(kueri);
+      const cocokNama = (k.dataset.cari || '').includes(kueri);
       const cocokWarna = !warnaAktif || (k.dataset.warna || '').split(' ').includes(warnaAktif);
       const tampak = cocokNama && cocokWarna;
       k.classList.toggle('hidden', !tampak);
-      ada = ada || tampak;
+      if (tampak) {
+        aturFoto(k, warnaAktif);
+        tampil += 1;
+      }
     }
-    kosong?.classList.toggle('hidden', ada);
+
+    kosong?.classList.toggle('hidden', tampil > 0);
+    if (jumlah) {
+      jumlah.textContent = `Menampilkan ${tampil} dari ${kartu.length} model`;
+    }
+  };
+
+  const resetSemua = () => {
+    if (cari) cari.value = '';
+    for (const r of radios) r.checked = r.value === '';
+    terapkan();
+    cari?.focus();
   };
 
   cari?.addEventListener('input', terapkan);
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      chip.classList.toggle('chip-active');
-      terapkan();
-    });
-  }
+  for (const r of radios) r.addEventListener('change', terapkan);
+  reset?.addEventListener('click', resetSemua);
+  resetKosong?.addEventListener('click', resetSemua);
 </script>

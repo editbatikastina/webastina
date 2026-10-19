@@ -6,182 +6,208 @@
       "nama": "Kirania",
       "urut": 27,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "bata"
     },
     {
       "slug": "pamela",
       "nama": "Pamela",
       "urut": 26,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "sage"
     },
     {
       "slug": "sultan-hitam",
       "nama": "Sultan Hitam",
       "urut": 25,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hitam"
     },
     {
       "slug": "polkadot",
       "nama": "Polkadot",
       "urut": 24,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau"
     },
     {
       "slug": "alexa",
       "nama": "Alexa",
       "urut": 22,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "biru-muda"
     },
     {
       "slug": "claudya",
       "nama": "Claudya",
       "urut": 21,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau"
     },
     {
       "slug": "renda-semprot",
       "nama": "Renda Semprot",
       "urut": 20,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau"
     },
     {
       "slug": "almina",
       "nama": "Almina",
       "urut": 19,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "sage"
     },
     {
       "slug": "sonya",
       "nama": "Sonya",
       "urut": 18,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "sage"
     },
     {
       "slug": "kunci",
       "nama": "Kunci",
       "urut": 17,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "sage"
     },
     {
       "slug": "lato",
       "nama": "Lato",
       "urut": 16,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "biru-muda"
     },
     {
       "slug": "lukis",
       "nama": "Lukis",
       "urut": 15,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "putih"
     },
     {
       "slug": "riyana",
       "nama": "Riyana",
       "urut": 14,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "lidi",
       "nama": "Lidi",
       "urut": 13,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "jogja",
       "nama": "Jogja",
       "urut": 12,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "karina",
       "nama": "Karina",
       "urut": 11,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "ranti",
       "nama": "Ranti",
       "urut": 10,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "biru-navy"
     },
     {
       "slug": "polos",
       "nama": "Polos",
       "urut": 9,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "semprot",
       "nama": "Semprot",
       "urut": 8,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "daunda",
       "nama": "Daunda",
       "urut": 7,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "ainun",
       "nama": "Ainun",
       "urut": 6,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "hijau-botol"
     },
     {
       "slug": "pita",
       "nama": "Pita",
       "urut": 5,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "maroon"
     },
     {
       "slug": "india",
       "nama": "India",
       "urut": 4,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "navy"
     },
     {
       "slug": "hana",
       "nama": "Hana",
       "urut": 3,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "navy"
     },
     {
       "slug": "madina",
       "nama": "Madina",
       "urut": 2,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "denim"
     },
     {
       "slug": "asmat",
       "nama": "Asmat",
       "urut": 1,
       "harga": 100000,
-      "aktif": true
+      "aktif": true,
+      "fotoUtama": "navy"
     }
   ]
 }
