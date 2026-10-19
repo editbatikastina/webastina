@@ -12,7 +12,7 @@ Motif identitas yang dipakai berulang:
 
 - Nomor plate dua digit: `01`, `02`, sampai `26`.
 - Garis tipis sebagai pemisah baris katalog, bukan kartu dan bayangan.
-- Foto produk 4:5 dengan latar kertas mori.
+- Foto produk 4:5 dengan latar putih.
 - Kata "Astina" dalam Newsreader italic sebagai wordmark. Tidak ada simbol logo yang dikarang.
 
 Alasan: katalog busana butuh urutan dan perbandingan. Nomor dan garis membuat urutan itu terlihat, tanpa menambah dekorasi yang tidak membawa informasi.
@@ -28,28 +28,31 @@ Alasan: katalog busana butuh urutan dan perbandingan. Nomor dan garis membuat ur
 
 | Token | Hex | Peran | Alasan |
 |---|---|---|---|
-| `mori` | `#f4ecdc` | Latar utama | Warna kertas mori, netral hangat yang tidak membiru seperti krem fesyen generik. |
-| `paper` | `#fbf7ee` | Latar plate dan kontrol | Satu tingkat lebih terang dari mori, memberi bidang baca tanpa bayangan. |
-| `ink` | `#1b1b18` | Teks utama | Hitam hangat, kontras 14,7:1 di mori. |
+| `mori` | `#ffffff` | Latar utama | Putih bersih. Dipilih pemilik supaya foto dan tipografi lebih menonjol dan halaman terasa seperti lembar katalog, bukan wallpaper. |
+| `paper` | `#ffffff` | Latar plate, section, dan kontrol | Putih sama dengan latar utama. Pemisahan antarbagian dipindah ke garis tipis dan pita warna, bukan ke warna bidang. |
+| `ink` | `#1b1b18` | Teks utama | Hitam hangat, kontras 17,26:1 di mori. |
 | `indigo` | `#1e3547` | Warna inti pertama | Biru pesisir Pekalongan, dipakai untuk teks tegas, tombol utama, dan satu pita gelap. |
 | `soga` | `#7a4a2b` | Warna inti kedua | Cokelat pewarna soga, dipakai untuk label, garis aksen, dan tautan sekunder. |
-| `terakota` | `#b4553c` | Accent tunggal | Hanya untuk state aktif, focus ring, dan satu momen aksen. Bukan warna teks kecil di mori. |
-| `muted` | `#5f5a50` | Teks sekunder | 5,83:1 di mori, 6,41:1 di paper. Masih nyaman untuk teks 13-14px. |
-| `line` | `#8f8574` | Border kontrol | 3,1:1 di mori, cukup untuk batas input dan tombol. |
+| `terakota` | `#b4553c` | Accent tunggal | Untuk state aktif, focus ring, dan satu momen aksen di home. |
+| `muted` | `#5f5a50` | Teks sekunder | 6,85:1 di putih. Nyaman untuk teks 13-14px. |
+| `line` | `#8f8574` | Border kontrol | 3,64:1 di putih, cukup untuk batas input dan tombol. |
 
 Aturan kontras:
 
-- Teks normal minimal 4,5:1. `muted`, `soga`, `indigo`, dan `ink` aman di mori dan paper.
-- `terakota` di mori hanya 4,15:1. Jangan pakai untuk teks di bawah 18px. Pakai sebagai latar dengan teks putih (4,88:1), focus ring, atau teks besar.
-- `white` di `indigo` 12,69:1; `white` di `soga` 7,39:1; `mori` di `indigo` 10,8:1.
+- Teks normal minimal 4,5:1. `muted`, `soga`, `indigo`, dan `ink` aman di atas putih.
+- `terakota` di putih 4,88:1, jadi boleh untuk teks 15px ke atas. Untuk teks kecil pakai `soga`.
+- `white` di `indigo` 12,69:1; `white` di `soga` 7,39:1; `white` di `terakota` 4,88:1.
 - Garis dekoratif boleh memakai `ink/15`. Border kontrol memakai `line` agar tetap terlihat.
+- Di atas putih, state aktif filter tidak boleh putih. Baris aktif memakai `indigo` 6% di atas putih, swatch aktif memakai cincin `terakota`.
 
 Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan netral (`mori`, `paper`, `ink`, `muted`). Tidak ada hex ad-hoc di halaman.
 
 ## 4. Tipografi
 
 - **Display:** Newsreader. Alasan: kontras goresan tinggi pada serif ini terasa seperti garis canting, dan hurufnya tetap terbaca di ukuran besar.
+- Wordmark "Batik Astina" memakai serif yang sama, "Astina" italic.
 - **Body dan UI:** Instrument Sans. Alasan: grotesk ringkas dengan angka yang rapi, cocok untuk metadata katalog dan tombol.
+- Bobot yang dimuat: Newsreader 400, 500, italic 400, italic 500; Instrument Sans 400 dan 500. Enam berat, turun dari sepuluh. Bobot 600 dihapus karena tidak dipakai di halaman mana pun.
 - Wordmark: "Batik" reguler, "Astina" italic. Ini wordmark teks, bukan logo resmi.
 - H1: `clamp(2.75rem, 7vw, 5.5rem)`, line-height 0.94.
 - H2: `clamp(2rem, 4.5vw, 3.5rem)`, line-height 1.0.
@@ -74,11 +77,11 @@ Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan ne
 
 ### Header
 
-- Strip fakta: `26 model · Rp100.000 · Katalog Pekalongan`, dengan tautan `Lembar pesanan`.
-- Wordmark teks di kiri, navigasi di kanan.
+- Wordmark teks di kiri, navigasi di kanan. Tidak ada strip fakta atau banner di atas header: pemilik merasa pita itu membingungkan dan terlihat seperti iklan, jadi dihapus.
 - Navigasi: `Katalog`, `Cerita`, `Cara pesan`. Tiga tujuan yang berbeda dan semuanya ada.
+- Tautan `Lembar pesanan` tetap ada di home, katalog, dan footer, bukan di header.
 - Mobile: tombol menu 44x44, panel vertikal, `aria-controls`, `aria-expanded`, Escape menutup, tautan menutup panel.
-- Header solid mori dengan border bawah. Tanpa backdrop blur.
+- Header solid putih dengan border bawah. Tanpa backdrop blur.
 
 ### Plate produk
 
@@ -94,6 +97,8 @@ Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan ne
 - Radio tunggal, bukan chip multi-aktif.
 - Setiap baris minimal 44px, berisi swatch, nama warna, dan jumlah model.
 - Opsi `Semua warna` selalu ada dan menjadi reset.
+- Memilih warna tidak hanya menyembunyikan model. Foto setiap kartu yang tampil ikut berganti ke varian warna itu, dan label warna di kartu ikut berubah. Memilih `Semua warna` mengembalikan foto utama.
+- Peta URL varian dibuat saat build di `katalog.astro`, jadi tidak ada permintaan gambar untuk warna yang tidak sedang dipilih.
 - Hasil pencarian diumumkan lewat `aria-live="polite"`.
 - Empty state berisi sebab dan tombol `Reset filter`.
 - `cari` memakai border `line`, tinggi 44px, font 16px, dan focus ring terakota.
@@ -110,7 +115,7 @@ Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan ne
 ### Lembar pesanan
 
 - Satu pekerjaan: semua model Rp100.000 dalam satu tabel yang bisa dipindai.
-- Tautan internal dari strip header, katalog, dan footer.
+- Tautan internal dari home, katalog, dan footer.
 - Bukan duplikat home. Tidak ada hero kedua, tidak ada cerita kedua.
 
 ## 7. Motion
@@ -135,7 +140,7 @@ MOTION 1: hover dan focus saja.
 ## 9. Aset
 
 - Logo: wordmark teks. Tidak ada monogram atau simbol yang dikarang. Favicon memakai huruf `BA` sebagai penanda teks, bukan logo resmi.
-- Foto: `fotoUtama` di `src/data/katalog.json` memilih varian bersih untuk foto card dan foto awal halaman produk.
+- Foto: `fotoUtama` di `src/data/katalog.json` memilih varian bersih untuk foto card, foto awal halaman produk, dan keadaan awal filter warna.
 - 16 model punya varian foto bersih. 10 model hanya punya foto kolase atau berwatermark di repo: Daunda, Riyana, Lato, Kunci, Almina, Claudya, Polkadot, Sultan Hitam, Kirania, dan sebagian Madina/Sonya. Jangan menghapus watermark atau mengarang foto. Minta foto asli ke pemilik. Sampai itu ada, foto yang tersedia tetap dipakai dan dicatat di laporan.
 - WhatsApp: nomor asli belum ada. Jangan memakai `6280000000000`. Tampilkan status belum tersedia dan arahkan ke marketplace.
 
@@ -149,7 +154,7 @@ MOTION 1: hover dan focus saja.
 - Filter: radio, `aria-live`, reset, empty state.
 - Gambar: fallback teks berisi nama model saat gagal muat.
 - Tanpa JavaScript: semua model tetap tampil, dengan catatan bahwa filter membutuhkan JavaScript.
-- Tema terang saja. Alasan: foto produk dan katalog ini dibangun di atas kertas mori, seperti lembar katalog cetak. Tidak ada toggle, jadi tidak ada mode kedua yang bisa rusak.
+- Tema terang saja, putih. Alasan: pemilik meminta latar putih supaya foto dan tipografi menonjol. Tanpa toggle, jadi tidak ada mode kedua yang bisa rusak.
 
 ## 11. Yang tidak dipakai
 
@@ -160,3 +165,12 @@ MOTION 1: hover dan focus saja.
 - Kartu unggulan seragam tanpa focal point.
 - Tiga langkah "Cara pesan" sebagai template.
 - Klaim yang belum terbukti.
+- Latar krem atau motif sebagai hiasan.
+
+## 12. Keputusan setelah audit
+
+- Latar utama diganti putih atas permintaan pemilik. Palet inti tetap: indigo, soga, terakota, ink, muted, line.
+- Filter warna katalog sekarang mengganti foto kartu ke varian yang dipilih, atas permintaan pemilik. Peta URL dibuat saat build, jadi halaman tetap ringan.
+- Foto cerita memakai Pita warna maroon, bukan Pamela sage, karena Pamela sage bermotif padat dan tidak cocok dengan kalimat "motif yang tidak terlalu ramai".
+- Hero plate memakai Lukis warna putih, foto bersih satu model, dan motif floral besar yang terbaca dari jarak jauh.
+- WhatsApp tetap terlihat sebagai status, bukan tautan mati.

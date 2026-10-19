@@ -58,13 +58,14 @@ export const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').forma
  */
 const ALIAS_WARNA: Record<string, string> = {
   coklat: 'cokelat',
+  'coklat-susu': 'cokelat-susu',
 };
 
 const normalisasiWarna = (slug: string) => ALIAS_WARNA[slug] ?? slug;
 
 const WARNA_HEX: Record<string, string> = {
   'abu-abu': '#9b9b95', army: '#55632f', bata: '#a8543a', 'biru-muda': '#9fbcd8',
-  'biru-navy': '#232c43', cokelat: '#8a5a2b', 'coklat-susu': '#b08968',
+  'biru-navy': '#232c43', cokelat: '#8a5a2b', 'cokelat-susu': '#b08968',
   denim: '#41608a', 'dusty-pink': '#d8a7b1', hijau: '#2e6b3c', 'hijau-botol': '#1e4d33',
   hitam: '#17171a', jotol: '#5d4037', kuning: '#e5c34a', lavender: '#c5b3e6',
   lemon: '#efe08a', maroon: '#6d2233', merah: '#b03a2e', 'merah-maroon': '#822f35',

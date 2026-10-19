@@ -11,8 +11,8 @@ const {
   deskripsi = 'Batik Astina. Kaftan dan gamis batik Pekalongan dalam rayon santung. 26 model, satu harga Rp100.000, tersedia di Tokopedia dan Shopee.',
 } = Astro.props;
 
-const favicon =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f4ecdc'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%237a4a2b' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' font-weight='600' fill='%231e3547' text-anchor='middle'%3EBA%3C/text%3E%3C/svg%3E";
+/* Favicon: huruf BA sebagai penanda teks, bukan logo yang dikarang. */
+const favicon = '/favicon.svg';
 
 /**
  * Slot integrasi Meta (issue #6). Kosong = tidak dirender sama sekali
@@ -33,7 +33,7 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4ecdc" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="generator" content={Astro.generator} />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
@@ -51,7 +51,7 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap"
       rel="stylesheet"
     />
     {META_PIXEL_ID && (
