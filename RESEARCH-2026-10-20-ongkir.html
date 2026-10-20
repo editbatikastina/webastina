@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek ongkir di situs statis: kajian mengantar.id | Batik Astina</title>
+<meta name="description" content="Riset teknis cek ongkir untuk situs statis: mengantar.id, perbandingan provider, dan praktik terbaik integrasi.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
+:root {
+  --mori: #ffffff;
+  --paper: #ffffff;
+  --ink: #1b1b18;
+  --indigo: #1e3547;
+  --soga: #7a4a2b;
+  --terakota: #b4553c;
+  --muted: #5f5a50;
+  --line: #8f8574;
+  --rule: rgba(27, 27, 24, 0.22);
+  --rule-soft: rgba(27, 27, 24, 0.12);
+  --paper-warm: #f6f2ea;
+  --serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--mori);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--mori);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--terakota); color: #fff; }
+
+a {
+  color: var(--soga);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover { color: var(--ink); }
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--terakota);
+  outline-offset: 3px;
+}
+
+.page {
+  max-width: 1032px;
+  margin: 0 auto;
+  padding: 0 28px 96px;
+}
+
+.masthead {
+  padding: 64px 0 40px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.kicker {
+  margin: 0 0 22px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soga);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6.5vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  max-width: 15ch;
+}
+
+.standfirst {
+  margin: 24px 0 0;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta span { white-space: nowrap; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 202px minmax(0, 760px);
+  gap: 70px;
+  align-items: start;
+  padding-top: 48px;
+}
+
+.toc {
+  position: sticky;
+  top: 28px;
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.toc-label {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc a {
+  display: block;
+  padding: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.toc a:hover { color: var(--soga); }
+
+.toc-l3 {
+  padding-left: 14px;
+  font-size: 12px;
+  color: #7b766c;
+}
+
+.toc-mobile { display: none; }
+
+.toc-mobile nav a {
+  display: block;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc-mobile nav a:hover { color: var(--soga); }
+
+.content { min-width: 0; }
+
+.content > blockquote:first-of-type {
+  margin: 0 0 8px;
+  padding: 20px 24px;
+  background: #eef2f5;
+  border: 1px solid #c9d3da;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #223542;
+}
+
+.content > blockquote:first-of-type p { margin: 0; }
+
+.content p { margin: 0 0 1.05em; max-width: 68ch; }
+
+.content h2 {
+  margin: 56px 0 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 24px;
+}
+
+.content h3 {
+  margin: 36px 0 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.32rem;
+  line-height: 1.2;
+  scroll-margin-top: 24px;
+}
+
+.content h2 + p,
+.content h3 + p { margin-top: 0; }
+
+.content ul,
+.content ol { margin: 0 0 1.2em; padding-left: 1.35em; max-width: 68ch; }
+
+.content li { margin: 0.4em 0; padding-left: 0.15em; }
+
+.content li::marker { color: var(--soga); }
+
+.content hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.content strong { font-weight: 500; color: var(--ink); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: var(--paper-warm);
+  color: var(--soga);
+  padding: 1px 5px;
+}
+
+pre {
+  margin: 24px 0;
+  padding: 20px 22px;
+  overflow-x: auto;
+  background: var(--indigo);
+  color: #f2eee6;
+  font-size: 12.5px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.table-wrap {
+  margin: 26px 0;
+  overflow-x: auto;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.table-wrap.wide table { min-width: 720px; }
+
+.table-hint { display: none; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+th {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+td strong { font-weight: 500; }
+
+.footer {
+  max-width: 1032px;
+  margin: 24px auto 0;
+  padding: 28px 28px 64px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.footer p { margin: 0 0 6px; }
+
+@media (max-width: 980px) {
+  .page { padding: 0 20px 72px; }
+  .masthead { padding-top: 44px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 32px; }
+  .toc { display: none; }
+  .toc-mobile {
+    display: block;
+    margin: 0 0 32px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc-mobile summary {
+    cursor: pointer;
+    padding: 14px 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soga);
+  }
+  .toc-mobile nav { padding-bottom: 14px; }
+  .table-hint { display: block; margin: 22px 0 -12px; font-size: 11px; color: var(--muted); }
+  pre { font-size: 11.5px; padding: 16px; }
+  .content h2 { margin-top: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .toc, .toc-mobile, .footer, .table-hint { display: none; }
+  .page { max-width: none; padding: 0; }
+  .layout { display: block; padding-top: 24px; }
+  .masthead { padding-top: 0; }
+  h1 { font-size: 32pt; }
+  body { font-size: 10.5pt; }
+  a { color: var(--ink); text-decoration: none; }
+  pre, table, blockquote { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  .table-wrap.wide table { min-width: 0; font-size: 8pt; }
+  th { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <p class="kicker">Riset teknis &middot; 20 Oktober 2026</p>
+    <h1>Cek ongkir di situs statis: kajian mengantar.id</h1>
+    <p class="standfirst"><strong>Riset 20 Oktober 2026</strong> untuk Batik Astina (Astro 7, situs statis).</p>
+    <div class="meta">
+      <span>Batik Astina</span>
+      <span>4.342 kata</span>
+      <span>21 menit baca</span>
+      <span>Dokumen internal</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Daftar isi">
+      <p class="toc-label">Isi laporan</p>
+      <a class="toc-l2" href="#1-ringkasan">1. Ringkasan</a>
+<a class="toc-l2" href="#2-konteks-repo-ini">2. Konteks repo ini</a>
+<a class="toc-l2" href="#3-apa-itu-mengantarid">3. Apa itu mengantar.id</a>
+<a class="toc-l2" href="#4-api-mengantarid">4. API mengantar.id</a>
+<a class="toc-l3" href="#41-autentikasi-dan-base-url">4.1 Autentikasi dan base URL</a>
+<a class="toc-l3" href="#42-endpoint-yang-relevan">4.2 Endpoint yang relevan</a>
+<a class="toc-l3" href="#43-bentuk-respons-dan-jebakan">4.3 Bentuk respons dan jebakan</a>
+<a class="toc-l3" href="#44-batas-dan-status-yang-terdokumentasi">4.4 Batas dan status yang terdokumentasi</a>
+<a class="toc-l2" href="#5-perbandingan-provider">5. Perbandingan provider</a>
+<a class="toc-l2" href="#6-praktik-terbaik">6. Praktik terbaik</a>
+<a class="toc-l3" href="#61-rahasia-dan-keamanan">6.1 Rahasia dan keamanan</a>
+<a class="toc-l3" href="#62-cache-dan-biaya">6.2 Cache dan biaya</a>
+<a class="toc-l3" href="#63-validasi">6.3 Validasi</a>
+<a class="toc-l3" href="#64-ux">6.4 UX</a>
+<a class="toc-l3" href="#65-kendala-khas-indonesia">6.5 Kendala khas Indonesia</a>
+<a class="toc-l3" href="#66-observability">6.6 Observability</a>
+<a class="toc-l2" href="#7-rekomendasi-untuk-webastina">7. Rekomendasi untuk webastina</a>
+<a class="toc-l3" href="#71-keputusan-arsitektur">7.1 Keputusan arsitektur</a>
+<a class="toc-l3" href="#72-perubahan-data-model">7.2 Perubahan data model</a>
+<a class="toc-l3" href="#73-kontrak-api-internal">7.3 Kontrak API internal</a>
+<a class="toc-l3" href="#74-sketsa-kode">7.4 Sketsa kode</a>
+<a class="toc-l3" href="#75-environment">7.5 Environment</a>
+<a class="toc-l3" href="#76-anti-abuse-dan-biaya">7.6 Anti-abuse dan biaya</a>
+<a class="toc-l3" href="#77-ux-di-halaman-produk">7.7 UX di halaman produk</a>
+<a class="toc-l3" href="#78-fallback">7.8 Fallback</a>
+<a class="toc-l2" href="#8-rencana-implementasi">8. Rencana implementasi</a>
+<a class="toc-l2" href="#9-testing-dan-monitoring">9. Testing dan monitoring</a>
+<a class="toc-l2" href="#10-risiko-dan-pertanyaan-terbuka">10. Risiko dan pertanyaan terbuka</a>
+<a class="toc-l2" href="#11-yang-belum-terverifikasi">11. Yang belum terverifikasi</a>
+<a class="toc-l2" href="#12-sumber">12. Sumber</a>
+    </aside>
+
+    <main class="content">
+      <details class="toc-mobile">
+        <summary>Isi laporan</summary>
+        <nav aria-label="Daftar isi"><a class="toc-l2" href="#1-ringkasan">1. Ringkasan</a>
+<a class="toc-l2" href="#2-konteks-repo-ini">2. Konteks repo ini</a>
+<a class="toc-l2" href="#3-apa-itu-mengantarid">3. Apa itu mengantar.id</a>
+<a class="toc-l2" href="#4-api-mengantarid">4. API mengantar.id</a>
+<a class="toc-l3" href="#41-autentikasi-dan-base-url">4.1 Autentikasi dan base URL</a>
+<a class="toc-l3" href="#42-endpoint-yang-relevan">4.2 Endpoint yang relevan</a>
+<a class="toc-l3" href="#43-bentuk-respons-dan-jebakan">4.3 Bentuk respons dan jebakan</a>
+<a class="toc-l3" href="#44-batas-dan-status-yang-terdokumentasi">4.4 Batas dan status yang terdokumentasi</a>
+<a class="toc-l2" href="#5-perbandingan-provider">5. Perbandingan provider</a>
+<a class="toc-l2" href="#6-praktik-terbaik">6. Praktik terbaik</a>
+<a class="toc-l3" href="#61-rahasia-dan-keamanan">6.1 Rahasia dan keamanan</a>
+<a class="toc-l3" href="#62-cache-dan-biaya">6.2 Cache dan biaya</a>
+<a class="toc-l3" href="#63-validasi">6.3 Validasi</a>
+<a class="toc-l3" href="#64-ux">6.4 UX</a>
+<a class="toc-l3" href="#65-kendala-khas-indonesia">6.5 Kendala khas Indonesia</a>
+<a class="toc-l3" href="#66-observability">6.6 Observability</a>
+<a class="toc-l2" href="#7-rekomendasi-untuk-webastina">7. Rekomendasi untuk webastina</a>
+<a class="toc-l3" href="#71-keputusan-arsitektur">7.1 Keputusan arsitektur</a>
+<a class="toc-l3" href="#72-perubahan-data-model">7.2 Perubahan data model</a>
+<a class="toc-l3" href="#73-kontrak-api-internal">7.3 Kontrak API internal</a>
+<a class="toc-l3" href="#74-sketsa-kode">7.4 Sketsa kode</a>
+<a class="toc-l3" href="#75-environment">7.5 Environment</a>
+<a class="toc-l3" href="#76-anti-abuse-dan-biaya">7.6 Anti-abuse dan biaya</a>
+<a class="toc-l3" href="#77-ux-di-halaman-produk">7.7 UX di halaman produk</a>
+<a class="toc-l3" href="#78-fallback">7.8 Fallback</a>
+<a class="toc-l2" href="#8-rencana-implementasi">8. Rencana implementasi</a>
+<a class="toc-l2" href="#9-testing-dan-monitoring">9. Testing dan monitoring</a>
+<a class="toc-l2" href="#10-risiko-dan-pertanyaan-terbuka">10. Risiko dan pertanyaan terbuka</a>
+<a class="toc-l2" href="#11-yang-belum-terverifikasi">11. Yang belum terverifikasi</a>
+<a class="toc-l2" href="#12-sumber">12. Sumber</a></nav>
+      </details>
+      <blockquote>
+<p><strong>Putusan:</strong> mengantar.id layak jadi provider utama. Satu panggilan mengembalikan tarif banyak kurir, pendaftaran gratis, dan tarifnya sudah didiskon. Syaratnya: panggil dari server, jangan pernah kirim <code>estimatedSpecialPrice</code> mentah ke browser, pakai satuan kg dengan benar, dan siapkan tarif cadangan saat API gagal. Risiko terbesar bukan teknis, melainkan status pemakaian endpoint publik untuk storefront pihak ketiga. Konfirmasi ke mengantar sebelum produksi.</p>
+</blockquote>
+<h2 id="1-ringkasan">1. Ringkasan</h2>
+<ul>
+<li><strong>Model bisnis mengantar</strong> bukan langganan SaaS. Pendaftaran gratis, ongkir didiskon, asuransi gratis untuk nilai barang di bawah Rp500.000, dan biaya COD sekitar 3,33% (observasi, bukan angka resmi).</li>
+<li><strong>API-nya satu panggilan untuk semua kurir.</strong> <code>GET /order/estimate?courier=all</code> mengembalikan map per kurir, bukan array. Respons publik menambahkan <code>estimatedDate</code>; endpoint ber-key tidak selalu punya ETA.</li>
+<li><strong>Key ada di path URL</strong>, bukan header. Ini alasan tambahan untuk tidak pernah memanggil API dari browser: key akan muncul di access log, trace, dan proxy.</li>
+<li><strong>Satuan berat adalah kilogram.</strong> RajaOngkir, Biteship, dan KiriminAja memakai gram. Salah satuan berarti ongkir 1.000 kali lipat. Ini kesalahan integrasi paling umum di kategori ini.</li>
+<li><strong>Jangan tampilkan harga setelah diskon.</strong> <code>estimatedSpecialPrice</code> adalah harga yang Anda bayar ke mengantar, bukan harga jual. Tambahkan biaya penanganan, bulatkan, baru tampilkan.</li>
+<li><strong>Cache 15 menit dan sediakan fallback.</strong> Tarif kurir tidak berubah per menit. Timeout 6 detik, tarif cadangan per zona, dan pesan yang jelas saat upstream mati.</li>
+<li><strong>Untuk repo ini, satu route serverless sudah cukup.</strong> Situs tetap statis, hanya <code>/api/ongkir</code> yang on-demand. Ini butuh adapter Cloudflare (atau Vercel) yang saat ini belum dipasang.</li>
+<li><strong>Alternatif kalau mengantar tidak memberi izin:</strong> Biteship. Sandbox nyata, dokumentasi rapi, dan ada tier masuk Rp0. RajaOngkir kurang cocok karena tidak punya sandbox dan kuota gratisnya kecil.</li>
+</ul>
+<hr>
+<h2 id="2-konteks-repo-ini">2. Konteks repo ini</h2>
+<p>Fitur cek ongkir di situs ini bukan checkout. Pembelian masih lewat Tokopedia dan Shopee, dan nomor WhatsApp toko belum diisi. Artinya fitur ini bersifat informasional: membantu calon pembeli memperkirakan total sebelum pindah ke marketplace.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sudah ada</th>
+<th>Belum ada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Astro 7 + Tailwind 4, output statis</td>
+<td>Adapter serverless (Cloudflare/Vercel)</td>
+</tr>
+<tr>
+<td>Katalog dari folder foto + overlay <code>katalog.json</code></td>
+<td>Field berat dan dimensi per produk</td>
+</tr>
+<tr>
+<td>Harga per model di <code>katalog.json</code></td>
+<td>Keranjang, checkout, dan pembayaran</td>
+</tr>
+<tr>
+<td>Tautan marketplace di halaman produk</td>
+<td>Nomor WhatsApp toko</td>
+</tr>
+</tbody></table></div>
+<p>Konsekuensi teknis:</p>
+<ol>
+<li><strong>Butuh satu route on-demand.</strong> <code>export const prerender = false</code> hanya jalan kalau ada adapter. Tanpa itu, build tetap statis dan route API tidak dieksekusi.</li>
+<li><strong>Berat harus jadi data produk.</strong> Tanpa berat, tarif tidak bisa dihitung. Satu kaftan rayon santung kira-kira 300 sampai 400 gram, ditambah kemasan sekitar 100 gram.</li>
+<li><strong>Hasilnya bukan harga final.</strong> Marketplace punya ongkir, diskon, dan promo sendiri. Widget ini harus menyebut dirinya estimasi.</li>
+<li><strong>Jangan bangun tracking dulu.</strong> Fokus ke quote. Tracking berguna setelah ada order yang dibuat lewat sistem sendiri, dan itu belum ada.</li>
+</ol>
+<hr>
+<h2 id="3-apa-itu-mengantarid">3. Apa itu mengantar.id</h2>
+<p>mengantar.id adalah platform pengiriman untuk seller: dashboard order, pickup, COD, asuransi, invoice, dropship, dan API. Perusahaan yang mengoperasikannya adalah <strong>PT Mengantar Karya Bangsa</strong>, berbasis di Malang. Sumber: <a href="https://mengantar.id" target="_blank" rel="noreferrer">mengantar.id</a>.</p>
+<p>Model bisnisnya berbasis volume pengiriman, bukan biaya bulanan:</p>
+<ul>
+<li>Pendaftaran gratis.</li>
+<li>Tarif kurir didiskon dari harga publik. Homepage menyebut diskon mulai 20 persen, dengan tier 22,5 persen dan 25 persen untuk volume bulanan yang lebih tinggi.</li>
+<li>Asuransi gratis untuk nilai barang di bawah Rp500.000; di atas itu biayanya Rp1.000.</li>
+<li>COD dikenakan biaya sekitar 3 persen menurut situs, dan sekitar 3,33 persen menurut pengujian langsung. Selisihnya konsisten dengan 3 persen ditambah PPN 11 persen, tetapi ini inferensi, bukan pernyataan resmi.</li>
+<li>Retur gratis dan pencairan COD di hari yang sama, menurut klaim homepage.</li>
+</ul>
+<p>Halaman publik <a href="https://www.mengantar.com/cek-ongkos-kirim/" target="_blank" rel="noreferrer">cek ongkos kirim</a> menampilkan sembilan kurir: JNE, SiCepat, J&amp;T, iDexpress, SAP, Lion, Anteraja, POS, dan SPX. Respons API bisa berisi 14 sampai 15 key karena varian cargo dan lite dipisah, misalnya <code>JNE</code> dan <code>JNECargo</code>, <code>SiCepat</code> dan <code>SiCepatCargo</code>.</p>
+<p>Angka pemasaran di atas perlu diperlakukan sebagai klaim, bukan kontrak. Yang mengikat adalah tarif yang muncul di akun Anda setelah mendaftar.</p>
+<hr>
+<h2 id="4-api-mengantarid">4. API mengantar.id</h2>
+<p>Dokumentasi resmi: <a href="https://api-public.mengantar.com/docs" target="_blank" rel="noreferrer">api-public.mengantar.com/docs</a>.</p>
+<h3 id="41-autentikasi-dan-base-url">4.1 Autentikasi dan base URL</h3>
+<pre><code>Production : https://api-public.mengantar.com
+Keyed      : /api/public/{API_KEY}/...
+Public     : /api/order/allEstimatePublic   (tanpa key)
+</code></pre>
+<p>API key ditempatkan sebagai segmen path, bukan header <code>Authorization</code>. Sandbox key tidak tersedia otomatis; harus diminta ke tim Marketing &amp; Operations mengantar. Host sandbox yang disebut dokumentasi partner adalah <code>https://sandbox.mengantar.com</code>, tetapi ini belum muncul di dokumentasi resmi, jadi jangan dijadikan asumsi.</p>
+<p>Catatan dari dokumentasi resmi: pada <code>/address/search</code>, nilai <code>{API_KEY}</code> <strong>tidak divalidasi</strong> karena alasan kompatibilitas sistem lama. Jangan bergantung pada celah ini di produksi. Gunakan key asli dan perlakukan endpoint sebagai resource berbayar.</p>
+<h3 id="42-endpoint-yang-relevan">4.2 Endpoint yang relevan</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Fungsi</th>
+<th>Parameter penting</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /address/search?keyword=</code></td>
+<td>Cari area tujuan atau asal</td>
+<td><code>keyword</code> (provinsi, kota, kecamatan, kelurahan, kode pos)</td>
+</tr>
+<tr>
+<td><code>GET /order/estimate</code></td>
+<td>Tarif ber-key</td>
+<td><code>origin_id</code>, <code>destination_id</code>, <code>weight</code> (kg), <code>courier</code>, <code>COD_AMOUNT</code></td>
+</tr>
+<tr>
+<td><code>GET /order/allEstimatePublic</code></td>
+<td>Tarif publik tanpa key</td>
+<td><code>origin_id</code>, <code>destination_id</code>, <code>weight</code> (kg), <code>COD_AMOUNT</code></td>
+</tr>
+<tr>
+<td><code>GET /order/allEstimate3PL</code></td>
+<td>Tarif mentah dari 3PL</td>
+<td>Sama, tanpa diskon</td>
+</tr>
+<tr>
+<td><code>POST /order</code></td>
+<td>Buat pengiriman</td>
+<td><code>pickup.address_id</code>, <code>courier</code>, <code>orders[]</code></td>
+</tr>
+<tr>
+<td><code>GET /order?tracking_id=</code></td>
+<td>Status dan riwayat</td>
+<td><code>tracking_id</code> atau <code>order_id</code></td>
+</tr>
+<tr>
+<td>Webhook</td>
+<td>Notifikasi status</td>
+<td>HMAC-SHA256</td>
+</tr>
+</tbody></table></div>
+<p>Dua ID asal yang sering tertukar:</p>
+<ul>
+<li><code>origin_id</code> dan <code>destination_id</code> pada estimate adalah <strong>_id area</strong> dari <code>/address/search</code>.</li>
+<li><code>pickup.address_id</code> pada create order adalah <strong>_id alamat pickup</strong> yang tersimpan di akun.</li>
+</ul>
+<p>Menukar keduanya menghasilkan <code>success: false</code>. Simpan sebagai dua environment variable terpisah.</p>
+<h3 id="43-bentuk-respons-dan-jebakan">4.3 Bentuk respons dan jebakan</h3>
+<p>Respons publik terdokumentasi seperti ini (disederhanakan):</p>
+<pre><code class="language-json">{
+  &quot;success&quot;: true,
+  &quot;data&quot;: {
+    &quot;JT&quot;: {
+      &quot;unsupported&quot;: false,
+      &quot;unsupported_cod&quot;: false,
+      &quot;price&quot;: 21000,
+      &quot;estimatedDate&quot;: &quot;2-4 hari&quot;,
+      &quot;discountPercent&quot;: 20,
+      &quot;discount&quot;: 4200,
+      &quot;codFee&quot;: 4,
+      &quot;estimatedPrice&quot;: 21004,
+      &quot;estimatedSpecialPrice&quot;: 16804
+    }
+  }
+}
+</code></pre>
+<p>Yang perlu diperhatikan:</p>
+<ol>
+<li><strong><code>data</code> adalah map per kurir, bukan array.</strong> Iterasi dengan <code>Object.entries()</code>. Kalau Anda mengira ini array, kode akan gagal diam-diam.</li>
+<li><strong>Casing nama kurir tidak seragam.</strong> <code>SAP</code>, <code>SapCargo</code>, <code>SiCepat</code>, <code>JT</code>, <code>spx</code>, dan seterusnya. Untuk parameter <code>courier</code> tunggal, casing case-sensitive: <code>Sap</code> diterima, <code>SAP</code> ditolak. SPX hanya muncul lewat <code>courier=all</code>.</li>
+<li><strong>ETA ada di respons publik (<code>estimatedDate</code>), tidak selalu ada di respons ber-key.</strong> Dokumentasi partner mencatat <code>/order/estimate</code> hanya mengembalikan harga. Jangan menjanjikan ETA kalau field-nya tidak ada; tampilkan &quot;estimasi belum tersedia&quot;.</li>
+<li><strong>Berat dalam kilogram.</strong> <code>weight=1</code> berarti 1 kg. Desimal diterima, tetapi pembulatan internal tidak transparan. Pengujian langsung menunjukkan 1,2 kg dan 1,9 kg ditagih seperti 1 kg dan 2 kg, yang mengindikasikan pembulatan ke kg terdekat, bukan selalu ke atas. Kirim angka bulat hasil pembulatan Anda sendiri.</li>
+<li><strong>Input berat tidak valid tidak selalu error.</strong> <code>weight=abc</code> masih dijawab HTTP 200 dengan harga 0 pada pengujian. Validasi di server sebelum memanggil upstream.</li>
+<li><strong><code>codFee</code> adalah rupiah, bukan persen.</strong> Contoh resmi menunjukkan <code>codFee: 4</code> untuk <code>COD_AMOUNT=123</code>. Jangan mengalikan field ini dengan persentase.</li>
+<li><strong>Diskon tidak seragam.</strong> Endpoint publik memakai diskon flat 20 persen. Endpoint ber-key menghitung diskon dari volume pengiriman akun, dan pengujian menunjukkan <code>discountPercent</code> bisa 0, 10, atau 20 persen tergantung kurir. Jangan hardcode 20 persen.</li>
+<li><strong><code>estimatedPrice</code> sudah termasuk <code>codFee</code> bila <code>COD_AMOUNT</code> dikirim.</strong> Untuk tampilan non-COD, jangan kirim <code>COD_AMOUNT</code>.</li>
+<li><strong><code>unsupported</code> dan <code>unsupported_cod</code> berbeda arti.</strong> <code>unsupported: true</code> berarti kurir tidak melayani tujuan. <code>unsupported_cod: true</code> berarti tujuan bisa dikirim, tetapi tidak bisa COD. Filter keduanya sesuai mode.</li>
+<li><strong>Key SPX khusus.</strong> Limit 50 kg dan COD maksimum Rp5.000.000. Untuk POS, COD hanya aktif kalau delivered rate akun minimal 82 persen dalam jendela 21 sampai 60 hari.</li>
+</ol>
+<p>Contoh angka tarif per kurir sengaja tidak dimasukkan ke laporan ini. Tarif bergantung pada akun, tier diskon, dan tanggal. Angka snapshot cepat basi dan bisa menyesatkan.</p>
+<h3 id="44-batas-dan-status-yang-terdokumentasi">4.4 Batas dan status yang terdokumentasi</h3>
+<ul>
+<li>Ninja dihentikan 1 September 2026. <code>courier=Ninja</code> mengembalikan HTTP 400 dengan <code>code: COURIER_DISABLED</code>.</li>
+<li>Cetak label dibatasi 8 aksi per 60 detik. Ini tidak berlaku untuk cek ongkir.</li>
+<li>Rate limit endpoint estimate <strong>tidak didokumentasikan</strong>. Anggap ada dan siapkan throttle.</li>
+<li>Parameter dimensi dan berat volumetrik <strong>tidak tersedia</strong>. Hitung sendiri sebelum mengirim <code>weight</code>.</li>
+<li>Masa berlaku harga dan SLA latency tidak didokumentasikan.</li>
+<li>Permintaan dari origin WooCommerce perlu header <code>x-client-source: woocommerce</code>. Tidak relevan untuk Astro.</li>
+</ul>
+<hr>
+<h2 id="5-perbandingan-provider">5. Perbandingan provider</h2>
+<p>Harga dan kuota adalah snapshot Oktober 2026. Verifikasi ulang sebelum memilih.</p>
+<p class="table-hint">Geser tabel ke samping untuk melihat semua kolom.</p><div class="table-wrap wide"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Model harga</th>
+<th>Tier masuk</th>
+<th>Berat</th>
+<th>Sandbox</th>
+<th>Catatan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>mengantar.id</strong></td>
+<td>Diskon tarif kurir</td>
+<td>Gratis</td>
+<td><strong>kg</strong></td>
+<td>Key atas permintaan</td>
+<td>Paling ringkas; dokumentasi tipis; status endpoint publik perlu dikonfirmasi</td>
+</tr>
+<tr>
+<td><strong>RajaOngkir (Komerce)</strong></td>
+<td>Tarif publik + biaya API</td>
+<td>Gratis 100 hit/hari</td>
+<td>gram</td>
+<td>Tidak ada</td>
+<td>V1 mati 20 Juli 2025; tracking di Enterprise</td>
+</tr>
+<tr>
+<td><strong>Biteship</strong></td>
+<td>Tarif publik + biaya API</td>
+<td>Starter Rp0 (100 shipment)</td>
+<td>gram</td>
+<td>Ya, key terpisah</td>
+<td>Dokumentasi terbaik; harga baru 2 November 2026</td>
+</tr>
+<tr>
+<td><strong>KiriminAja</strong></td>
+<td>Tarif publik + saldo kredit</td>
+<td>Basic gratis, wajib saldo Rp500.000</td>
+<td>gram</td>
+<td>Ya</td>
+<td>60 request/menit di Basic; PRO Rp2,16 juta/tahun</td>
+</tr>
+<tr>
+<td><strong>Shipper</strong></td>
+<td>Kontrak, sales-led</td>
+<td>Tidak publik</td>
+<td>kg</td>
+<td>Ya</td>
+<td>Cocok untuk volume besar dan fulfillment; COD by request</td>
+</tr>
+<tr>
+<td><strong>Easyship</strong></td>
+<td>SaaS + markup</td>
+<td>Publik</td>
+<td>gram</td>
+<td>Ya</td>
+<td>Fokus kiriman lintas negara; tarif domestik Indonesia tidak dipublikasikan</td>
+</tr>
+<tr>
+<td><strong>EasyPost</strong></td>
+<td>Per shipment</td>
+<td>Publik</td>
+<td>gram</td>
+<td>Ya</td>
+<td>Global dan US-centric, bukan pemain lokal</td>
+</tr>
+</tbody></table></div>
+<p>Catatan per provider:</p>
+<ul>
+<li><strong>RajaOngkir</strong> adalah nama paling dikenal, tetapi free tier 100 hit per hari terlalu kecil untuk produksi, dan tidak ada sandbox. Setiap test memotong kuota.</li>
+<li><strong>Biteship</strong> menerima item lengkap dengan dimensi, jadi perhitungan volumetrik bisa diserahkan ke mereka. Ini nilai plus yang tidak dimiliki mengantar.</li>
+<li><strong>KiriminAja</strong> memakai ID kecamatan dan punya sandbox. Jebakan teknisnya: <code>results[].cost</code> bisa berupa string, sementara create order menuntut integer.</li>
+<li><strong>Shipper</strong> memakai kg dan menyediakan <code>final_price</code> yang sudah memperhitungkan asuransi. COD harus diminta ke tim internal dan bisa dikenai biaya.</li>
+<li><strong>Easyship dan EasyPost</strong> tidak bersaing untuk JNE, SiCepat, dan J&amp;T domestik. Easyship memposisikan diri untuk kiriman lintas negara, dan EasyPost adalah API global yang berpusat di Amerika Serikat. Keduanya gugur di tahap kelayakan, bukan karena kualitas teknis.</li>
+</ul>
+<hr>
+<h2 id="6-praktik-terbaik">6. Praktik terbaik</h2>
+<h3 id="61-rahasia-dan-keamanan">6.1 Rahasia dan keamanan</h3>
+<ul>
+<li><strong>Secret tidak boleh menyentuh browser.</strong> Stripe merumuskan prinsipnya dengan jelas: hanya publishable key yang aman diekspos. mengantar lebih buruk karena key ada di URL, sehingga otomatis tercatat di log.</li>
+<li>Semua panggilan lewat route server. Di Astro, environment variable tanpa prefix <code>PUBLIC_</code> tidak ikut ke bundle client, tetapi tetap jangan pernah mengirimnya ke template.</li>
+<li><strong>Batasi input.</strong> OWASP API4:2023 menyebut <em>Unrestricted Resource Consumption</em> sebagai risiko utama. Validasi <code>destination_id</code> (24 karakter hex), berat (0,1 sampai 50 kg), dan jumlah request per IP.</li>
+<li><strong>Jangan log alamat lengkap.</strong> Cukup <code>destination_id</code>, berat, kurir, durasi, dan status upstream. Alamat dan nomor telepon adalah PII.</li>
+<li><strong>Turnstile kalau perlu.</strong> Kalau endpoint mulai disalahgunakan, pasang Cloudflare Turnstile dan validasi token di server lewat Siteverify. Token sekali pakai dan berlaku 300 detik. Mulai dari rate limit edge dulu; Turnstile menambah friksi.</li>
+</ul>
+<h3 id="62-cache-dan-biaya">6.2 Cache dan biaya</h3>
+<ul>
+<li><strong>Cache 15 menit.</strong> Shopify memakai preseden yang baik untuk rate API: cache 15 menit, timeout 10 detik, dan kembalikan daftar kosong agar toko memakai tarif cadangan. Untuk ongkir, 15 menit sudah cukup.</li>
+<li><strong>Kunci cache harus lengkap:</strong> origin, destination, berat, dan mode COD. Kalau salah satu tidak masuk kunci, pembeli bisa melihat tarif tujuan lain.</li>
+<li><strong>Simpan hasil sebelum filter COD.</strong> Satu entri cache bisa melayani mode COD dan non-COD.</li>
+<li><strong><code>stale-while-revalidate</code> 1 jam, <code>stale-if-error</code> 24 jam.</strong> Saat upstream mati, pembeli masih melihat tarif terakhir dengan label &quot;diperbarui 20 menit lalu&quot;.</li>
+<li><strong>Timeout 6 detik.</strong> Jangan biarkan halaman menggantung. Setelah timeout, tampilkan tarif cadangan.</li>
+</ul>
+<h3 id="63-validasi">6.3 Validasi</h3>
+<ul>
+<li><strong>Validasi berat dari data produk, bukan dari query client.</strong> Client cukup mengirim slug dan jumlah; server menghitung berat.</li>
+<li><strong>Selalu bulatkan ke atas ke kg penuh.</strong> Pembulatan upstream tidak transparan. Lebih baik menagih sedikit lebih tinggi daripada menanggung selisih.</li>
+<li><strong>Hitung berat volumetrik sendiri.</strong> Rumusnya <code>p x l x t / divisor</code>, lalu ambil yang lebih besar antara berat aktual dan volumetrik. Shipper menegaskan setiap layanan punya divisor sendiri, 4000, 5000, atau 6000, dan mendaftarkannya per layanan di respons pricing. Untuk layanan reguler, 6000 adalah titik awal yang aman. JNE memakai 5000, tetapi sumber yang ditemukan adalah halaman internasional, jadi belum terverifikasi untuk domestik.</li>
+<li><strong>Jangan jadikan kode pos satu-satunya kunci.</strong> Satu kode pos bisa mencakup beberapa kelurahan. Simpan <code>area_id</code> dan label lengkap (kelurahan, kecamatan, kota, provinsi).</li>
+</ul>
+<h3 id="64-ux">6.4 UX</h3>
+<ul>
+<li><strong>Tiga pilihan dulu, sisanya di balik &quot;lihat semua&quot;.</strong> API bisa mengembalikan 15 key; pembeli tidak butuh 15 baris.</li>
+<li><strong>Urutkan dari termurah, tampilkan ETA.</strong> Harga tanpa estimasi waktu kurang membantu keputusan.</li>
+<li><strong>Tombol &quot;Cek ongkir&quot; eksplisit.</strong> Jangan memanggil API setiap ketikan. Debounce 300 milidetik untuk pencarian area, lalu satu request saat tombol ditekan.</li>
+<li><strong>State lengkap:</strong> idle (belum ada tujuan), loading, hasil, kosong (tidak ada layanan), error (retry dan tarif cadangan). Jangan tampilkan spinner tanpa teks.</li>
+<li><strong>Sebutkan asal paket dan berat yang dipakai.</strong> &quot;Dari Pekalongan, 1 kg&quot; menjawab kecurigaan tanpa perlu menghubungi admin.</li>
+<li><strong>Beri cap waktu.</strong> &quot;Estimasi per 20 Okt 2026, 19.40&quot; mencegah pembeli mengira harga itu final.</li>
+<li><strong>Sertakan disclaimer.</strong> Ongkir final ditentukan saat checkout di marketplace.</li>
+</ul>
+<h3 id="65-kendala-khas-indonesia">6.5 Kendala khas Indonesia</h3>
+<ul>
+<li><strong>Perang satuan.</strong> mengantar dan Shipper memakai kg; RajaOngkir, Biteship, dan KiriminAja memakai gram. Buat tipe <code>WeightKg</code> dan konversi eksplisit di boundary, bukan angka telanjang.</li>
+<li><strong>Pembulatan tidak seragam.</strong> J&amp;T membulatkan 0 sampai 1,304 kg menjadi 1 kg, 1,305 sampai 2,305 kg menjadi 2 kg, dan seterusnya. Aturannya tidak sama dengan <code>Math.ceil</code>.</li>
+<li><strong>COD bukan angka bulat.</strong> mengantar memakai sekitar 3,33 persen; Shipper memakai <code>cod_fee: 3</code> persen dengan minimum dan maksimum tertentu. Hitung dari nominal, bukan persentase bulat.</li>
+<li><strong>Taksonomi wilayah berbeda.</strong> mengantar memakai <code>_id</code> area, RajaOngkir memakai destination ID, Biteship memakai kode pos atau area ID, KiriminAja memakai kecamatan. Pilih satu format internal dan konversi di adapter.</li>
+<li><strong>Tarif bergerak.</strong> Bahan bakar, surcharge, dan tier diskon berubah. Jangan hardcode daftar kurir atau harga.</li>
+</ul>
+<h3 id="66-observability">6.6 Observability</h3>
+<p>Catat per request: <code>destination_id</code>, berat kg, jumlah kurir yang dikembalikan, durasi, status upstream, dan apakah fallback dipakai. Tanpa PII.</p>
+<p>Metrik yang layak dipantau:</p>
+<ul>
+<li>Persentase respons kosong per tujuan.</li>
+<li>Persentase timeout dan error 5xx.</li>
+<li>Latensi p50 dan p95.</li>
+<li>Rasio fallback terhadap total request.</li>
+</ul>
+<p>Kalau 20 persen request kosong, kemungkinan besar ada perubahan format atau ID area yang salah, bukan karena semua kurir berhenti melayani.</p>
+<hr>
+<h2 id="7-rekomendasi-untuk-webastina">7. Rekomendasi untuk webastina</h2>
+<h3 id="71-keputusan-arsitektur">7.1 Keputusan arsitektur</h3>
+<p><strong>Pakai mengantar sebagai provider utama, dengan satu route serverless dan fallback statis.</strong></p>
+<pre><code>Browser
+  └─ /api/ongkir?dest=&lt;area_id&gt;&amp;slug=&lt;produk&gt;&amp;qty=1
+       ├─ validasi dest, slug, qty
+       ├─ hitung berat dari katalog + kemasan
+       ├─ cek cache (15 menit)
+       ├─ fetch mengantar (timeout 6 detik)
+       ├─ filter unsupported, markup, bulatkan
+       └─ JSON { beratKg, rates[], fetchedAt, stale }
+</code></pre>
+<p>Situs tetap statis. Hanya route ini yang on-demand, dan hanya route ini yang butuh adapter. Untuk deploy, Cloudflare Pages paling masuk akal karena repo sudah menyebutnya, tetapi Vercel juga bisa.</p>
+<p>Alternatif tanpa server: precompute matriks tarif saat build. Ini ditolak untuk sekarang karena tarif Indonesia bervariasi sampai level kecamatan. Precompute per kota akan menghasilkan angka yang salah untuk banyak alamat, dan daftar area yang lengkap tidak tersedia lewat satu endpoint.</p>
+<h3 id="72-perubahan-data-model">7.2 Perubahan data model</h3>
+<p>Tambahkan berat dan dimensi ke metadata produk. Jangan mengubah struktur folder foto.</p>
+<pre><code class="language-ts">// src/data/products.ts
+export interface Produk {
+  slug: string;
+  nama: string;
+  harga: number;
+  nomor: number;
+  foto: VariantFoto[];
+  fotoUtama: VariantFoto;
+  /** Berat bersih per unit, dalam gram. */
+  beratGram: number;
+  /** Dimensi kemasan dalam cm, opsional. */
+  dimensiCm?: { panjang: number; lebar: number; tinggi: number };
+}
+
+interface MetaKatalog {
+  // ...field yang sudah ada
+  beratGram?: number;
+}
+
+interface DokKatalog {
+  // ...field yang sudah ada
+  beratDefaultGram?: number;
+  packingGram?: number;
+}
+
+// Di dalam getProduk():
+const beratGram = meta.beratGram ?? DOK.beratDefaultGram ?? 350;
+</code></pre>
+<pre><code class="language-json">{
+  &quot;hargaDefault&quot;: 100000,
+  &quot;beratDefaultGram&quot;: 350,
+  &quot;packingGram&quot;: 100,
+  &quot;produk&quot;: [
+    {
+      &quot;slug&quot;: &quot;kirania&quot;,
+      &quot;nama&quot;: &quot;Kirania&quot;,
+      &quot;urut&quot;: 27,
+      &quot;harga&quot;: 100000,
+      &quot;aktif&quot;: true,
+      &quot;fotoUtama&quot;: &quot;bata&quot;,
+      &quot;beratGram&quot;: 350
+    }
+  ]
+}
+</code></pre>
+<p>Aturan berat di server:</p>
+<pre><code class="language-ts">// src/data/products.ts
+export const PACKING_GRAM = DOK.packingGram ?? 100;
+
+// src/pages/api/ongkir.ts
+const beratKg = Math.max(
+  1,
+  Math.ceil((produk.beratGram * qty + PACKING_GRAM) / 1000),
+);
+</code></pre>
+<p>Satu kaftan 350 gram ditambah kemasan 100 gram menjadi 450 gram, dan dibulatkan menjadi 1 kg. Ini sesuai praktik kurir yang memakai minimum 1 kg.</p>
+<h3 id="73-kontrak-api-internal">7.3 Kontrak API internal</h3>
+<p><code>GET /api/ongkir?dest=&lt;24-hex&gt;&amp;slug=&lt;slug&gt;&amp;qty=&lt;1-10&gt;</code></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hasil</th>
+<th>Status</th>
+<th>Isi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sukses</td>
+<td>200</td>
+<td><code>{ beratKg, rates[], fetchedAt, stale }</code></td>
+</tr>
+<tr>
+<td>Dest tidak valid</td>
+<td>400</td>
+<td><code>{ error: { code: &quot;INVALID_DEST&quot; } }</code></td>
+</tr>
+<tr>
+<td>Produk tidak dikenal</td>
+<td>400</td>
+<td><code>{ error: { code: &quot;UNKNOWN_PRODUCT&quot; } }</code></td>
+</tr>
+<tr>
+<td>Tidak ada layanan</td>
+<td>200</td>
+<td><code>{ rates: [], reason: &quot;NO_SERVICE&quot; }</code></td>
+</tr>
+<tr>
+<td>Upstream timeout</td>
+<td>504</td>
+<td><code>{ error: { code: &quot;UPSTREAM_TIMEOUT&quot; }, fallback: [...] }</code></td>
+</tr>
+<tr>
+<td>Terlalu banyak request</td>
+<td>429</td>
+<td><code>{ error: { code: &quot;RATE_LIMITED&quot; } }</code></td>
+</tr>
+</tbody></table></div>
+<p>Bentuk satu rate:</p>
+<pre><code class="language-json">{
+  &quot;courier&quot;: &quot;JNE&quot;,
+  &quot;service&quot;: &quot;REG&quot;,
+  &quot;price&quot;: 14500,
+  &quot;etd&quot;: &quot;2-3 hari&quot;,
+  &quot;cod&quot;: false
+}
+</code></pre>
+<p>Yang <strong>tidak boleh</strong> ada di respons: <code>estimatedSpecialPrice</code>, <code>price</code> mentah, <code>discount</code>, <code>discountPercent</code>, dan API key.</p>
+<h3 id="74-sketsa-kode">7.4 Sketsa kode</h3>
+<p>Kode ini memakai endpoint ber-key. Kalau memakai endpoint publik, ganti URL dan hapus <code>{API_KEY}</code> dari path.</p>
+<pre><code class="language-ts">// src/pages/api/ongkir.ts
+import type { APIRoute } from &#39;astro&#39;;
+import { PACKING_GRAM, getProduk } from &#39;../../data/products&#39;;
+
+export const prerender = false;
+
+const BASE = &#39;https://api-public.mengantar.com&#39;;
+const KEY = import.meta.env.MENGANTAR_API_KEY;
+const ORIGIN = import.meta.env.MENGANTAR_ORIGIN_ID;
+const ALLOWED = new Set([&#39;JNE&#39;, &#39;SiCepat&#39;, &#39;JT&#39;]);
+const HANDLING = 2000; // rupiah, biaya penanganan tetap
+const PRODUK = new Map(getProduk().map((p) =&gt; [p.slug, p] as const));
+
+type Rate = {
+  courier: string;
+  service: string;
+  price: number;
+  etd: string | null;
+  cod: boolean;
+};
+
+type Cached = {
+  beratKg: number;
+  rates: Rate[];
+  fetchedAt: string;
+};
+
+const json = (
+  body: unknown,
+  status = 200,
+  cache = &#39;no-store&#39;,
+) =&gt;
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      &#39;content-type&#39;: &#39;application/json; charset=utf-8&#39;,
+      &#39;cache-control&#39;: cache,
+    },
+  });
+
+export const GET: APIRoute = async ({ url }) =&gt; {
+  if (!KEY || !ORIGIN) {
+    return json({ error: { code: &#39;NOT_CONFIGURED&#39; } }, 500);
+  }
+
+  const dest = url.searchParams.get(&#39;dest&#39;) ?? &#39;&#39;;
+  if (!/^[a-f0-9]{24}$/i.test(dest)) {
+    return json({ error: { code: &#39;INVALID_DEST&#39; } }, 400);
+  }
+
+  const slug = url.searchParams.get(&#39;slug&#39;) ?? &#39;&#39;;
+  const produk = PRODUK.get(slug);
+  if (!produk) return json({ error: { code: &#39;UNKNOWN_PRODUCT&#39; } }, 400);
+
+  const qtyParam = Number(url.searchParams.get(&#39;qty&#39;) ?? 1) || 1;
+  const qty = Math.min(10, Math.max(1, qtyParam));
+  const beratKg = Math.max(
+    1,
+    Math.ceil((produk.beratGram * qty + PACKING_GRAM) / 1000),
+  );
+
+  const cache =
+    &#39;caches&#39; in globalThis
+      ? await caches.open(&#39;ongkir&#39;).catch(() =&gt; null)
+      : null;
+  const cacheKey = new Request(
+    `https://ongkir.internal/v1/${ORIGIN}/${dest}/${beratKg}`,
+  );
+
+  let data: Cached | undefined;
+  try {
+    const hit = await cache?.match(cacheKey);
+    if (hit) data = (await hit.json()) as Cached;
+  } catch {
+    // Cache korup atau tidak tersedia; lanjut tanpa cache.
+  }
+
+  if (!data) {
+    const upstream = new URL(`${BASE}/api/public/${KEY}/order/estimate`);
+    upstream.searchParams.set(&#39;origin_id&#39;, ORIGIN);
+    upstream.searchParams.set(&#39;destination_id&#39;, dest);
+    upstream.searchParams.set(&#39;weight&#39;, String(beratKg));
+    upstream.searchParams.set(&#39;courier&#39;, &#39;all&#39;);
+
+    const ac = new AbortController();
+    const timer = setTimeout(() =&gt; ac.abort(), 6000);
+
+    try {
+      const res = await fetch(upstream, { signal: ac.signal });
+      if (!res.ok) return json({ error: { code: &#39;UPSTREAM_ERROR&#39; } }, 502);
+      const body = (await res.json()) as {
+        success: boolean;
+        data?: Record&lt;string, any&gt;;
+      };
+      if (!body.success || !body.data) {
+        return json({ error: { code: &#39;UPSTREAM_ERROR&#39; } }, 502);
+      }
+
+      const rates: Rate[] = Object.entries(body.data)
+        .filter(([courier, row]) =&gt; ALLOWED.has(courier) &amp;&amp; !row.unsupported)
+        .map(([courier, row]) =&gt; {
+          const base = Number(row.estimatedSpecialPrice) || 0;
+          const price = Math.ceil((base + HANDLING) / 500) * 500;
+          return {
+            courier,
+            service: &#39;REG&#39;,
+            price,
+            etd: row.estimatedDate ?? null,
+            cod: !row.unsupported_cod,
+          };
+        })
+        .filter((rate) =&gt; rate.price &gt; 0)
+        .sort((a, b) =&gt; a.price - b.price);
+
+      data = { beratKg, rates, fetchedAt: new Date().toISOString() };
+
+      try {
+        await cache?.put(
+          cacheKey,
+          new Response(JSON.stringify(data), {
+            headers: { &#39;cache-control&#39;: &#39;max-age=900&#39; },
+          }),
+        );
+      } catch {
+        // Gagal menulis cache bukan alasan menggagalkan request.
+      }
+    } catch {
+      return json({ error: { code: &#39;UPSTREAM_TIMEOUT&#39; } }, 504);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  if (!data) {
+    return json({ error: { code: &#39;UPSTREAM_ERROR&#39; } }, 502);
+  }
+
+  return json(
+    data,
+    200,
+    &#39;public, s-maxage=900, stale-while-revalidate=3600, stale-if-error=86400&#39;,
+  );
+};
+</code></pre>
+<p>Catatan:</p>
+<ul>
+<li><code>caches</code> adalah API runtime Workers. Di Node atau Vercel, ganti dengan Redis, Upstash, atau cache CDN. Kalau ragu, mulai tanpa cache aplikasi dan andalkan <code>Cache-Control</code> plus Cache Rule di edge. Untuk TypeScript, tambahkan <code>@cloudflare/workers-types</code> atau deklarasikan <code>caches</code> secara lokal.</li>
+<li><code>service</code> diisi <code>REG</code> karena endpoint estimate hanya mengembalikan satu harga per key kurir, bukan kode layanan.</li>
+<li><code>ALLOWED</code> sengaja hanya tiga kurir. Naikkan hanya setelah Anda yakin kurir itu benar-benar dipakai dan tarifnya kompetitif.</li>
+<li><code>HANDLING</code> adalah keputusan bisnis. Alternatifnya persentase 5 sampai 15 persen, tetapi biaya tetap lebih mudah dijelaskan ke pembeli.</li>
+<li>Jangan mengirim <code>COD_AMOUNT</code> kalau belum menampilkan opsi COD.</li>
+<li>Kalau memakai endpoint publik, <code>estimatedSpecialPrice</code> sudah merupakan harga setelah diskon flat 20 persen. Markup tetap perlu.</li>
+</ul>
+<h3 id="75-environment">7.5 Environment</h3>
+<pre><code>MENGANTAR_API_KEY=...        # tanpa prefix PUBLIC_
+MENGANTAR_ORIGIN_ID=...      # _id area gudang Pekalongan, bukan _id alamat pickup
+</code></pre>
+<p>Nilai <code>MENGANTAR_ORIGIN_ID</code> didapat sekali dari <code>/address/search?keyword=Pekalongan</code>, lalu disimpan. Jangan mencari ulang setiap request.</p>
+<h3 id="76-anti-abuse-dan-biaya">7.6 Anti-abuse dan biaya</h3>
+<ul>
+<li>Rate limit di edge: 20 request per menit per IP, 200 per hari per IP. Cloudflare WAF bisa melakukan ini tanpa kode.</li>
+<li>Tolak <code>qty</code> di luar 1 sampai 10 dan <code>dest</code> yang bukan 24 karakter hex.</li>
+<li>Batasi <code>slug</code> ke produk yang benar-benar ada. Jangan terima berat dari client.</li>
+<li>Pasang budget alert di Cloudflare dan catat jumlah panggilan upstream per hari.</li>
+<li>Turnstile hanya kalau ada tanda penyalahgunaan. Jangan memasangnya di awal karena menambah friksi dan kompleksitas.</li>
+</ul>
+<h3 id="77-ux-di-halaman-produk">7.7 UX di halaman produk</h3>
+<p>Letakkan blok &quot;Cek ongkir&quot; setelah harga dan sebelum tombol marketplace.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Tampilan</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Idle</td>
+<td>Input area tujuan, teks &quot;Masukkan kota atau kecamatan&quot;</td>
+</tr>
+<tr>
+<td>Mencari area</td>
+<td>Daftar saran dengan batas 5 hasil</td>
+</tr>
+<tr>
+<td>Loading tarif</td>
+<td>&quot;Menghitung ongkir dari Pekalongan...&quot;</td>
+</tr>
+<tr>
+<td>Hasil</td>
+<td>3 kurir termurah, harga, ETA, label &quot;estimasi&quot;</td>
+</tr>
+<tr>
+<td>Hasil lebih banyak</td>
+<td>Tombol &quot;Lihat semua kurir&quot;</td>
+</tr>
+<tr>
+<td>Kosong</td>
+<td>&quot;Kurir belum melayani tujuan ini. Hubungi kami.&quot;</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>&quot;Tarif sedang tidak tersedia&quot;, tombol coba lagi, tarif cadangan</td>
+</tr>
+<tr>
+<td>Fallback</td>
+<td>Harga per zona dengan label &quot;perkiraan&quot;</td>
+</tr>
+</tbody></table></div>
+<p>Detail yang mudah terlewat:</p>
+<ul>
+<li>Input area harus combobox dengan ARIA, bukan <code>&lt;select&gt;</code> berisi seluruh Indonesia.</li>
+<li>Hasil diumumkan lewat <code>aria-live=&quot;polite&quot;</code>.</li>
+<li>Tombol dan input minimal 44 px di mobile.</li>
+<li>Jangan simpan alamat lengkap di <code>localStorage</code>. Kalau perlu mengingat pilihan, simpan <code>area_id</code> dan label di <code>sessionStorage</code>.</li>
+<li>Setelah hasil muncul, sertakan tautan ke marketplace dengan pesan yang relevan.</li>
+</ul>
+<h3 id="78-fallback">7.8 Fallback</h3>
+<p>Siapkan tiga lapis:</p>
+<ol>
+<li><strong>Cache atau <code>stale-if-error</code>.</strong> Tarif terakhir yang masih valid.</li>
+<li><strong>Tarif zona.</strong> Contoh: Jawa Rp15.000, luar Jawa Rp25.000. Simpan di <code>src/data/ongkir-fallback.ts</code>, bukan di komponen.</li>
+<li><strong>Tanpa angka.</strong> &quot;Ongkir dihitung saat checkout&quot; atau &quot;Hubungi admin&quot;. Lebih baik daripada angka palsu.</li>
+</ol>
+<p>Fallback harus diberi label yang jujur. Jangan menyamarkan tarif zona sebagai tarif kurir real-time.</p>
+<hr>
+<h2 id="8-rencana-implementasi">8. Rencana implementasi</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Isi</th>
+<th>Estimasi</th>
+<th>Syarat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Konfirmasi izin endpoint, dapatkan API key dan <code>origin_id</code>, ukur berat 2 sampai 3 model</td>
+<td>1 sampai 3 hari</td>
+<td>Balasan mengantar</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Tambah <code>beratGram</code>, pasang adapter, buat <code>/api/ongkir</code>, UI dasar dengan fallback</td>
+<td>2 sampai 4 hari</td>
+<td>Key dan origin ID</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cache, rate limit, observability, state lengkap, uji aksesibilitas</td>
+<td>2 sampai 3 hari</td>
+<td>Fase 1 jalan</td>
+</tr>
+<tr>
+<td>3</td>
+<td>COD, multi-item, tracking, dan create order</td>
+<td>Belum dijadwalkan</td>
+<td>Ada order sendiri, bukan marketplace</td>
+</tr>
+</tbody></table></div>
+<p>Jangan mengerjakan fase 3 sebelum ada keputusan pindah dari marketplace. Tanpa order yang dibuat lewat sistem sendiri, tracking tidak punya data untuk ditampilkan.</p>
+<hr>
+<h2 id="9-testing-dan-monitoring">9. Testing dan monitoring</h2>
+<p><strong>Unit test</strong></p>
+<ul>
+<li>Konversi gram ke kg dan pembulatan.</li>
+<li>Pemetaan respons: map, casing kurir, <code>unsupported</code>, <code>unsupported_cod</code>, ETA null.</li>
+<li>Perhitungan markup dan pembulatan Rp500.</li>
+<li>Validasi <code>dest</code>, <code>slug</code>, <code>qty</code>.</li>
+</ul>
+<p><strong>Contract test</strong></p>
+<ul>
+<li>Fixture dari contoh dokumentasi resmi, bukan dari produksi.</li>
+<li>Satu smoke test read-only per hari dengan key asli, hasilnya tidak dipakai untuk build.</li>
+<li>Gagal kalau field wajib hilang atau tipe berubah.</li>
+</ul>
+<p><strong>End-to-end</strong></p>
+<ul>
+<li>Playwright: state idle, loading, hasil, kosong, error, fallback.</li>
+<li>Cek keyboard: fokus masuk ke input, panah bawah memilih saran, Enter memilih, hasil terbaca screen reader.</li>
+</ul>
+<p><strong>Monitoring</strong></p>
+<ul>
+<li>Log terstruktur tanpa PII.</li>
+<li>Alert kalau error rate di atas 5 persen atau p95 di atas 3 detik selama 15 menit.</li>
+<li>Dashboard mingguan: request, cache hit, fallback, kurir terpopuler.</li>
+</ul>
+<hr>
+<h2 id="10-risiko-dan-pertanyaan-terbuka">10. Risiko dan pertanyaan terbuka</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Risiko</th>
+<th>Dampak</th>
+<th>Mitigasi</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Endpoint publik tidak dilisensikan untuk storefront pihak ketiga</td>
+<td>Tinggi, bisa diblokir</td>
+<td>Minta izin tertulis; siapkan migrasi ke endpoint ber-key</td>
+</tr>
+<tr>
+<td>Rate limit estimate tidak terdokumentasi</td>
+<td>Sedang, 429 mendadak</td>
+<td>Cache 15 menit, throttle, budget harian</td>
+</tr>
+<tr>
+<td><code>estimatedSpecialPrice</code> bocor</td>
+<td>Tinggi, margin terlihat</td>
+<td>Markup di server, jangan kirim field mentah</td>
+</tr>
+<tr>
+<td>Salah satuan kg vs gram</td>
+<td>Tinggi, ongkir 1.000 kali</td>
+<td>Tipe <code>WeightKg</code>, konversi eksplisit, unit test</td>
+</tr>
+<tr>
+<td>Volumetrik tidak dihitung</td>
+<td>Sedang, rugi ongkir</td>
+<td>Hitung <code>p x l x t / 6000</code></td>
+</tr>
+<tr>
+<td><code>origin_id</code> tertukar dengan <code>pickup.address_id</code></td>
+<td>Sedang, error saat create</td>
+<td>Dua env var terpisah, validasi startup</td>
+</tr>
+<tr>
+<td>ETA tidak ada di endpoint ber-key</td>
+<td>Rendah, UX</td>
+<td>Tampilkan &quot;estimasi belum tersedia&quot;</td>
+</tr>
+<tr>
+<td>Perubahan kurir dan diskon</td>
+<td>Sedang</td>
+<td>Jangan hardcode daftar kurir atau persentase</td>
+</tr>
+<tr>
+<td>Upstream mati saat pembeli mengecek</td>
+<td>Sedang</td>
+<td><code>stale-if-error</code>, tarif zona, pesan jelas</td>
+</tr>
+<tr>
+<td>Alamat pelanggan masuk log</td>
+<td>Tinggi, privasi</td>
+<td>Log hanya <code>area_id</code>, hash IP bila perlu</td>
+</tr>
+</tbody></table></div>
+<p>Pertanyaan yang harus dijawab sebelum produksi:</p>
+<ol>
+<li>Apakah mengantar mengizinkan <code>allEstimatePublic</code> dipakai di storefront pihak ketiga?</li>
+<li>Berapa rate limit estimate per key atau per IP?</li>
+<li>Apakah sandbox key tersedia tanpa kontrak, dan berapa lama prosesnya?</li>
+<li>Apakah harga estimate sudah termasuk asuransi dan handling?</li>
+<li>Apakah <code>discountPercent</code> stabil per akun, atau berubah setiap bulan?</li>
+<li>Apakah ada ketentuan retensi data untuk alamat pelanggan?</li>
+<li>Siapa yang menanggung selisih kalau tarif naik setelah pembeli melihat estimasi?</li>
+</ol>
+<p>Keputusan pemilik yang perlu diambil:</p>
+<ul>
+<li>Markup ongkir: biaya tetap Rp2.000, persentase, atau tanpa markup?</li>
+<li>COD ditampilkan atau tidak?</li>
+<li>Input tujuan: kota saja, kecamatan, atau kode pos?</li>
+<li>Kalau API mati: tampilkan tarif zona atau minta pembeli menghubungi admin?</li>
+</ul>
+<hr>
+<h2 id="11-yang-belum-terverifikasi">11. Yang belum terverifikasi</h2>
+<p>Ditandai agar tidak dipakai sebagai fakta:</p>
+<ul>
+<li>Rate limit endpoint estimate mengantar. Tidak ada di dokumentasi.</li>
+<li>Katalog error lengkap selain <code>X000</code> sampai <code>X003</code>. Sebagian berasal dari repo partner, bukan dokumentasi resmi.</li>
+<li>Host sandbox <code>sandbox.mengantar.com</code>. Hanya disebut dokumentasi partner.</li>
+<li>Divisor volumetrik domestik JNE. Sumber yang ditemukan adalah halaman internasional.</li>
+<li>Divisor volumetrik SiCepat. Tidak ditemukan sumber resmi.</li>
+<li>Apakah COD 3,33 persen sama dengan 3 persen ditambah PPN 11 persen. Ini inferensi aritmetika.</li>
+<li>Masa berlaku harga estimate dan SLA latency.</li>
+<li>Klaim &quot;2.000 seller&quot;, besaran diskon 20 sampai 25 persen, dan &quot;pencairan hari yang sama&quot;. Ini klaim homepage.</li>
+<li>Harga RajaOngkir, Biteship setelah 2 November 2026, KiriminAja, dan Shipper. Bisa berubah.</li>
+<li>EasyPost tidak diuji langsung. Penilaian berdasarkan posisi produk.</li>
+<li>Angka tarif per kurir pada uji live. Snapshot, bukan patokan.</li>
+</ul>
+<hr>
+<h2 id="12-sumber">12. Sumber</h2>
+<p><strong>mengantar.id</strong></p>
+<ul>
+<li><a href="https://mengantar.id" target="_blank" rel="noreferrer">mengantar.id</a> untuk profil, klaim diskon, asuransi, dan COD.</li>
+<li><a href="https://www.mengantar.com/cek-ongkos-kirim/" target="_blank" rel="noreferrer">Cek ongkos kirim mengantar</a> untuk daftar kurir di halaman publik.</li>
+<li><a href="https://api-public.mengantar.com/docs" target="_blank" rel="noreferrer">api-public.mengantar.com/docs</a> untuk autentikasi, endpoint estimate, batas SPX dan POS, serta webhook.</li>
+<li><a href="https://github.com/ongkipro/mengantar-documentation" target="_blank" rel="noreferrer">Dokumentasi partner ongkipro</a> untuk catatan integrasi, dua jenis origin ID, dan status SPX.</li>
+</ul>
+<p><strong>Pesaing</strong></p>
+<ul>
+<li><a href="https://bantuan.komerce.id/id/article/update-raja-ongkir-per-1-juli-2025-o4ul7p" target="_blank" rel="noreferrer">Penghentian RajaOngkir V1</a></li>
+<li><a href="https://rajaongkir.com/" target="_blank" rel="noreferrer">rajaongkir.com</a> untuk paket harga.</li>
+<li><a href="https://biteship.com/id/docs/api/rates" target="_blank" rel="noreferrer">Biteship Rates API</a> dan <a href="https://biteship.com/id/pricing" target="_blank" rel="noreferrer">pricing</a>.</li>
+<li><a href="https://developer.kiriminaja.com/docs/openapi/json" target="_blank" rel="noreferrer">KiriminAja OpenAPI</a> dan <a href="https://kiriminaja.com/integration" target="_blank" rel="noreferrer">harga integrasi</a>.</li>
+<li><a href="https://logistics-docs.shipper.id/" target="_blank" rel="noreferrer">Shipper API documentation</a>, bagian Domestic Pricing dan catatan COD.</li>
+<li><a href="https://www.easyship.com/countries/shipping-to-indonesia" target="_blank" rel="noreferrer">Easyship: shipping to Indonesia</a> dan <a href="https://www.easypost.com/pricing" target="_blank" rel="noreferrer">EasyPost pricing</a>.</li>
+</ul>
+<p><strong>Praktik terbaik</strong></p>
+<ul>
+<li><a href="https://docs.stripe.com/keys" target="_blank" rel="noreferrer">Stripe: API keys</a> untuk prinsip secret versus publishable key.</li>
+<li><a href="https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/" target="_blank" rel="noreferrer">OWASP API4:2023</a> untuk pembatasan konsumsi resource.</li>
+<li><a href="https://developers.cloudflare.com/cache/concepts/cache-control/" target="_blank" rel="noreferrer">Cloudflare Cache-Control</a> untuk <code>s-maxage</code>, <code>stale-while-revalidate</code>, dan <code>stale-if-error</code>.</li>
+<li><a href="https://developers.cloudflare.com/turnstile/get-started/server-side-validation/" target="_blank" rel="noreferrer">Cloudflare Turnstile</a> untuk validasi token di server.</li>
+<li><a href="https://shopify.dev/docs/api/admin-rest/2025-01/resources/carrierservice" target="_blank" rel="noreferrer">Shopify CarrierService</a> untuk preseden cache 15 menit dan timeout.</li>
+<li><a href="https://docs.astro.build/en/guides/endpoints/" target="_blank" rel="noreferrer">Astro Endpoints</a> untuk <code>APIRoute</code> dan <code>prerender = false</code>.</li>
+</ul>
+<p><strong>Volumetrik</strong></p>
+<ul>
+<li><a href="https://help.jet.co.id/web-show/NXRTVktVTE4xOHRoWHJMdDRFRldsdz09" target="_blank" rel="noreferrer">J&amp;T: perhitungan berat aktual dan volumetrik</a> untuk aturan pembulatan berat.</li>
+<li><a href="https://help.kiriminaja.com/article/berapa-batas-toleransi-berat-setiap-ekspedisi" target="_blank" rel="noreferrer">KiriminAja: toleransi berat ekspedisi</a> untuk perbandingan batas berat antar kurir.</li>
+<li><a href="https://logistics-docs.shipper.id/" target="_blank" rel="noreferrer">Shipper API documentation</a>, tabel <code>volumetric_factor</code> per layanan, untuk divisor 4000, 5000, dan 6000.</li>
+</ul>
+<hr>
+<p><em>Laporan ini disusun dari dokumentasi resmi, dokumentasi partner, dan snapshot uji read-only pada 20 Oktober 2026. Angka tarif dan kuota dapat berubah. Jangan memakai laporan ini sebagai pengganti syarat layanan mengantar.</em></p>
+
+    </main>
+  </div>
+</div>
+<footer class="footer">
+  <p>Disusun untuk Batik Astina dari dokumentasi resmi, dokumentasi partner, dan snapshot uji read-only pada 20 Oktober 2026.</p>
+  <p>Tarif, kuota, dan syarat layanan dapat berubah. Versi Markdown: <a href="RESEARCH-2026-10-20-ongkir.md">RESEARCH-2026-10-20-ongkir.md</a>.</p>
+</footer>
+</body>
+</html>
