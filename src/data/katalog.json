@@ -1,5 +1,7 @@
 {
   "hargaDefault": 100000,
+  "beratDefaultGram": 350,
+  "packingGram": 100,
   "produk": [
     {
       "slug": "kirania",

@@ -7,6 +7,8 @@
   --color-indigo: #1e3547;
   --color-soga: #7a4a2b;
   --color-terakota: #b4553c;
+  /* Hijau WhatsApp: warna merek fungsional, hanya untuk tombol WA. */
+  --color-wa: #1fa855;
   --color-muted: #5f5a50;
   --color-line: #8f8574;
 
@@ -45,6 +47,11 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-terakota);
   outline-offset: 2px;
+}
+
+/* Atribut hidden harus menang atas display utility seperti flex/grid. */
+[hidden] {
+  display: none !important;
 }
 
 .skip-link {

@@ -6,10 +6,16 @@ dist/
 # env
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 
 # os
 Thumbs.db
 .DS_Store
 
 # wrangler local state
+.wrangler/
 admin/.wrangler/
+
+# local codegraph index
+.codegraph/

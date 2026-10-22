@@ -1,17 +1,15 @@
 /**
  * Konfigurasi tingkat toko (bukan produk).
  *
- * NOMOR_WA sengaja kosong sampai nomor asli toko tersedia. Jangan memakai
- * nomor placeholder: tautan WhatsApp yang mati lebih buruk daripada status
- * "belum tersedia". Isi dengan format internasional tanpa tanda `+` dan
- * tanpa spasi, contoh: `6281234567890`.
+ * Nomor WhatsApp asli toko (format internasional tanpa `+` dan spasi).
+ * Ganti di satu tempat ini, semua tombol WA ikut.
  */
-export const NOMOR_WA = '';
+export const NOMOR_WA = '6285183331500';
 
 export const WA_TERSEDIA = NOMOR_WA.length > 0;
 
 export const WA_CATATAN =
-  'Nomor WhatsApp toko belum tersedia. Sementara ini, pembelian lewat Tokopedia atau Shopee.';
+  'Chat WhatsApp untuk tanya stok, warna, dan cara pesan sebelum lanjut ke marketplace.';
 
 /** Link wa.me dengan pesan isi otomatis, atau null saat nomor belum ada. */
 export function linkWa(teks?: string): string | null {

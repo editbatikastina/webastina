@@ -4,11 +4,14 @@ import '../styles/global.css';
 interface Props {
   judul?: string;
   deskripsi?: string;
+  /** Halaman alat (mis. keranjang) tidak perlu masuk indeks pencarian. */
+  noindex?: boolean;
 }
 
 const {
   judul = 'Batik Astina: Kaftan & Gamis Batik Pekalongan',
   deskripsi = 'Batik Astina. Kaftan dan gamis batik Pekalongan dalam rayon santung. 26 model, satu harga Rp100.000, tersedia di Tokopedia dan Shopee.',
+  noindex = false,
 } = Astro.props;
 
 /* Favicon: huruf BA sebagai penanda teks, bukan logo yang dikarang. */
@@ -37,6 +40,7 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     <meta name="generator" content={Astro.generator} />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={kanonik} />
     <meta property="og:url" content={kanonik} />
     <meta property="og:title" content={judul} />

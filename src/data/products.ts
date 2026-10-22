@@ -20,6 +20,8 @@ export interface Produk {
   foto: VariantFoto[];
   /** Varian yang dipakai untuk card dan foto awal halaman produk. */
   fotoUtama: VariantFoto;
+  /** Berat bersih satu unit, dalam gram. Kemasan dihitung terpisah. */
+  beratGram: number;
 }
 
 /**
@@ -39,16 +41,32 @@ interface MetaKatalog {
   warnaSembunyi?: string[];
   /** Slug warna yang dipakai sebagai foto utama. */
   fotoUtama?: string;
+  /** Berat bersih satu unit, gram. Kalau kosong, pakai beratDefaultGram. */
+  beratGram?: number;
 }
 
 interface DokKatalog {
   hargaDefault?: number;
+  /** Berat bersih cadangan untuk produk yang belum diukur. */
+  beratDefaultGram?: number;
+  /** Berat kemasan sekali kirim, gram. */
+  packingGram?: number;
   produk?: MetaKatalog[];
 }
 
 const DOK = katalogJson as unknown as DokKatalog;
 /** Metadata per slug; berkas ini yang ditulis admin saat "Publikasikan". */
 const META = new Map<string, MetaKatalog>(DOK.produk?.map((e) => [e.slug, e]) ?? []);
+
+/** Berat kemasan sekali kirim, gram. Dipakai halaman dan server ongkir. */
+export const PACKING_GRAM = DOK.packingGram ?? 100;
+
+/** Berat cadangan kalau produk belum punya beratGram sendiri. */
+export const BERAT_DEFAULT_GRAM = DOK.beratDefaultGram ?? 350;
+
+/** Berat kirim dibulatkan ke kg penuh, minimum 1 kg seperti praktik kurir. */
+export const beratKirimKg = (totalGram: number) =>
+  Math.max(1, Math.ceil(Math.max(0, totalGram) / 1000));
 
 export const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
 
@@ -135,6 +153,7 @@ export function getProduk(): Produk[] {
           slug,
           nama: meta?.nama ?? labelWarna(slug),
           harga: meta?.harga ?? DOK.hargaDefault ?? HARGA,
+          beratGram: meta?.beratGram ?? BERAT_DEFAULT_GRAM,
           foto,
         } as Omit<Produk, 'nomor' | 'fotoUtama'>,
       };

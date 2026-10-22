@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup Revamp Batik Astina</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* R-31: palet dari DESIGN.md (indigo primer, soga label, terakota hanya momen kunci + state aktif/focus;
+     hijau WA fungsional agar aksi WA langsung dikenali). Radius: pill tombol, 24px kartu, 16px input.
+     Shadow hanya untuk momen melayang (chip di atas foto, panel ongkir, tombol WA fixed).
+     Motion: reveal saat section masuk viewport saja, tanpa loop. */
+  :root {
+    --ink: #1b1b18;
+    --indigo: #1e3547;
+    --terra: #b4553c;
+    --muted: #5f5a50;
+    --mist: #eef2f4;
+  }
+  body { font-family: "Instrument Sans", system-ui, sans-serif; color: var(--ink); background: #fff; }
+  .font-serif-d { font-family: "Newsreader", Georgia, serif; }
+  .card { border-radius: 24px; }
+  .btn-pill { border-radius: 999px; }
+  .input-soft { border-radius: 16px; }
+  .shadow-soft { box-shadow: 0 18px 50px rgb(30 53 71 / .10); }
+  .shadow-lift { box-shadow: 0 24px 60px rgb(30 53 71 / .16); }
+  .plate img { transition: transform .5s cubic-bezier(.16,1,.3,1); }
+  .plate:hover img { transform: scale(1.04); }
+  .plate { transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s; }
+  .plate:hover { transform: translateY(-4px); }
+  .btn { transition: transform .15s ease, background .2s, box-shadow .2s; }
+  .btn:active { transform: translateY(1px) scale(.98); }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  :focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .plate img, .plate, .btn { transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+<noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+<body class="antialiased">
+
+<!-- Design Read: katalog busana batik untuk pembeli HP 25-45 via marketplace, bahasa premium consumer modern, Tailwind v4 + CSS native + motion ringan. Dials 7/6/3. -->
+
+<header class="sticky top-0 z-40 border-b border-slate-900/10 bg-white">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <a href="#" class="font-serif-d text-2xl leading-none">Batik <em class="text-[#1e3547]">Astina</em></a>
+    <nav class="hidden items-center gap-7 text-sm md:flex" aria-label="Navigasi utama">
+      <a class="hover:text-[#7a4a2b]" href="#katalog">Katalog</a>
+      <a class="hover:text-[#7a4a2b]" href="#detail">Detail</a>
+      <a class="hover:text-[#7a4a2b]" href="#ongkir">Cek ongkir</a>
+    </nav>
+    <a href="https://wa.me/6285183331500?text=Halo%20Batik%20Astina%2C%20saya%20mau%20tanya%20stok%20dan%20cara%20pesan." target="_blank" rel="noreferrer" class="btn btn-pill bg-[#1e3547] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#16283a]">Chat WhatsApp</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero: split asimetris. Tanpa blob/glass; chip statis (R-01, R-10, R-19). -->
+  <section>
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-14 md:pt-20 lg:grid-cols-2 lg:items-center">
+      <div class="reveal max-w-xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.08em] text-[#7a4a2b]">Katalog Pekalongan 2026</p>
+        <h1 class="font-serif-d mt-4 text-5xl leading-[1.02] md:text-6xl">Batik pesisir yang ringan dipakai.</h1>
+        <p class="mt-5 max-w-md text-base leading-7 text-[#5f5a50]">26 model kaftan rayon santung, satu harga Rp100.000. Pilih warna, cek ongkir, lanjut ke marketplace.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#katalog" class="btn btn-pill bg-[#1e3547] px-6 py-3 text-sm font-medium text-white hover:bg-[#16283a]">Lihat 26 model</a>
+          <a href="#ongkir" class="btn btn-pill border border-slate-900/20 px-6 py-3 text-sm font-medium text-[#1e3547] hover:border-[#1e3547]">Hitung total belanja</a>
+        </div>
+      </div>
+      <figure class="relative">
+        <div class="card overflow-hidden border border-slate-900/10">
+          <img src="../src/assets/products/15-lukis/putih.jpg" alt="Kaftan Lukis warna putih" class="aspect-[4/5] w-full object-cover" />
+        </div>
+        <div class="card absolute -left-3 top-6 border border-slate-900/10 bg-white px-4 py-3 shadow-lift md:-left-6">
+          <p class="text-xs text-[#5f5a50]">Plate 15 / Lukis</p>
+          <p class="font-serif-d text-xl leading-none">Putih</p>
+        </div>
+        <div class="card absolute -right-3 bottom-8 bg-[#1e3547] px-4 py-3 text-white shadow-lift md:-right-5">
+          <p class="text-xs text-white/70">Satu harga</p>
+          <p class="text-lg font-semibold leading-none">Rp100.000</p>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Stats band: angka asli dari ringkasanKatalog (R-17). Reveal sekali per section (R-19). -->
+  <section class="reveal border-y border-slate-900/10 bg-[#eef2f4]">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 sm:grid-cols-4">
+      <div><p class="font-serif-d text-3xl">26</p><p class="mt-1 text-sm text-[#5f5a50]">Model kaftan dan gamis</p></div>
+      <div><p class="font-serif-d text-3xl">139</p><p class="mt-1 text-sm text-[#5f5a50]">Foto kombinasi model dan warna</p></div>
+      <div><p class="font-serif-d text-3xl">Rp100rb</p><p class="mt-1 text-sm text-[#5f5a50]">Satu harga semua model</p></div>
+      <div><p class="font-serif-d text-3xl">26</p><p class="mt-1 text-sm text-[#5f5a50]">Warna unik di katalog</p></div>
+    </div>
+  </section>
+
+  <!-- Katalog grid -->
+  <section id="katalog" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <div class="reveal max-w-xl">
+      <h2 class="font-serif-d text-4xl leading-tight md:text-5xl">Pilih model favoritmu.</h2>
+      <p class="mt-4 text-[15px] leading-7 text-[#5f5a50]">Kartu membulat dengan foto 4:5. Arahkan kursor untuk zoom lembut, klik untuk buka detail dan cek ongkir.</p>
+    </div>
+    <div class="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+      <a href="#detail" class="plate card overflow-hidden border border-slate-900/10 bg-white hover:shadow-lift">
+        <img src="../src/assets/products/19-almina/sage.jpg" alt="Kaftan Almina warna sage" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+        <div class="p-4"><p class="text-xs text-[#7a4a2b]">01 / Almina</p><p class="font-serif-d mt-1 text-xl">Sage</p><p class="mt-1 text-sm font-medium text-[#1e3547]">Rp100.000</p></div>
+      </a>
+      <a href="#detail" class="plate card overflow-hidden border border-slate-900/10 bg-white hover:shadow-lift">
+        <img src="../src/assets/products/05-pita/maroon.jpg" alt="Kaftan Pita warna maroon" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+        <div class="p-4"><p class="text-xs text-[#7a4a2b]">05 / Pita</p><p class="font-serif-d mt-1 text-xl">Maroon</p><p class="mt-1 text-sm font-medium text-[#1e3547]">Rp100.000</p></div>
+      </a>
+      <a href="#detail" class="plate card overflow-hidden border border-slate-900/10 bg-white hover:shadow-lift">
+        <img src="../src/assets/products/02-madina/hitam.jpg" alt="Kaftan Madina warna hitam" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+        <div class="p-4"><p class="text-xs text-[#7a4a2b]">02 / Madina</p><p class="font-serif-d mt-1 text-xl">Hitam</p><p class="mt-1 text-sm font-medium text-[#1e3547]">Rp100.000</p></div>
+      </a>
+      <a href="#detail" class="plate card overflow-hidden border border-slate-900/10 bg-white hover:shadow-lift">
+        <img src="../src/assets/products/01-asmat/navy.jpg" alt="Kaftan Asmat warna navy" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+        <div class="p-4"><p class="text-xs text-[#7a4a2b]">01 / Asmat</p><p class="font-serif-d mt-1 text-xl">Navy</p><p class="mt-1 text-sm font-medium text-[#1e3547]">Rp100.000</p></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Detail + buy box -->
+  <section id="detail" class="border-y border-slate-900/10 bg-[#f7f9fa]">
+    <div class="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:py-24 lg:grid-cols-2">
+      <figure>
+        <div class="card overflow-hidden border border-slate-900/10">
+          <img id="foto-detail" src="../src/assets/products/05-pita/maroon.jpg" alt="Kaftan Pita warna maroon" class="aspect-[4/5] w-full object-cover" />
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Pilih warna">
+          <button type="button" data-foto="../src/assets/products/05-pita/maroon.jpg" data-label="Maroon" class="btn btn-pill border border-[#1e3547] bg-[#1e3547]/5 px-4 py-2 text-sm">Maroon</button>
+          <button type="button" data-foto="../src/assets/products/05-pita/hitam.jpg" data-label="Hitam" class="btn btn-pill border border-slate-900/20 px-4 py-2 text-sm hover:border-[#1e3547]">Hitam</button>
+          <button type="button" data-foto="../src/assets/products/05-pita/navy.jpg" data-label="Navy" class="btn btn-pill border border-slate-900/20 px-4 py-2 text-sm hover:border-[#1e3547]">Navy</button>
+          <button type="button" data-foto="../src/assets/products/05-pita/army.jpg" data-label="Army" class="btn btn-pill border border-slate-900/20 px-4 py-2 text-sm hover:border-[#1e3547]">Army</button>
+        </div>
+      </figure>
+      <div>
+        <h2 class="font-serif-d text-4xl leading-tight md:text-5xl">Pita, potongan longgar.</h2>
+        <p class="mt-3 text-2xl font-medium text-[#1e3547]">Rp100.000</p>
+        <p class="mt-3 text-[15px] leading-7 text-[#5f5a50]">Rayon santung Pekalongan, 5 warna. Pilih warna untuk ganti foto, lalu tanya stok atau hitung total di bawah.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a id="wa-detail" href="https://wa.me/6285183331500?text=Halo%20Batik%20Astina%2C%20saya%20mau%20tanya%20Pita%20warna%20Maroon%20(Rp100.000).%20Apakah%20stoknya%20ada%3F" target="_blank" rel="noreferrer" class="btn btn-pill bg-[#14703c] px-6 py-3 text-sm font-medium text-white hover:brightness-95">Tanya via WhatsApp</a>
+          <a href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer" class="btn btn-pill border border-slate-900/20 px-6 py-3 text-sm font-medium text-[#1e3547] hover:border-[#1e3547]">Beli di Tokopedia</a>
+        </div>
+        <dl class="card mt-8 grid grid-cols-1 gap-3 border border-slate-900/10 bg-white p-5 text-sm sm:grid-cols-3 sm:gap-4">
+          <div><dt class="text-xs uppercase tracking-wider text-[#5f5a50]">Bahan</dt><dd class="mt-1 font-medium">Rayon santung</dd></div>
+          <div><dt class="text-xs uppercase tracking-wider text-[#5f5a50]">Berat</dt><dd class="mt-1 font-medium">350 g</dd></div>
+          <div><dt class="text-xs uppercase tracking-wider text-[#5f5a50]">Asal kirim</dt><dd class="mt-1 font-medium">Pekalongan</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ongkir calculator panel -->
+  <section id="ongkir" class="mx-auto max-w-6xl px-5 py-16 md:py-24">
+    <div class="card reveal overflow-hidden border border-slate-900/10 bg-white shadow-soft">
+      <div class="grid lg:grid-cols-2">
+        <div class="bg-[#1e3547] p-8 text-white md:p-10">
+          <h2 class="font-serif-d text-4xl leading-tight">Hitung total sebelum checkout.</h2>
+          <p class="mt-4 max-w-md text-[15px] leading-7 text-white/80">Masukkan tujuan dan jumlah. Total sama dengan harga produk tambah ongkir estimasi. Ongkir final ikut checkout marketplace.</p>
+          <ul class="mt-6 space-y-3 text-sm text-white/85">
+            <li class="flex gap-3"><span class="btn-pill flex h-6 w-6 shrink-0 items-center justify-center bg-white/15 text-xs">1</span>Pilih model dan jumlah</li>
+            <li class="flex gap-3"><span class="btn-pill flex h-6 w-6 shrink-0 items-center justify-center bg-white/15 text-xs">2</span>Ketik kota atau kecamatan tujuan</li>
+            <li class="flex gap-3"><span class="btn-pill flex h-6 w-6 shrink-0 items-center justify-center bg-white/15 text-xs">3</span>Bandingkan 3 kurir termurah</li>
+          </ul>
+        </div>
+        <div class="p-8 md:p-10">
+          <label class="text-sm font-medium" for="kota">Kota tujuan</label>
+          <input id="kota" type="text" value="Bandung" class="input-soft mt-2 h-12 w-full border border-slate-900/20 px-4 text-base focus:border-[#1e3547]" autocomplete="off" />
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="text-sm font-medium" for="qty">Jumlah</label>
+              <input id="qty" type="number" min="1" max="10" value="2" class="input-soft mt-2 h-12 w-full border border-slate-900/20 px-4 text-base focus:border-[#1e3547]" />
+            </div>
+            <div>
+              <label class="text-sm font-medium" for="model">Model</label>
+              <select id="model" class="input-soft mt-2 h-12 w-full border border-slate-900/20 bg-white px-3 text-base focus:border-[#1e3547]">
+                <option value="Pita">Pita (Rp100.000)</option>
+                <option value="Almina">Almina (Rp100.000)</option>
+                <option value="Madina">Madina (Rp100.000)</option>
+              </select>
+            </div>
+          </div>
+          <button id="hitung" type="button" class="btn btn-pill mt-6 w-full bg-[#b4553c] px-6 py-3.5 text-sm font-semibold text-white hover:brightness-95">Hitung ongkir dan total</button>
+          <p id="status-ongkir" class="mt-3 text-sm text-[#5f5a50]" aria-live="polite">Simulasi dengan tarif contoh, dari Pekalongan, berat 1 kg.</p>
+          <div id="hasil" class="mt-4 space-y-3"><p class="text-sm leading-6 text-[#5f5a50]">Hasil ongkir muncul di sini setelah tombol di atas ditekan.</p></div>
+          <div id="total" class="card mt-4 hidden bg-[#eef2f4] p-5"></div>
+          <p class="mt-3 text-xs leading-5 text-[#5f5a50]">Tarif di atas contoh untuk demo. Tarif asli dari mengantar.id tampil setelah API dipasang.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cara pesan -->
+  <section class="border-t border-slate-900/10 bg-white">
+    <div class="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-3 md:py-20">
+      <div>
+        <p class="font-serif-d text-5xl text-[#7a4a2b]">01</p>
+        <h3 class="font-serif-d mt-3 text-2xl">Pilih dan hitung</h3>
+        <p class="mt-2 text-sm leading-6 text-[#5f5a50]">Tentukan model, warna, dan jumlah. Lihat total produk tambah ongkir estimasi.</p>
+      </div>
+      <div>
+        <p class="font-serif-d text-5xl text-[#7a4a2b]">02</p>
+        <h3 class="font-serif-d mt-3 text-2xl">Tanya stok</h3>
+        <p class="mt-2 text-sm leading-6 text-[#5f5a50]">Kirim pesan WhatsApp 0851 8333 1500 dengan nama model dan warna pilihanmu.</p>
+      </div>
+      <div>
+        <p class="font-serif-d text-5xl text-[#7a4a2b]">03</p>
+        <h3 class="font-serif-d mt-3 text-2xl">Checkout marketplace</h3>
+        <p class="mt-2 text-sm leading-6 text-[#5f5a50]">Selesaikan pembayaran di Tokopedia atau Shopee agar stok dan ongkir final tercatat.</p>
+      </div>
+    </div>
+  </section>
+<a href="https://wa.me/6285183331500?text=Halo%20Batik%20Astina%2C%20saya%20mau%20tanya%20stok%20dan%20cara%20pesan." target="_blank" rel="noreferrer" aria-label="Chat WhatsApp, membuka tab baru" class="btn-pill fixed bottom-5 right-5 z-50 bg-[#14703c] px-5 py-3.5 text-sm font-semibold text-white shadow-lift hover:brightness-95">Chat WA</a>
+
+
+<footer class="bg-[#1e3547] text-white">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-12 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="font-serif-d text-3xl">Batik <em>Astina</em></p>
+      <p class="mt-2 max-w-sm text-sm leading-6 text-white/75">Kaftan dan gamis batik Pekalongan. Rayon santung, satu harga Rp100.000.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href="https://www.tokopedia.com/batik-astina/product" target="_blank" rel="noreferrer" class="btn btn-pill bg-white px-5 py-2.5 text-sm font-medium text-[#1e3547] hover:bg-slate-100">Tokopedia</a>
+      <a href="https://shopee.co.id/elrumycollection" target="_blank" rel="noreferrer" class="btn btn-pill border border-white/40 px-5 py-2.5 text-sm text-white hover:border-white">Shopee</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  const foto = document.getElementById('foto-detail');
+  const wa = document.getElementById('wa-detail');
+  document.querySelectorAll('[data-foto]').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (foto) { foto.src = b.dataset.foto || ''; foto.alt = 'Kaftan Pita warna ' + (b.dataset.label || ''); }
+      if (wa && b.dataset.label) {
+        const teks = 'Halo Batik Astina, saya mau tanya Pita warna ' + b.dataset.label + ' (Rp100.000). Apakah stoknya ada?';
+        wa.href = 'https://wa.me/6285183331500?text=' + encodeURIComponent(teks);
+      }
+    });
+  });
+
+  const fmt = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
+  /* R-17/R-38: tarif contoh berlabel jelas, bukan tarif asli. Ganti dengan fetch /api/ongkir saat API siap. */
+  const tarifContoh = [
+    { kurir: 'JNE REG', harga: 14000, eta: '2-3 hari' },
+    { kurir: 'SiCepat REG', harga: 12500, eta: '2-4 hari' },
+    { kurir: 'JNT Express', harga: 13200, eta: '2-3 hari' },
+  ];
+  document.getElementById('hitung').addEventListener('click', () => {
+    const kotaEl = document.getElementById('kota');
+    const kota = (kotaEl.value || '').trim();
+    const model = document.getElementById('model').value || 'Pita';
+    const qty = Math.min(10, Math.max(1, Number(document.getElementById('qty').value) || 1));
+    const status = document.getElementById('status-ongkir');
+    const hasil = document.getElementById('hasil');
+    const total = document.getElementById('total');
+    if (!kota) {
+      status.textContent = 'Isi kota tujuan dulu, contoh: Bandung.';
+      kotaEl.focus();
+      return;
+    }
+    status.textContent = 'Menghitung ongkir ' + model + ' dari Pekalongan ke ' + kota + '...';
+    hasil.innerHTML = '<p class="text-sm leading-6 text-[#5f5a50]">Menghitung tarif contoh...</p>';
+    total.classList.add('hidden');
+    setTimeout(() => {
+      const produk = 100000 * qty;
+      const opsi = tarifContoh.map((t) => ({ ...t, total: produk + t.harga })).sort((a, b) => a.total - b.total);
+      status.textContent = 'Tarif contoh untuk ' + model + ' ke ' + kota + ', ' + qty + ' pcs, berat 1 kg. Dipakai acuan, bukan harga final.';
+      hasil.innerHTML = opsi.map((o, i) =>
+        '<label class="card flex cursor-pointer items-center justify-between gap-4 border p-4 ' + (i === 0 ? 'border-[#b4553c] bg-[#b4553c]/5' : 'border-slate-900/10') + '">' +
+        '<span class="flex items-center gap-3"><input type="radio" name="kurir" ' + (i === 0 ? 'checked' : '') + ' data-ongkir="' + o.harga + '" class="h-5 w-5 accent-[#b4553c]" />' +
+        '<span><span class="block text-sm font-semibold">' + o.kurir + ' (contoh)</span><span class="block text-xs text-[#5f5a50]">' + o.eta + ' / estimasi</span></span></span>' +
+        '<span class="text-sm font-semibold">' + fmt(o.harga) + '</span></label>'
+      ).join('');
+      const gambar = (ongkir) => {
+        total.classList.remove('hidden');
+        total.innerHTML = '<p class="text-sm text-[#5f5a50]">Total belanja ' + model + ' (' + qty + ' pcs + ongkir contoh)</p>' +
+          '<p class="font-serif-d mt-1 text-4xl">' + fmt(produk + ongkir) + '</p>' +
+          '<p class="mt-2 text-xs leading-5 text-[#5f5a50]">Rincian: produk ' + fmt(produk) + ' + ongkir ' + fmt(ongkir) + '. Final ikut checkout marketplace.</p>';
+      };
+      gambar(opsi[0].harga);
+      hasil.querySelectorAll('input[name="kurir"]').forEach((r) => r.addEventListener('change', () => gambar(Number(r.dataset.ongkir))));
+    }, 600);
+  });
+</script>
+</body>
+</html>

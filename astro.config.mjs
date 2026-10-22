@@ -18,7 +18,12 @@ export default defineConfig({
   // true mempertahankan perilaku v5/v6.
   compressHTML: true,
   site: SITE,
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Keranjang adalah alat, bukan halaman katalog yang perlu diindeks.
+      filter: (page) => !new URL(page).pathname.replace(/\/$/, '').endsWith('/keranjang'),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

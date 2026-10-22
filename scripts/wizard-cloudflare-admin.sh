@@ -176,7 +176,7 @@ banner "Setup Admin Katalog (Pages kedua + Access)"
 
 SITUS=""; SITUS=$(_existing CLOUDFLARE_PAGES_URL || true)
 if [[ -z "$SITUS" ]]; then
-  warn "URL situs utama belum ada di .env (jalan dulu wizard-cloudflare.sh)."
+  warn "URL situs utama belum ada di .env (jalan dulu scripts/wizard-cloudflare.sh)."
   ask SITUS "Paste URL situs (tanpa garis miring akhir):"
   write_env CLOUDFLARE_PAGES_URL "$SITUS"
 else

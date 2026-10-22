@@ -10,46 +10,91 @@ const path = Astro.url.pathname;
 <a class="skip-link" href="#main">Lewati ke konten</a>
 
 <header class="sticky top-0 z-40 border-b border-ink/10 bg-mori">
-  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-6 px-5 md:px-8">
+  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-4 px-5 md:gap-6 md:px-8">
     <a href="/" class="group flex min-h-11 flex-col justify-center text-ink no-underline">
       <span class="font-serif text-[27px] leading-none tracking-[-0.01em]">Batik <em class="text-indigo">Astina</em></span>
       <span class="mt-1 block text-[12px] leading-none text-muted">Pekalongan</span>
     </a>
 
-    <button
-      id="tombol-nav"
-      class="flex h-11 w-11 items-center justify-center text-indigo md:hidden"
-      aria-label="Buka navigasi"
-      aria-expanded="false"
-      aria-controls="nav"
-      type="button"
-    >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-    </button>
+    <div class="flex items-center gap-1 md:gap-6">
+      <nav
+        id="nav"
+        class="absolute inset-x-0 top-[72px] hidden flex-col gap-1 border-b border-ink/10 bg-mori p-5 text-[15px] md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0"
+        aria-label="Navigasi utama"
+      >
+        {
+          nav.map((item) => (
+            <a
+              class="flex min-h-11 items-center px-1 text-ink hover:text-soga"
+              href={item.href}
+              aria-current={path === item.href ? 'page' : undefined}
+            >{item.label}</a>
+          ))
+        }
+      </nav>
 
-    <nav
-      id="nav"
-      class="absolute inset-x-0 top-[72px] hidden flex-col gap-1 border-b border-ink/10 bg-mori p-5 text-[15px] md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0"
-      aria-label="Navigasi utama"
-    >
-      {
-        nav.map((item) => (
-          <a
-            class="flex min-h-11 items-center px-1 text-ink hover:text-soga"
-            href={item.href}
-            aria-current={path === item.href ? 'page' : undefined}
-          >{item.label}</a>
-        ))
-      }
-    </nav>
+      <a
+        href="/keranjang/"
+        class="relative flex h-11 w-11 items-center justify-center text-indigo no-underline hover:text-soga md:h-auto md:w-auto md:gap-2 md:px-1"
+        data-keranjang-link
+        aria-label="Keranjang, 0 item"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1 12H6L5 8Z" />
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span class="hidden text-[14px] md:inline">Keranjang</span>
+        <span
+          class="tabular absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center bg-indigo px-1 text-[10px] leading-none text-paper md:static"
+          data-keranjang-jumlah
+        >0</span>
+      </a>
+
+      <button
+        id="tombol-nav"
+        class="flex h-11 w-11 items-center justify-center text-indigo md:hidden"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="nav"
+        type="button"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <script>
+  import {
+    bacaKeranjang,
+    jumlahUnit,
+    KUNCI_KERANJANG,
+    EVENT_KERANJANG,
+    type ItemKeranjang,
+  } from '../scripts/keranjang';
+
   const tombol = document.getElementById('tombol-nav');
   const nav = document.getElementById('nav');
+  const tautanKeranjang = document.querySelector<HTMLAnchorElement>('[data-keranjang-link]');
+  const jumlahKeranjang = document.querySelector<HTMLElement>('[data-keranjang-jumlah]');
+
+  const perbaruiJumlah = (items: ItemKeranjang[] = bacaKeranjang()) => {
+    const n = jumlahUnit(items);
+    if (jumlahKeranjang) jumlahKeranjang.textContent = String(n);
+    tautanKeranjang?.setAttribute('aria-label', `Keranjang, ${n} item`);
+  };
+
+  perbaruiJumlah();
+
+  document.addEventListener(EVENT_KERANJANG, (e) => {
+    perbaruiJumlah((e as CustomEvent<ItemKeranjang[]>).detail);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === KUNCI_KERANJANG) perbaruiJumlah();
+  });
 
   const tutup = () => {
     nav?.classList.add('hidden');

@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { getProduk, rupiah, warnaHex, type Produk } from '../../data/products';
-import { WA_CATATAN } from '../../data/toko';
+import { linkWa, NOMOR_WA } from '../../data/toko';
 
 export async function getStaticPaths() {
   const semua = getProduk();
@@ -23,6 +23,8 @@ const { p, tetangga } = Astro.props;
 const total = getProduk().length;
 const nomor = String(p.nomor).padStart(2, '0');
 const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slugWarna));
+const waPesan = `Halo Batik Astina, saya mau tanya ${p.nama} warna ${p.fotoUtama.warna} (${rupiah(p.harga)}). Apakah stoknya ada?`;
+const wa = linkWa(waPesan);
 ---
 
 <Base
@@ -99,8 +101,52 @@ const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slu
         </div>
 
         <div class="mt-8 border-t border-ink/15 pt-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Jumlah</h2>
+            <p class="text-[13px] text-muted">Maks. 10 per model</p>
+          </div>
+          <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div class="flex h-11 w-fit items-center border border-line" role="group" aria-label="Jumlah produk">
+              <button
+                id="qty-kurang"
+                type="button"
+                class="flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Kurangi jumlah"
+              >−</button>
+              <input
+                id="qty"
+                type="number"
+                min="1"
+                max="10"
+                step="1"
+                value="1"
+                inputmode="numeric"
+                class="tabular h-11 w-12 border-x border-line bg-paper text-center text-[14px] text-ink focus:border-indigo"
+                aria-label="Jumlah"
+              />
+              <button
+                id="qty-tambah"
+                type="button"
+                class="flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Tambah jumlah"
+              >+</button>
+            </div>
+            <button
+              id="tambah-keranjang"
+              type="button"
+              class="inline-flex min-h-11 items-center justify-center gap-2 border border-indigo px-5 py-3 text-[14px] font-medium text-indigo hover:bg-indigo hover:text-paper"
+              data-slug={p.slug}
+            >Tambah ke keranjang</button>
+          </div>
+          <p id="status-keranjang" class="mt-3 min-h-6 text-[13px] leading-6 text-soga" aria-live="polite" aria-atomic="true"></p>
+          <p class="mt-1 text-[13px] leading-6 text-muted">
+            Ongkir dihitung di <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/keranjang/">keranjang</a> setelah semua model dipilih.
+          </p>
+        </div>
+
+        <div class="mt-8 border-t border-ink/15 pt-5">
           <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Beli</h2>
-          <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+          <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a
               class="inline-flex min-h-11 items-center justify-center gap-2 bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
               href="https://www.tokopedia.com/batik-astina/product"
@@ -115,8 +161,22 @@ const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slu
               rel="noreferrer"
               aria-label={`Beli ${p.nama} di Shopee, membuka tab baru`}
             >Beli di Shopee <span aria-hidden="true">↗</span></a>
+            {wa && (
+              <a
+                id="tanya-wa"
+                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-wa px-5 py-3 text-[14px] font-medium text-white hover:brightness-95"
+                href={wa}
+                target="_blank"
+                rel="noreferrer"
+                data-wa-nomor={NOMOR_WA}
+                data-wa-base="Halo Batik Astina, saya mau tanya"
+                data-wa-nama={p.nama}
+                data-wa-harga={rupiah(p.harga)}
+                aria-label={`Tanya ${p.nama} lewat WhatsApp, membuka tab baru`}
+              >Tanya via WhatsApp <span aria-hidden="true">↗</span></a>
+            )}
           </div>
-          <p class="mt-4 max-w-[440px] text-[13px] leading-6 text-soga">{WA_CATATAN}</p>
+          <p class="mt-4 max-w-[440px] text-[13px] leading-6 text-muted">Tanya stok dan warna lewat WhatsApp, lalu checkout di Tokopedia atau Shopee.</p>
         </div>
 
         <dl class="mt-8 grid gap-4 border-t border-ink/15 pt-5 text-[14px] sm:grid-cols-3">
@@ -171,9 +231,17 @@ const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slu
 </Base>
 
 <script>
+  import {
+    bacaKeranjang,
+    tambahKeranjang,
+    MAKS_BARIS,
+    MAKS_QTY,
+  } from '../../scripts/keranjang';
+
   const tombol = [...document.querySelectorAll<HTMLButtonElement>('[data-ganti-warna]')];
   const gambar = [...document.querySelectorAll<HTMLElement>('[data-variant-img]')];
   const label = document.getElementById('label-warna');
+  const tanyaWa = document.getElementById('tanya-wa') as HTMLAnchorElement | null;
 
   for (const b of tombol) {
     b.addEventListener('click', () => {
@@ -187,6 +255,74 @@ const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slu
       if (label && b.dataset.warnaLabel) {
         label.textContent = b.dataset.warnaLabel;
       }
+      if (tanyaWa && b.dataset.warnaLabel) {
+        const nomorWa = tanyaWa.dataset.waNomor ?? '';
+        const dasar = tanyaWa.dataset.waBase ?? 'Halo Batik Astina, saya mau tanya';
+        const nama = tanyaWa.dataset.waNama ?? '';
+        const harga = tanyaWa.dataset.waHarga ?? '';
+        const teks = `${dasar} ${nama} warna ${b.dataset.warnaLabel} (${harga}). Apakah stoknya ada?`;
+        tanyaWa.href = `https://wa.me/${nomorWa}?text=${encodeURIComponent(teks)}`;
+      }
     });
   }
+
+  const qty = document.getElementById('qty') as HTMLInputElement | null;
+  const kurang = document.getElementById('qty-kurang') as HTMLButtonElement | null;
+  const tambahQty = document.getElementById('qty-tambah') as HTMLButtonElement | null;
+  const tambah = document.getElementById('tambah-keranjang') as HTMLButtonElement | null;
+  const status = document.getElementById('status-keranjang');
+
+  const batasQty = (n: number) => Math.min(MAKS_QTY, Math.max(1, Math.trunc(Number(n)) || 1));
+
+  const aturQty = (n: number) => {
+    if (!qty) return;
+    const nilai = batasQty(n);
+    qty.value = String(nilai);
+    if (kurang) kurang.disabled = nilai <= 1;
+    if (tambahQty) tambahQty.disabled = nilai >= MAKS_QTY;
+  };
+
+  const bacaQty = () => batasQty(Number(qty?.value ?? 1));
+
+  kurang?.addEventListener('click', () => aturQty(bacaQty() - 1));
+  tambahQty?.addEventListener('click', () => aturQty(bacaQty() + 1));
+  qty?.addEventListener('change', () => aturQty(bacaQty()));
+  qty?.addEventListener('blur', () => aturQty(bacaQty()));
+  aturQty(1);
+
+  tambah?.addEventListener('click', () => {
+    const slug = tambah.dataset.slug ?? '';
+    const aktif = document.querySelector<HTMLButtonElement>('[data-ganti-warna][aria-pressed="true"]');
+    const warna = aktif?.dataset.gantiWarna ?? '';
+    const labelWarna = aktif?.dataset.warnaLabel ?? '';
+    if (!slug || !warna || !labelWarna || !status) return;
+
+    const sebelum = bacaKeranjang();
+    const barisLama = sebelum.find((i) => i.slug === slug && i.warna === warna);
+    if (!barisLama && sebelum.length >= MAKS_BARIS) {
+      status.textContent = `Keranjang sudah berisi ${MAKS_BARIS} model. Selesaikan dulu pesanan ini.`;
+      return;
+    }
+
+    const jumlah = bacaQty();
+    const sesudah = tambahKeranjang(slug, warna, jumlah);
+    const barisBaru = sesudah.find((i) => i.slug === slug && i.warna === warna);
+    const selisih = (barisBaru?.qty ?? 0) - (barisLama?.qty ?? 0);
+
+    if (selisih <= 0) {
+      status.textContent = `Jumlah ${labelWarna} sudah maksimal ${MAKS_QTY} per model.`;
+      return;
+    }
+
+    status.replaceChildren(
+      document.createTextNode(`${labelWarna}, ${selisih} buah ditambahkan ke keranjang. `),
+    );
+    const tautan = document.createElement('a');
+    tautan.href = '/keranjang/';
+    tautan.className = 'underline decoration-soga/40 underline-offset-4 hover:decoration-soga';
+    tautan.textContent = 'Lihat keranjang';
+    status.append(tautan);
+
+    aturQty(1);
+  });
 </script>

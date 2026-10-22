@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getProduk, foto, ringkasanKatalog, rupiah, type Produk } from '../data/products';
+import { linkWa } from '../data/toko';
 
 const semua = getProduk();
 const ringkasan = ringkasanKatalog();
@@ -17,6 +18,7 @@ const heroProduk = semua.find((p) => p.slug === 'lukis')!;
 const heroImg = foto('lukis', 'putih') ?? semua[0]!.fotoUtama.src;
 const ceritaImg = foto('pita', 'maroon') ?? heroImg;
 const nomor = (n: number) => String(n).padStart(2, '0');
+const waKontak = linkWa('Halo Batik Astina, saya mau tanya stok dan cara pesan.');
 ---
 
 <Base>
@@ -186,9 +188,9 @@ const nomor = (n: number) => String(n).padStart(2, '0');
         <div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
           <div>
             <p class="text-[12px] uppercase tracking-[.08em] text-soga">Cara pesan</p>
-            <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">Dua langkah, tanpa keranjang.</h2>
+            <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">Dua langkah, satu daftar.</h2>
             <p class="mt-4 max-w-[420px] text-[15px] leading-7 text-muted">
-              Tidak perlu membuat akun di sini. Katalog ini membantu memilih model dan warna, lalu pembelian selesai di marketplace.
+              Tidak perlu membuat akun. Susun model dan warna di keranjang, lalu lanjutkan lewat WhatsApp atau marketplace.
             </p>
           </div>
 
@@ -197,16 +199,16 @@ const nomor = (n: number) => String(n).padStart(2, '0');
               <p class="tabular text-[12px] text-soga">01</p>
               <h3 class="mt-2 font-serif text-[26px] leading-tight">Pilih model dan warna</h3>
               <p class="mt-2 text-[14px] leading-6 text-muted">
-                Buka halaman model untuk melihat semua warna dan foto yang tersedia.
+                Buka halaman model, pilih warna dan jumlah, lalu tambahkan ke keranjang.
               </p>
             </li>
-            <li class="border-t border-ink/20 pt-4">
-              <p class="tabular text-[12px] text-soga">02</p>
-              <h3 class="mt-2 font-serif text-[26px] leading-tight">Belanja di marketplace</h3>
-              <p class="mt-2 text-[14px] leading-6 text-muted">
-                Cek stok, pembayaran, dan pengiriman lewat Tokopedia atau Shopee. WhatsApp toko belum tersedia.
-              </p>
-            </li>
+          <li class="border-t border-ink/20 pt-4">
+            <p class="tabular text-[12px] text-soga">02</p>
+            <h3 class="mt-2 font-serif text-[26px] leading-tight">Cek ongkir lalu pesan</h3>
+            <p class="mt-2 text-[14px] leading-6 text-muted">
+              Cek perkiraan ongkir di keranjang, lalu lanjutkan lewat WhatsApp atau marketplace.
+            </p>
+          </li>
           </ol>
         </div>
       </div>
@@ -219,10 +221,19 @@ const nomor = (n: number) => String(n).padStart(2, '0');
           <p class="text-[12px] uppercase tracking-[.08em] text-paper/70">Marketplace</p>
           <h2 class="mt-3 font-serif text-[clamp(2rem,4.5vw,3.5rem)] leading-none">Lanjutkan di toko resmi.</h2>
           <p class="mt-4 max-w-[480px] text-[15px] leading-7 text-paper/80">
-            Harga dan stok terakhir ada di Tokopedia dan Shopee. WhatsApp toko belum tersedia.
+            Harga dan stok terakhir ada di Tokopedia dan Shopee. Tanya dulu lewat WhatsApp juga bisa.
           </p>
         </div>
-        <div class="flex flex-col gap-3 sm:flex-row">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {waKontak && (
+            <a
+              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-wa px-6 py-3 text-[14px] font-medium text-white hover:brightness-95"
+              href={waKontak}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Chat WhatsApp Batik Astina, membuka tab baru"
+            >Chat WhatsApp <span aria-hidden="true">↗</span></a>
+          )}
           <a
             class="inline-flex min-h-11 items-center justify-center gap-2 bg-paper px-6 py-3 text-[14px] font-medium text-indigo hover:bg-white"
             href="https://www.tokopedia.com/batik-astina/product"
