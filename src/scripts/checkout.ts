@@ -55,12 +55,10 @@ function labelWarna(slug: string): string {
 
 function mulai(data: DataHalaman) {
   const peta = new Map(data.katalog.map((p) => [p.slug, p]));
-  const petaZona = new Map(data.zona.map((z) => [z.id, z]));
 
   const form = el<HTMLFormElement>('form-checkout');
   const status = el<HTMLParagraphElement>('status-checkout');
   const tombol = el<HTMLButtonElement>('buat-pesanan');
-  const pilihZona = el<HTMLSelectElement>('zona');
   const memuat = el<HTMLParagraphElement>('memuat-checkout');
   const kosong = el<HTMLElement>('checkout-kosong');
   const isi = el<HTMLElement>('checkout-isi');
@@ -119,16 +117,9 @@ function mulai(data: DataHalaman) {
   tulis('ringkas-subtotal', formatRupiah(subtotal));
   tulis('ringkas-berat', `${beratKg} kg`);
 
-  const perbaruiTotal = () => {
-    const zona = petaZona.get(pilihZona?.value ?? '') ?? null;
-    const ongkir = zona ? zona.harga * beratKg : null;
-
-    tulis('ringkas-ongkir', ongkir === null ? 'Belum dipilih' : formatRupiah(ongkir));
-    tulis('ringkas-total', formatRupiah(subtotal + (ongkir ?? 0)));
-  };
-
-  pilihZona?.addEventListener('change', perbaruiTotal);
-  perbaruiTotal();
+  // Ongkir dihitung kurir lalu dikonfirmasi admin lewat WhatsApp.
+  tulis('ringkas-ongkir', 'Dikonfirmasi admin');
+  tulis('ringkas-total', formatRupiah(subtotal));
 
   /* ── submit ───────────────────────────────────────────────────────────── */
 
@@ -142,13 +133,6 @@ function mulai(data: DataHalaman) {
     event.preventDefault();
 
     if (!form.reportValidity()) return;
-
-    const zona = petaZona.get(pilihZona?.value ?? '');
-    if (!zona) {
-      pesan('Pilih zona pengiriman dulu.');
-      pilihZona?.focus();
-      return;
-    }
 
     const setuju = el<HTMLInputElement>('setuju');
     if (!setuju?.checked) {
@@ -168,7 +152,7 @@ function mulai(data: DataHalaman) {
       nama: el<HTMLInputElement>('nama')?.value ?? '',
       wa: el<HTMLInputElement>('wa')?.value ?? '',
       alamat: el<HTMLTextAreaElement>('alamat')?.value ?? '',
-      zona: zona.id,
+      zona: '',
       catatan: el<HTMLTextAreaElement>('catatan')?.value ?? '',
       setuju: true,
     };
