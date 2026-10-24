@@ -142,7 +142,6 @@ function mulai() {
     !memuat ||
     !status ||
     !inputArea ||
-    !pilihZona ||
     !saranArea ||
     !statusArea ||
     !memuatArea ||
@@ -233,7 +232,7 @@ function mulai() {
       };
     });
 
-    const tujuan = area?.label ?? petaZona.get(pilihZona.value)?.label;
+    const tujuan = area?.label ?? petaZona.get(pilihZona?.value ?? '')?.label;
     const teks = pesanPesanan(baris, {
       subtotal,
       beratKg: kg,
@@ -294,7 +293,7 @@ function mulai() {
   const pilihArea = (pilihan: Area) => {
     area = pilihan;
     inputArea.value = pilihan.label;
-    pilihZona.value = '';
+    if (pilihZona) pilihZona.value = '';
     saran = [];
     permintaanArea += 1;
 
@@ -743,10 +742,10 @@ function mulai() {
   };
 
   cek.addEventListener('click', async () => {
-    const zona = petaZona.get(pilihZona.value);
+    const zona = petaZona.get(pilihZona?.value ?? '');
 
     if (!area && !zona) {
-      statusOngkir.textContent = 'Pilih area atau zona tujuan dulu.';
+      statusOngkir.textContent = 'Ketik dan pilih area tujuan dulu.';
       inputArea.focus();
       return;
     }
@@ -826,8 +825,8 @@ function mulai() {
     }
   });
 
-  pilihZona.addEventListener('change', () => {
-    if (pilihZona.value) {
+  pilihZona?.addEventListener('change', () => {
+    if (pilihZona?.value) {
       area = null;
       inputArea.value = '';
       saran = [];
