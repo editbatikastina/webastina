@@ -1,0 +1,34 @@
+# Salin menjadi `.dev.vars` untuk pengujian lokal dengan `wrangler pages dev`.
+# Jangan commit `.dev.vars`; hanya contoh ini yang masuk repo.
+
+# Wajib. String acak minimal 32 karakter. Buat dengan:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ORDER_TOKEN_SECRET=ganti-dengan-string-acak-minimal-32-karakter
+ORDER_TTL_JAM=48
+
+# Admin. Untuk produksi pakai Cloudflare Access; ADMIN_TOKEN hanya untuk lokal.
+ADMIN_TOKEN=
+CF_ACCESS_AUD=
+CF_ACCESS_TEAM_DOMAIN=
+ADMIN_EMAILS=
+
+# Notifikasi admin (opsional). Bot Telegram dari BotFather.
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+
+# Turnstile (opsional). Site key diisi saat build sebagai PUBLIC_TURNSTILE_SITE_KEY.
+TURNSTILE_SECRET_KEY=
+
+# Instruksi pembayaran. Metode tanpa nilai tidak ditampilkan di halaman pesanan.
+QRIS_MERCHANT=
+QRIS_NMID=
+QRIS_GAMBAR=/pembayaran/qris-batik-astina.webp
+BANK_NAMA=
+BANK_REKENING=
+BANK_ATAS_NAMA=
+EWALLET_NAMA=
+EWALLET_NOMOR=
+EWALLET_ATAS_NAMA=
+
+# Nomor WhatsApp toko untuk tautan bukti bayar.
+WHATSAPP_NUMBER=6285183331500

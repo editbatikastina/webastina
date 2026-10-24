@@ -20,8 +20,12 @@ export default defineConfig({
   site: SITE,
   integrations: [
     sitemap({
-      // Keranjang adalah alat, bukan halaman katalog yang perlu diindeks.
-      filter: (page) => !new URL(page).pathname.replace(/\/$/, '').endsWith('/keranjang'),
+      // Halaman alat dan transaksi tidak perlu diindeks. `/privasi/` tetap
+      // diindeks karena dibutuhkan pembeli dan mesin pencari.
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, '');
+        return !['/keranjang', '/checkout', '/pesanan', '/admin'].some((alat) => path.endsWith(alat));
+      },
     }),
   ],
   vite: {

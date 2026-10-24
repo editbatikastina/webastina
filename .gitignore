@@ -8,6 +8,8 @@ dist/
 .env.*
 .dev.vars
 .dev.vars.*
+# contoh env ikut repo supaya variabel yang dibutuhkan terdokumentasi
+!.dev.vars.example
 
 # os
 Thumbs.db

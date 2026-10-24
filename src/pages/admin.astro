@@ -1,0 +1,191 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  judul="Admin pesanan | Batik Astina"
+  deskripsi="Panel antrean pesanan Batik Astina."
+  noindex
+>
+  <header class="border-b border-ink/15">
+    <div class="mx-auto flex max-w-[1280px] items-baseline justify-between gap-4 px-5 py-4">
+      <div class="flex items-baseline gap-3">
+        <span class="font-serif text-[20px] leading-none">Batik Astina</span>
+        <span class="text-[12px] uppercase tracking-[.08em] text-soga">Admin pesanan</span>
+      </div>
+      <a class="text-[13px] text-muted hover:text-soga" href="/">Lihat situs <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-[1280px] px-5 pb-16 pt-8">
+    <section id="admin-gate" aria-labelledby="judul-gate" hidden>
+      <p class="text-[12px] uppercase tracking-[.08em] text-soga">Admin</p>
+      <h1 id="judul-gate" class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Panel pesanan.</h1>
+      <p id="gate-pesan" class="mt-4 max-w-[560px] text-[14px] leading-7 text-muted"></p>
+
+      <div id="gate-access" class="mt-6 max-w-[560px] border-t border-ink/15 pt-5" hidden>
+        <p class="text-[13px] leading-6 text-muted">
+          Halaman ini dijaga Cloudflare Access. Kalau sesi berakhir, muat ulang halaman
+          untuk login kembali. Kalau masih ditolak, pastikan email Anda terdaftar di
+          <code class="tabular">ADMIN_EMAILS</code>.
+        </p>
+        <button
+          id="gate-muat-ulang"
+          type="button"
+          class="mt-4 inline-flex min-h-11 items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+        >
+          Muat ulang
+        </button>
+      </div>
+
+      <form id="form-token" class="mt-6 max-w-[420px] border-t border-ink/15 pt-5" hidden>
+        <label for="admin-token" class="block text-[13px] text-muted">Token admin</label>
+        <input
+          id="admin-token"
+          name="token"
+          type="password"
+          autocomplete="off"
+          minlength="24"
+          required
+          class="mt-2 h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink focus:border-indigo"
+        />
+        <p class="mt-2 text-[12px] leading-5 text-muted">
+          Untuk pengujian lokal: nilai <code class="tabular">ADMIN_TOKEN</code>. Token disimpan
+          di tab ini saja, tidak pernah ditulis ke URL.
+        </p>
+        <p id="status-token" class="mt-2 min-h-5 text-[13px] leading-5 text-terakota" role="alert"></p>
+        <button
+          type="submit"
+          class="mt-3 inline-flex min-h-11 w-full items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+        >
+          Masuk
+        </button>
+      </form>
+
+      <div id="gate-config" class="mt-6 max-w-[620px] border-t border-ink/15 pt-5" hidden>
+        <p class="text-[13px] leading-6 text-muted">
+          Endpoint admin belum punya kredensial. Isi <code class="tabular">CF_ACCESS_AUD</code> +
+          <code class="tabular">CF_ACCESS_TEAM_DOMAIN</code> + <code class="tabular">ADMIN_EMAILS</code>
+          untuk produksi, atau <code class="tabular">ADMIN_TOKEN</code> minimal 24 karakter untuk lokal.
+          Lihat <code class="tabular">.dev.vars.example</code>.
+        </p>
+      </div>
+    </section>
+
+    <section id="admin-app" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
+        <div>
+          <p class="text-[12px] uppercase tracking-[.08em] text-soga">Admin</p>
+          <h1 class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Antrean pesanan.</h1>
+        </div>
+        <button
+          id="muat-ulang"
+          type="button"
+          class="inline-flex min-h-10 items-center justify-center border border-line px-4 py-2 text-[13px] text-ink hover:border-indigo hover:text-indigo"
+        >
+          Muat ulang
+        </button>
+      </div>
+
+      <div id="filter-status" class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter status"></div>
+
+      <p id="status-admin" class="mt-4 min-h-6 text-[13px] leading-6 text-terakota" role="status" aria-live="polite"></p>
+
+      <div class="grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-start">
+        <div class="min-w-0">
+          <p id="jumlah-pesanan" class="text-[12px] text-muted">Memuat...</p>
+
+          <div id="tabel-wrap" class="mt-2 overflow-x-auto border-t border-ink/25">
+            <table class="w-full min-w-[580px] text-left text-[13px]">
+              <thead class="text-[11px] uppercase tracking-[.06em] text-muted">
+                <tr class="border-b border-ink/15">
+                  <th scope="col" class="py-2 pr-2 font-medium">Kode</th>
+                  <th scope="col" class="py-2 pr-2 font-medium">Pembeli</th>
+                  <th scope="col" class="py-2 pr-2 text-right font-medium">Total</th>
+                  <th scope="col" class="py-2 pr-2 font-medium">Status</th>
+                  <th scope="col" class="py-2 font-medium">Dibuat</th>
+                </tr>
+              </thead>
+              <tbody id="daftar-pesanan"></tbody>
+            </table>
+          </div>
+
+          <p id="daftar-kosong" class="mt-4 text-[13px] leading-6 text-muted" hidden>
+            Tidak ada pesanan pada filter ini.
+          </p>
+        </div>
+
+        <aside class="min-w-0 border-t border-ink/25 pt-4 lg:sticky lg:top-4" aria-labelledby="judul-detail">
+          <h2 id="judul-detail" class="text-[12px] uppercase tracking-[.08em] text-soga">Detail</h2>
+          <p id="detail-kosong" class="mt-3 text-[13px] leading-6 text-muted">
+            Pilih satu pesanan untuk melihat detail dan aksinya.
+          </p>
+
+          <div id="detail-isi" hidden>
+            <div class="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/25 pb-3">
+              <p id="detail-kode" class="tabular font-serif text-[22px] leading-none"></p>
+              <span id="detail-status" class="px-2 py-1 text-[12px] font-medium"></span>
+            </div>
+            <p id="detail-waktu" class="mt-2 text-[12px] leading-5 text-muted"></p>
+
+            <dl class="mt-4 space-y-2 text-[13px] leading-6">
+              <div class="flex gap-3">
+                <dt class="w-20 shrink-0 text-muted">Nama</dt>
+                <dd id="detail-nama" class="min-w-0 break-words"></dd>
+              </div>
+              <div class="flex gap-3">
+                <dt class="w-20 shrink-0 text-muted">WhatsApp</dt>
+                <dd class="min-w-0"><a id="detail-wa" class="tabular text-indigo underline decoration-line underline-offset-4 hover:text-soga" target="_blank" rel="noreferrer"></a></dd>
+              </div>
+              <div class="flex gap-3">
+                <dt class="w-20 shrink-0 text-muted">Alamat</dt>
+                <dd id="detail-alamat" class="min-w-0 whitespace-pre-line break-words"></dd>
+              </div>
+              <div id="baris-catatan" class="flex gap-3" hidden>
+                <dt class="w-20 shrink-0 text-muted">Catatan</dt>
+                <dd id="detail-catatan" class="min-w-0 whitespace-pre-line break-words"></dd>
+              </div>
+            </dl>
+
+            <div id="detail-items" class="mt-4 border-t border-ink/25"></div>
+
+            <dl class="mt-3 space-y-1 text-[13px]">
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-muted">Subtotal</dt>
+                <dd id="detail-subtotal" class="tabular"></dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-muted">Ongkir</dt>
+                <dd id="detail-ongkir" class="tabular"></dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4">
+                <dt class="text-muted">Kode unik</dt>
+                <dd id="detail-unik" class="tabular"></dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-2">
+                <dt class="text-muted">Total</dt>
+                <dd id="detail-total" class="tabular text-[18px] font-medium text-indigo"></dd>
+              </div>
+            </dl>
+
+            <div id="detail-bukti" class="mt-4 border-t border-ink/25 pt-3" hidden>
+              <h3 class="text-[12px] uppercase tracking-[.08em] text-soga">Bukti bayar</h3>
+              <dl id="detail-bukti-isi" class="mt-2 space-y-1 text-[13px] leading-6"></dl>
+            </div>
+
+            <div class="mt-4 border-t border-ink/25 pt-3">
+              <h3 class="text-[12px] uppercase tracking-[.08em] text-soga">Riwayat</h3>
+              <ol id="detail-riwayat" class="mt-2 space-y-2 text-[12px] leading-5 text-muted"></ol>
+            </div>
+
+            <div id="detail-aksi" class="mt-5 space-y-4 border-t border-ink/25 pt-4"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/admin';
+</script>
