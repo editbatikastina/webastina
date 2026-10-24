@@ -4,7 +4,7 @@
 
 **Pertanyaan riset:** bagaimana menerima pembayaran tanpa payment gateway, dengan verifikasi manual lewat WhatsApp, tanpa menaruh kredensial di kode, dan tanpa mengubah situs menjadi aplikasi berbayar.
 
-> **Putusan:** pakai QRIS statis merchant plus kode unik 3 digit, transfer bank, dan e-wallet sebagai metode cadangan. Jangan menyuntikkan nominal ke payload QRIS statis. Bangun checkout tipis: halaman statis, satu Pages Function, dan D1 sebagai buku pesanan. Verifikasi tetap manual di WhatsApp Business, tetapi status pesanan dicatat di D1 supaya tidak hilang di chat. Admin di balik Cloudflare Access di domain sendiri, dan setiap endpoint admin memvalidasi JWT Access, bukan hanya mengandalkan kebijakan Access. Biaya langsung bisa Rp0 pada tier gratis Cloudflare, tetapi biaya waktu admin yang menentukan. Ukur dua bulan; pindah ke gateway kalau volume melewati sekitar 100 pesanan per bulan atau waktu admin melewati 8 jam per bulan.
+> **Putusan:** pakai QRIS statis merchant plus kode unik 3 digit, transfer bank, dan e-wallet sebagai metode cadangan. Jangan menyuntikkan nominal ke payload QRIS statis. Bangun checkout tipis: halaman statis, Pages Functions, dan D1 sebagai buku pesanan. Verifikasi tetap manual di WhatsApp Business, tetapi status pesanan dicatat di D1 supaya tidak hilang di chat. Admin di balik Cloudflare Access di domain sendiri, dan setiap endpoint admin memvalidasi JWT Access, bukan hanya mengandalkan kebijakan Access. Biaya langsung bisa Rp0 pada tier gratis Cloudflare, tetapi biaya waktu admin yang menentukan. Ukur dua bulan; pindah ke gateway kalau volume melewati sekitar 100 pesanan per bulan atau waktu admin melewati 8 jam per bulan.
 
 ## 1. Rekomendasi
 
@@ -13,11 +13,11 @@
 | Metode utama | QRIS statis merchant + kode unik 3 digit | Paling murah untuk usaha mikro, dana masuk ke rekening merchant, dan pelanggan tidak dikenakan biaya QRIS (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) |
 | Metode cadangan | Transfer bank dan e-wallet | Menampung pelanggan yang tidak memakai QRIS atau mengalami kendala aplikasi (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) |
 | Checkout | Halaman statis `/checkout` + Pages Function + D1 | Situs tetap statis, tidak perlu Astro adapter, dan data pesanan tidak hilang di chat (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026) |
-| Verifikasi | WhatsApp Business app, manual | Cukup untuk volume awal, tanpa biaya per pesan, dan tidak memerlukan akun Cloud API (Sumber: https://business.whatsapp.com/products/business-app-features, 23 Okt 2026) |
+| Verifikasi | WhatsApp Business app, manual | Cukup untuk volume awal, tanpa biaya per pesan, dan tidak memerlukan akun Cloud API (Sumber: https://faq.whatsapp.com/1060909311260819 dan https://business.whatsapp.com/products/business-app-features, 23 Okt 2026) |
 | Admin | Cloudflare Access + validasi JWT di Function | Access saja tidak cukup kalau request bisa mencapai `*.pages.dev`; Function harus menolak request tanpa JWT yang valid (Sumber: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/, 23 Okt 2026) |
 | Konfigurasi | `PUBLIC_*` saat build, secret saat runtime | `PUBLIC_*` ikut ter-inline ke HTML/JS; secret tidak boleh ada di sana (Sumber: https://docs.astro.build/en/guides/environment-variables/, 23 Okt 2026) |
 | Bukti bayar | Metadata di D1, gambar di WhatsApp | D1 bukan tempat menyimpan gambar; WhatsApp sudah menjadi kanal bukti yang dipakai admin (Sumber: https://developers.cloudflare.com/d1/platform/pricing/, 23 Okt 2026) |
-| Kedaluwarsa | Lazy expiry saat dibaca + sweep manual | Pages Functions tidak punya cron trigger; jangan mengandalkan jadwal yang tidak ada (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026) |
+| Kedaluwarsa | Lazy expiry saat dibaca + sweep manual | Cron Trigger adalah fitur Worker, bukan konfigurasi Pages Functions; jangan mengandalkan jadwal di Pages (Sumber: https://developers.cloudflare.com/workers/configuration/cron-triggers/, 23 Okt 2026) |
 | Gateway | Belum sekarang, ukur dua bulan | MDR QRIS usaha mikro 0% sampai Rp500.000, tetapi waktu admin bisa lebih mahal daripada MDR (Sumber: https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-qris.aspx, 23 Okt 2026) |
 | Privasi | Persetujuan, minimisasi, retensi, hapus | UU PDP berlaku dan memuat kewajiban keamanan serta pemberitahuan kebocoran 3x24 jam (Sumber: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022, 23 Okt 2026) |
 
@@ -40,7 +40,7 @@ Rekomendasi inti:
 - **Jangan menandai lunas dari screenshot.** Verifikasi di aplikasi bank, aplikasi e-wallet, atau laporan PJP. Screenshot bisa diedit.
 - **Jangan menambahkan biaya QRIS ke pelanggan.** MDR ditanggung merchant dan tidak boleh dibebankan ke konsumen (Sumber: https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-qris.aspx, 23 Okt 2026).
 - **Jangan mengandalkan Access saja.** Validasi JWT di Function, terutama untuk endpoint yang mengubah status pesanan (Sumber: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/, 23 Okt 2026).
-- **Jangan mengandalkan cron di Pages Functions.** Tidak ada cron trigger di Pages Functions. Pakai lazy expiry, sweep manual, atau GitHub Actions terjadwal (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026).
+- **Jangan mengandalkan cron di Pages Functions.** Cron Trigger adalah fitur Worker, bukan konfigurasi Pages Functions. Pakai lazy expiry, sweep manual, atau GitHub Actions terjadwal (Sumber: https://developers.cloudflare.com/workers/configuration/cron-triggers/, 23 Okt 2026).
 
 ## 2. Konteks repo ini
 
@@ -48,17 +48,17 @@ Situs saat ini adalah katalog statis dengan keranjang di `localStorage`. Keranja
 
 | Sudah ada | Belum ada |
 |---|---|
-| Astro 7.4, Tailwind 4, output statis, dan folder `functions/` untuk ongkir (Sumber: `package.json`, `functions/api/ongkir.js`, 23 Okt 2026) | Endpoint pesanan, pembayaran, notifikasi, dan admin (Sumber: `astro.config.mjs`, 23 Okt 2026) |
-| Katalog 26 model dari `katalog.json` dan folder foto (Sumber: `src/data/products.ts`, 23 Okt 2026) | Harga yang bisa dibaca server tanpa `import.meta.glob` (Sumber: `src/data/products.ts`, 23 Okt 2026) |
+| Astro 7.4, Tailwind 4, output statis, dan folder `functions/` untuk ongkir dan area (Sumber: `package.json`, `functions/api/ongkir.js`, 23 Okt 2026) | Endpoint pesanan, pembayaran, notifikasi, dan admin (Sumber: `src/pages/keranjang.astro` dan `functions/api/ongkir.js`, 23 Okt 2026) |
+| Katalog 26 model dari `katalog.json` dan folder foto (Sumber: `src/data/products.ts`, 23 Okt 2026) | Modul harga, berat, dan warna bersama yang dipakai halaman dan Function (Sumber: `src/data/products.ts`, 23 Okt 2026) |
 | Keranjang `localStorage` dengan kunci `batik-astina-keranjang-v1` (Sumber: `src/scripts/keranjang.ts`, 23 Okt 2026) | Checkout, kode pesanan, status pembayaran (Sumber: `src/pages/keranjang.astro`, 23 Okt 2026) |
 | Nomor WhatsApp `6285183331500` dan helper `linkWa()` (Sumber: `src/data/toko.ts`, 23 Okt 2026) | Verifikasi pembayaran dan admin (Sumber: `src/pages/keranjang.astro`, 23 Okt 2026) |
 | Ongkir cadangan Jawa Rp15.000 dan luar Jawa Rp25.000 per 1 kg pertama (Sumber: `src/data/ongkir.ts`, 23 Okt 2026) | Tarif kurir final saat checkout (Sumber: `src/data/ongkir.ts`, 23 Okt 2026) |
-| `.env`, `.dev.vars`, `.wrangler/` sudah diabaikan git (Sumber: `.gitignore`, 23 Okt 2026) | D1, Access, Turnstile, dan kebijakan privasi (Sumber: `astro.config.mjs`, 23 Okt 2026) |
+| `.env`, `.dev.vars`, `.wrangler/` sudah diabaikan git (Sumber: `.gitignore`, 23 Okt 2026) | D1, Access, Turnstile, dan kebijakan privasi (Sumber: `package.json` dan `functions/api/ongkir.js`, 23 Okt 2026) |
 
 Konsekuensi teknis:
 
-1. **Tidak perlu Astro adapter untuk Pages Functions.** Cloudflare Pages membaca folder `functions/` di root proyek dan menyajikan `dist/` sebagai aset statis. Adapter baru diperlukan kalau route API ditulis sebagai `src/pages/api/*` dengan SSR. Untuk kasus ini, folder `functions/` lebih sederhana (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026).
-2. **Harga harus diekstrak ke modul biasa.** `src/data/products.ts` memakai `import.meta.glob` dan `ImageMetadata`, yang khusus Astro dan tidak bisa diimpor begitu saja oleh Pages Function. Buat `src/data/harga.ts` berisi `{ slug, nama, harga, beratGram, aktif }`, lalu pakai modul itu di halaman Astro dan di Function. `src/data/ongkir.ts` sudah berupa modul biasa dan bisa diimpor server (Sumber: `src/data/products.ts` dan `src/data/ongkir.ts`, 23 Okt 2026).
+1. **Tidak perlu Astro adapter untuk Pages Functions.** Folder `functions/` sudah ada dan dipakai untuk `/api/area` serta `/api/ongkir`. Cloudflare Pages membacanya di root proyek dan menyajikan `dist/` sebagai aset statis. Function pembayaran bisa ditambahkan di `functions/api/` tanpa mengubah Astro menjadi SSR. Adapter baru diperlukan kalau route API ditulis sebagai `src/pages/api/*` dengan SSR (Sumber: https://developers.cloudflare.com/pages/functions/routing/ dan `functions/api/ongkir.js`, 23 Okt 2026).
+2. **Harga punya dua jalur impor.** `src/data/products.ts` memakai `import.meta.glob` dan `ImageMetadata`, yang khusus Astro dan tidak bisa diimpor begitu saja oleh Pages Function. Namun `src/data/katalog.json` bisa diimpor langsung oleh Function, seperti yang sudah dilakukan `functions/api/ongkir.js` untuk berat dan harga. Untuk aturan harga, berat, aktif, dan warna yang sama dengan halaman, ekstrak `src/data/harga.ts` berisi `{ slug, nama, harga, beratGram, aktif, warna }`, lalu pakai modul itu di halaman Astro dan di Function. `src/data/ongkir.ts` juga sudah berupa modul biasa dan bisa diimpor server (Sumber: `src/data/products.ts`, `src/data/katalog.json`, dan `functions/api/ongkir.js`, 23 Okt 2026).
 3. **Ongkir masih perkiraan.** `ZONA_ONGKIR` adalah tarif cadangan 1 kg pertama, bukan tarif kurir. Jangan meminta pelanggan membayar sebelum admin mengonfirmasi stok, berat, dan ongkir final. Ini menambah satu langkah manual, tetapi mencegah salah bayar (Sumber: `src/data/ongkir.ts`, 23 Okt 2026).
 4. **Keranjang menyimpan `{slug, warna, qty}`, bukan harga.** Ini bagus: server bisa menghitung ulang harga dan menolak manipulasi harga dari browser. Batas yang sudah ada: 10 per baris, 20 baris, dan 50 unit untuk cek ongkir (Sumber: `src/scripts/keranjang.ts` dan `src/scripts/halaman-keranjang.ts`, 23 Okt 2026).
 5. **Situs belum punya halaman privasi.** Checkout akan mengumpulkan nama, nomor WhatsApp, dan alamat. Kebijakan privasi dan kotak persetujuan harus ada sebelum checkout dipakai (Sumber: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022, 23 Okt 2026).
@@ -72,7 +72,7 @@ Istilah yang dipakai di laporan ini: PJP (Penyedia Jasa Pembayaran) adalah pihak
 
 | Istilah | Siapa yang menerbitkan | Apakah memuat nominal | Cara pakai | Cocok untuk |
 |---|---|---|---|---|
-| QRIS MPM statis | PJP, diberikan ke merchant | Tidak | Merchant memajang stiker atau gambar; pelanggan scan dan mengetik nominal (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) | Usaha mikro dan kecil, termasuk penjualan online dengan transfer manual |
+| QRIS MPM statis | PJP, diberikan ke merchant | Tidak | Merchant memajang stiker atau gambar; pelanggan scan dan mengetik nominal (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) | Usaha mikro dan kecil, transaksi tatap muka |
 | QRIS MPM dinamis | PJP lewat EDC, smartphone, atau saluran PJP | Ya | Nominal dimasukkan merchant atau sistem lebih dulu; pelanggan scan (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) | Usaha menengah dan besar, volume tinggi, atau checkout otomatis |
 | QRIS Tanpa Tatap Muka (TTM) | PJP, memakai QRIS merchant | Tidak, pelanggan mengetik nominal | Merchant membagikan QRIS lewat gambar, katalog, atau invoice; pelanggan scan, masukkan nominal, bayar (Sumber: https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/qris/default.aspx, 23 Okt 2026) | Belanja online, donasi, penjualan jarak jauh |
 
@@ -218,7 +218,7 @@ Jangan menerima screenshot yang dipotong sehingga status dan waktu hilang. Janga
 6. Untuk kurang bayar: hubungi pelanggan, minta kekurangan, atau batalkan dan refund.
 7. Untuk lebih bayar: refund selisih atau catat sebagai saldo untuk pesanan berikutnya, dengan persetujuan pelanggan.
 8. Untuk pengirim tidak dikenal: tahan pesanan, minta bukti tambahan, jangan tandai lunas.
-9. Tutup hari dengan total pesanan `dibayar` dikurangi MDR dan refund sama dengan total penerimaan bersih.
+9. Cocokkan total pesanan `dibayar` dengan settlement PJP pada periode yang sama. Perhitungkan jadwal settlement (H+0, H+1, atau H+2) dan biaya pencairan; jangan menganggap semua dana masuk di hari yang sama.
 10. Simpan ekspor bulanan untuk pembukuan.
 
 ## 5. Verifikasi lewat WhatsApp
@@ -227,7 +227,7 @@ Jangan menerima screenshot yang dipotong sehingga status dan waktu hilang. Janga
 
 | Aspek | WhatsApp Business app | WhatsApp Cloud API |
 |---|---|---|
-| Biaya | Gratis (Sumber: https://business.whatsapp.com/products/business-app-features, 23 Okt 2026) | Berbayar per pesan sejak 1 Juli 2025; ada 1.000 pesan layanan gratis per bulan per nomor bisnis mulai 1 Oktober 2026 (Sumber: https://developers.facebook.com/docs/whatsapp/pricing, 23 Okt 2026) |
+| Biaya | Gratis, tanpa biaya per pesan (Sumber: https://faq.whatsapp.com/1060909311260819, 23 Okt 2026) | Berbayar per pesan sejak 1 Juli 2025; ada 1.000 pesan layanan gratis per bulan per nomor bisnis mulai 1 Oktober 2026 (Sumber: https://developers.facebook.com/docs/whatsapp/pricing, 23 Okt 2026) |
 | Setup | Unduh app, isi profil bisnis, verifikasi nomor (Sumber: https://business.whatsapp.com/products/business-app-features, 23 Okt 2026) | Akun Meta Business (verifikasi bisnis untuk limit lebih tinggi), nomor bisnis, system user, webhook, template (Sumber: https://developers.facebook.com/docs/whatsapp/cloud-api/overview, 23 Okt 2026) |
 | Otomatisasi | Tidak ada webhook; balasan manual (Sumber: https://business.whatsapp.com/products/business-app-features, 23 Okt 2026) | Webhook, kirim pesan otomatis, template (Sumber: https://developers.facebook.com/docs/whatsapp/cloud-api/overview, 23 Okt 2026) |
 | Jendela layanan | Balasan manual, tidak memakai template | 24 jam customer service window; di luar itu perlu template (Sumber: https://developers.facebook.com/docs/whatsapp/pricing, 23 Okt 2026) |
@@ -407,7 +407,7 @@ Admin (halaman statis /admin, Access)
 | Aspek | Nilai |
 |---|---|
 | Biaya langsung | Rp0 pada tier gratis Cloudflare untuk volume ini (Sumber: https://developers.cloudflare.com/pages/functions/pricing/ dan https://developers.cloudflare.com/d1/platform/pricing/, 23 Okt 2026) |
-| Kode baru | Satu folder `functions/`, halaman checkout, halaman pesanan, halaman admin, skema D1 |
+| Kode baru | Function pembayaran di `functions/api/` (folder sudah ada), halaman checkout, halaman pesanan, halaman admin, skema D1 |
 | Kelebihan | Riwayat terstruktur, status jelas, audit, bisa diekspor, tetap statis |
 | Kekurangan | Perlu deploy Function, D1, Access, dan pemeliharaan skema |
 | Cocok untuk | 20 sampai 100 pesanan per bulan |
@@ -419,9 +419,9 @@ Batas tier gratis yang relevan:
 
 Dengan 100 pesanan per bulan, beban D1 sangat kecil. Setiap pesanan kira-kira 5 sampai 10 baris tulis (pesanan, item, kejadian), jadi 1.000 baris tulis per bulan masih jauh di bawah 100.000 per hari.
 
-**Tanpa Astro adapter.** Cloudflare Pages Functions membaca folder `functions/` di root dan menyajikan `dist/` sebagai aset statis. Ini bukan SSR Astro. Route API ditulis sebagai file TypeScript di `functions/api/`, bukan di `src/pages/api/` (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026).
+**Tanpa Astro adapter.** Folder `functions/` sudah ada untuk `/api/ongkir` dan `/api/area`. Cloudflare Pages membacanya di root dan menyajikan `dist/` sebagai aset statis. Ini bukan SSR Astro. Function pembayaran ditulis sebagai file TypeScript atau JavaScript di `functions/api/`, bukan di `src/pages/api/` (Sumber: https://developers.cloudflare.com/pages/functions/routing/ dan `functions/api/ongkir.js`, 23 Okt 2026).
 
-**`_routes.json`.** Begitu folder `functions/` ada, Cloudflare Pages dapat memanggil Function untuk semua request. Batasi dengan `_routes.json` agar hanya `/api/*` yang memicu Function; aset statis tetap gratis dan tidak terkena hit Function (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026).
+**`_routes.json`.** Karena folder `functions/` sudah ada, Cloudflare Pages memanggil Function untuk semua request secara default. Batasi dengan `_routes.json` agar hanya `/api/*` yang memicu Function; aset statis tetap gratis dan tidak terkena hit Function (Sumber: https://developers.cloudflare.com/pages/functions/routing/, 23 Okt 2026).
 
 ```json
 {
@@ -542,6 +542,8 @@ Contoh: kalau gateway menghemat 4 jam per bulan dan waktu admin dihargai Rp30.00
 
 `CF_ACCESS_AUD` bukan rahasia, tetapi jangan dimasukkan ke `PUBLIC_*` karena hanya dipakai server. `ORDER_TOKEN_SECRET` dan `TURNSTILE_SECRET_KEY` wajib disimpan sebagai secret terenkripsi di dashboard Cloudflare (Sumber: https://developers.cloudflare.com/pages/functions/bindings/, 23 Okt 2026).
 
+Function ongkir dan area yang sudah ada memakai `MENGANTAR_API_KEY`, `MENGANTAR_ORIGIN_ID`, `MENGANTAR_HANDLING_RP`, `RAJAONGKIR_API_KEY`, `RAJAONGKIR_ORIGIN_ID`, `RAJAONGKIR_COURIERS`, dan `*_BASE_URL`. Jangan menghapus atau menimpa variabel itu saat menambahkan variabel pembayaran (Sumber: `functions/api/ongkir.js` dan `functions/api/area.js`, 23 Okt 2026).
+
 ### 7.4 Contoh `.env` lokal
 
 ```dotenv
@@ -582,14 +584,14 @@ ENVIRONMENT=development
 3. Tambahkan binding D1 `DB` di Settings, Functions, D1 bindings. Pilih database production untuk production dan database terpisah untuk preview (Sumber: https://developers.cloudflare.com/pages/functions/bindings/, 23 Okt 2026).
 4. Tambahkan secret `ORDER_TOKEN_SECRET`, `TURNSTILE_SECRET_KEY`, dan `SWEEP_SECRET` lewat tombol encrypt. Jangan menyimpan secret di `wrangler.toml` yang di-commit.
 5. Tambahkan `_routes.json` di `public/` agar hanya `/api/*` yang memicu Function.
-6. Tambahkan custom domain `www.domainanda.com` dan `admin.domainanda.com`. Pasang Access untuk seluruh hostname `admin.domainanda.com`, bukan hanya path tertentu, supaya halaman admin dan API admin berada di belakang kebijakan yang sama.
+6. Tambahkan custom domain `www.domainanda.com` dan `admin.domainanda.com` (keduanya placeholder). Pasang Access untuk seluruh hostname `admin.domainanda.com`, bukan hanya path tertentu, supaya halaman admin dan API admin berada di belakang kebijakan yang sama.
 7. Aktifkan Turnstile untuk form checkout. Site key di `PUBLIC_TURNSTILE_SITE_KEY`, secret di `TURNSTILE_SECRET_KEY` (Sumber: https://developers.cloudflare.com/turnstile/, 23 Okt 2026).
 
 **Peringatan:** `*.pages.dev` tetap bisa diakses langsung. Access di `admin.domainanda.com` tidak menutup `project.pages.dev`. Karena itu, Function admin wajib memvalidasi JWT Access; request tanpa JWT dari `pages.dev` harus ditolak. Halaman admin statis di `pages.dev` boleh terbuka, tetapi tanpa data karena API menolak (Sumber: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/, 23 Okt 2026). Karena satu proyek Pages, shell `/admin/` juga bisa diakses dari domain publik; itu hanya HTML/JS tanpa data. Jangan menaruh data sensitif di HTML statis. Kalau belum punya domain yang aktif di Cloudflare, jangan membuka admin web di `pages.dev`; pakai ekspor D1 dan verifikasi lewat WhatsApp sampai domain siap.
 
 ### 7.7 Local development
 
-- `npm run dev` menjalankan Astro dan halaman statis. Function tidak ikut berjalan.
+- `npm run dev` menjalankan Astro dan halaman statis. Function `/api/area`, `/api/ongkir`, dan Function pembayaran tidak ikut berjalan.
 - Untuk menguji Function, jalankan `npm run build`, lalu `npx wrangler pages dev dist --d1=DB=<id-database>`. Ini memakai D1 lokal dan `.dev.vars` (Sumber: https://developers.cloudflare.com/pages/functions/local-development/, 23 Okt 2026).
 - Tambahkan `wrangler` sebagai devDependency. Versi yang cocok dengan Astro 7 belum diuji di repo ini; status: belum terverifikasi.
 - Uji alur dengan `curl` atau halaman checkout di `http://localhost:8788`.
@@ -612,6 +614,8 @@ ENVIRONMENT=development
 | `/pesanan/` | Statis, baru | Status pesanan, instruksi bayar, tombol bukti |
 | `/admin/` | Statis, baru, Access | Antrean dan detail pesanan |
 | `/privasi/` | Statis, baru | Kebijakan privasi dan kontak |
+| `/api/area` | Function, sudah ada | Pencarian area ongkir |
+| `/api/ongkir` | Function, sudah ada | Perhitungan ongkir |
 | `/api/pesanan` | Function | Membuat pesanan |
 | `/api/pesanan/[kode]` | Function | Membaca status dengan token |
 | `/api/pesanan/[kode]/bukti` | Function | Mengirim metadata bukti |
@@ -619,7 +623,7 @@ ENVIRONMENT=development
 | `/api/admin/pesanan/[kode]/konfirmasi` | Function, Access | Konfirmasi stok dan ongkir |
 | `/api/admin/pesanan/[kode]/verifikasi` | Function, Access | Terima atau tolak pembayaran |
 | `/api/admin/pesanan/[kode]/token` | Function, Access | Reset token kalau respons hilang |
-| `/api/admin/sweep` | Function, Access atau secret | Bersihkan pesanan kedaluwarsa |
+| `/api/admin/sweep` | Function, Access atau secret | Tandai pesanan kedaluwarsa |
 
 ### 8.2 Alur pelanggan
 
@@ -770,6 +774,8 @@ Tidak ada unggahan gambar di endpoint ini. Gambar dikirim lewat WhatsApp. Kalau 
 
 **Admin:**
 
+Header `Cf-Access-Jwt-Assertion` pada contoh di bawah ditambahkan oleh Cloudflare Access. JavaScript admin cukup mengirim cookie Access; jangan mencoba mengisi header itu dari browser.
+
 ```http
 GET /api/admin/pesanan?status=menunggu_verifikasi&limit=50
 Cf-Access-Jwt-Assertion: <jwt>
@@ -890,7 +896,7 @@ CREATE INDEX idx_pesanan_wa ON pesanan(wa, created_at);
 **Kode pesanan:** `BA-YYMMDD-XXXX`.
 
 - `YYMMDD` adalah tanggal dibuat dalam WIB.
-- `XXXX` adalah 4 karakter dari alfabet Crockford base32: `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Tidak ada `I`, `L`, `O`, atau `U` agar tidak tertukar dengan `1`, `0`, atau `V`.
+- `XXXX` adalah 4 karakter dari alfabet Crockford base32: `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Tidak ada `I`, `L`, `O`, atau `U` sesuai alfabet tersebut.
 - Setiap karakter dipilih dari byte acak modulo 32. Karena 256 habis dibagi 32, tidak ada bias modulo.
 - Cek keunikan di D1; ulangi maksimal 5 kali kalau bentrok.
 - Jangan memakai ID berurutan di kode publik. Kode acak menyulitkan enumerasi, walaupun token tetap lapisan utama.
@@ -1036,6 +1042,8 @@ Tambahkan kotak centang di checkout: "Saya setuju data saya diproses untuk pesan
 | QRIS UKE/UME > Rp100.000 | 0,7% | https://www.bi.go.id/id/publikasi/ruang-media/cerita-bi/Pages/mdr-qris.aspx (23 Okt 2026) |
 | Transfer bank | Rp0 dari sisi merchant; biaya bank bisa berlaku | Belum terverifikasi untuk rekening Batik Astina |
 
+Function `/api/area` dan `/api/ongkir` yang sudah ada juga memakai kuota request dan CPU. Dengan `_routes.json` yang hanya mengizinkan `/api/*`, halaman statis tidak menambah hit Function. Pantau total request, bukan hanya jumlah pesanan.
+
 ### 10.2 Biaya waktu admin
 
 Biaya terbesar bukan server, tetapi waktu. Perkiraan kasar:
@@ -1083,7 +1091,7 @@ Ambang praktis:
 
 - Ekstrak `src/data/harga.ts` dari `katalog.json` dan `products.ts`.
 - Tambahkan halaman `/checkout/`, `/pesanan/`, `/admin/`, dan `/privasi/`.
-- Tambahkan folder `functions/` dan `_routes.json`.
+- Tambahkan Function pembayaran di `functions/api/` (folder sudah ada) dan `_routes.json` di `public/`.
 - Buat skema D1 dan migrasi.
 - Implementasikan `POST /api/pesanan` dan `GET /api/pesanan/[kode]`.
 - Tambahkan validasi harga, qty, zona, dan Turnstile.
@@ -1201,6 +1209,7 @@ Semua URL diakses 23 Oktober 2026.
 ### WhatsApp dan Meta
 
 - Click to chat: https://faq.whatsapp.com/5913398998672934
+- WhatsApp Business gratis: https://faq.whatsapp.com/1060909311260819
 - WhatsApp Business app features: https://business.whatsapp.com/products/business-app-features
 - WhatsApp Cloud API overview: https://developers.facebook.com/docs/whatsapp/cloud-api/overview
 - WhatsApp pricing: https://developers.facebook.com/docs/whatsapp/pricing
@@ -1219,12 +1228,18 @@ Semua URL diakses 23 Oktober 2026.
 
 - UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi: https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022
 - PDF UU PDP: https://peraturan.bpk.go.id/Read/224884/UU%20Nomor%2027%20Tahun%202022.pdf
+
+### Web
+
 - MDN URL hash: https://developer.mozilla.org/en-US/docs/Web/API/URL/hash
 
 ### Repo
 
 - `package.json`
 - `astro.config.mjs`
+- `functions/api/area.js`
+- `functions/api/ongkir.js`
+- `functions/_lib/rajaongkir.js`
 - `src/data/toko.ts`
 - `src/data/ongkir.ts`
 - `src/data/katalog.json`

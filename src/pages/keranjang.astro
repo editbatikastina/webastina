@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getProduk, PACKING_GRAM, rupiah } from '../data/products';
 import { NOMOR_WA, WA_TERSEDIA } from '../data/toko';
-import { ONGKIR_CATATAN, ZONA_ONGKIR } from '../data/ongkir';
+import { ONGKIR_CATATAN } from '../data/ongkir';
 
 const semua = getProduk();
 
@@ -30,7 +30,7 @@ const katalog = await Promise.all(
 
 const dataHalaman = {
   katalog,
-  zona: ZONA_ONGKIR,
+  zona: [],
   packingGram: PACKING_GRAM,
   nomorWa: WA_TERSEDIA ? NOMOR_WA : null,
   catatanOngkir: ONGKIR_CATATAN,
@@ -151,16 +151,8 @@ const dataHalaman = {
           </p>
           <p id="status-area" class="mt-1 min-h-5 text-[12px] leading-5 text-soga" aria-live="polite" aria-atomic="true"></p>
 
-          <label for="zona" class="mt-3 block text-[13px] text-muted">Atau pakai perkiraan zona</label>
-          <select
-            id="zona"
-            class="mt-2 h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink focus:border-indigo"
-          >
-            <option value="">Pilih zona</option>
-            {ZONA_ONGKIR.map((z) => <option value={z.id}>{z.label}: {rupiah(z.harga)} (perkiraan 1 kg)</option>)}
-          </select>
-          <p class="mt-2 text-[12px] leading-5 text-muted">
-            Perkiraan 1 kg pertama, bukan tarif kurir. Cadangan terakhir kalau layanan tarif otomatis tidak tersedia.
+          <p class="mt-3 text-[12px] leading-5 text-muted">
+            Tarif dihitung langsung dari kurir berdasarkan area tujuan.
           </p>
           <p id="batas-cek-ongkir" class="mt-2 text-[12px] leading-5 text-muted">
             Cek otomatis untuk maksimal 50 buah. Pesanan lebih besar lewat WhatsApp atau marketplace.

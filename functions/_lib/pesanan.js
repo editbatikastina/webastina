@@ -34,15 +34,7 @@ const META = new Map(
     .map((p) => [p.slug, p]),
 );
 
-/**
- * Perkiraan zona. Disalin dari `src/data/ongkir.ts` supaya Functions tidak
- * perlu mengimpor modul khusus Astro. Kalau angka di sana berubah, ubah juga
- * di sini dan di `functions/api/ongkir.js`.
- */
-export const ZONA = {
-  jawa: { label: 'Jawa', price: 15000 },
-  'luar-jawa': { label: 'Luar Jawa', price: 25000 },
-};
+/* Zona perkiraan dihapus - menggunakan tarif langsung dari provider. */
 
 export const STATUS = [
   'menunggu_konfirmasi',
@@ -108,12 +100,7 @@ export const warnaValid = (nilai) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(nilai) &&
 export const beratKirimKg = (totalGram) =>
   Math.max(1, Math.ceil(Math.max(0, totalGram) / 1000));
 
-/** Ongkir perkiraan: tarif zona 1 kg pertama dikali jumlah kg. */
-export function ongkirPerkiraan(zonaId, kg) {
-  const zona = ZONA[zonaId];
-  if (!zona) return null;
-  return { label: zona.label, harga: zona.price * Math.max(1, kg) };
-}
+/* Ongkir perkiraan zona dihapus - menggunakan tarif langsung dari provider. */
 
 /* ── kode pesanan ────────────────────────────────────────────────────────── */
 
@@ -229,7 +216,6 @@ export function validasiPembeli(pembeli) {
   if (nama.length < 2) galatInput.push('Nama minimal 2 huruf.');
   if (!wa) galatInput.push('Nomor WhatsApp tidak valid.');
   if (alamat.length < 10) galatInput.push('Alamat minimal 10 karakter.');
-  if (!ZONA[zona]) galatInput.push('Zona pengiriman tidak dikenal.');
   if (!setuju) galatInput.push('Persetujuan pemrosesan data wajib dicentang.');
 
   if (galatInput.length > 0) return { galat: galatInput };

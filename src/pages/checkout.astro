@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getProduk, PACKING_GRAM, rupiah } from '../data/products';
 import { NOMOR_WA, WA_TERSEDIA } from '../data/toko';
-import { ONGKIR_CATATAN, ZONA_ONGKIR } from '../data/ongkir';
+
 
 const semua = getProduk();
 
@@ -29,7 +29,7 @@ const turnstileSiteKey =
 
 const dataHalaman = {
   katalog,
-  zona: ZONA_ONGKIR,
+  zona: [],
   packingGram: PACKING_GRAM,
   turnstileSiteKey,
 };
@@ -100,13 +100,7 @@ const dataHalaman = {
           </div>
 
           <div>
-            <label for="zona" class="block text-[13px] text-muted">Zona pengiriman</label>
-            <select id="zona" name="zona" required
-              class="mt-2 h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink focus:border-indigo">
-              <option value="">Pilih zona</option>
-              {ZONA_ONGKIR.map((z) => <option value={z.id}>{z.label}: {rupiah(z.harga)} per kg (perkiraan)</option>)}
-            </select>
-            <p class="mt-2 text-[12px] leading-5 text-muted">{ONGKIR_CATATAN}</p>
+            <p class="text-[13px] text-muted">Ongkir dihitung langsung dari kurir berdasarkan area tujuan.</p>
           </div>
 
           <div>

@@ -45,12 +45,6 @@ const CACHE_HEADER =
 const BERAT_DEFAULT = Math.max(1, Number(katalog.beratDefaultGram) || 350);
 const PACKING = Math.max(0, Number(katalog.packingGram) || 100);
 
-/** Samakan dengan src/data/ongkir.ts. */
-const ZONA = {
-  jawa: { label: 'Jawa', price: 15000 },
-  'luar-jawa': { label: 'Luar Jawa', price: 25000 },
-};
-
 const META = new Map(
   (katalog.produk ?? [])
     .filter((p) => p && p.slug && p.aktif !== false)
@@ -260,24 +254,6 @@ async function ambilMengantar({ key, origin, dest, kg, base }) {
   } finally {
     clearTimeout(timer);
   }
-}
-
-function buatFallback(zonaId, zona, kg, gram) {
-  return {
-    source: 'fallback',
-    beratKg: kg,
-    beratGram: gram,
-    rates: [],
-    fallback: {
-      zona: zonaId,
-      label: zona.label,
-      price: zona.price,
-      satuan: '1 kg pertama',
-      catatan: 'Perkiraan zona, bukan tarif kurir.',
-    },
-    fetchedAt: new Date().toISOString(),
-    stale: false,
-  };
 }
 
 function susunRates(data, handling) {
@@ -507,9 +483,6 @@ export async function onRequest({ request, env }) {
   const { items } = olahan;
   const { gram, kg } = hitungBerat(items);
 
-  const zonaId = permintaan.zona;
-  const zona = ZONA[zonaId] ?? null;
-  const fallback = zona ? buatFallback(zonaId, zona, kg, gram) : null;
   const dest = permintaan.dest;
   const provider = pilihProvider(permintaan.provider, dest);
 
@@ -555,15 +528,7 @@ export async function onRequest({ request, env }) {
   };
 
   if (!dest) {
-    if (!fallback) {
-      return galat('INVALID_DEST', 'Tujuan belum dipilih.');
-    }
-
-    return json(
-      { ...fallback, note: 'Pilih area pengiriman untuk tarif kurir.' },
-      200,
-      'public, max-age=300',
-    );
+    return galat('INVALID_DEST', 'Tujuan belum dipilih.');
   }
 
   if (provider === 'raja') {
@@ -572,18 +537,10 @@ export async function onRequest({ request, env }) {
     }
 
     if (!rajaSiap) {
-      if (!fallback) {
-        return galat(
-          'NOT_CONFIGURED',
-          'Layanan ongkir otomatis belum diset. Pilih zona tujuan untuk perkiraan.',
-          503,
-        );
-      }
-
-      return json(
-        { ...fallback, note: 'Layanan ongkir otomatis belum aktif.' },
-        200,
-        'public, max-age=300',
+      return galat(
+        'NOT_CONFIGURED',
+        'Layanan ongkir otomatis belum diset.',
+        503,
       );
     }
 
@@ -617,14 +574,6 @@ export async function onRequest({ request, env }) {
         handling,
         provider: 'raja',
       });
-    }
-
-    if (fallback) {
-      return json(
-        { ...fallback, note: 'Tarif kurir belum bisa dihitung. Perkiraan zona ditampilkan.' },
-        200,
-        'public, max-age=300',
-      );
     }
 
     return json(
@@ -669,18 +618,10 @@ export async function onRequest({ request, env }) {
       }
     }
 
-    if (!fallback) {
-      return galat(
-        'NOT_CONFIGURED',
-        'Layanan ongkir otomatis belum diset. Pilih zona tujuan untuk perkiraan.',
-        503,
-      );
-    }
-
-    return json(
-      { ...fallback, note: 'Layanan ongkir otomatis belum aktif.' },
-      200,
-      'public, max-age=300',
+    return galat(
+      'NOT_CONFIGURED',
+      'Layanan ongkir otomatis belum diset.',
+      503,
     );
   }
 
@@ -800,14 +741,6 @@ export async function onRequest({ request, env }) {
       provider: 'raja',
       fallbackFrom: 'mengantar',
     });
-  }
-
-  if (fallback) {
-    return json(
-      { ...fallback, note: 'Layanan tarif sedang tidak bisa dihubungi. Perkiraan zona ditampilkan.' },
-      200,
-      'public, max-age=300',
-    );
   }
 
   const kodeError = rajaError || errorUtama || 'UPSTREAM_ERROR';
