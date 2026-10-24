@@ -103,6 +103,24 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Accordion memakai details/summary: tanpa marker bawaan, ikon plus diputar saat terbuka. */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-ikon {
+  display: inline-block;
+  transition: transform 180ms ease;
+}
+
+details[open] .faq-ikon {
+  transform: rotate(45deg);
+}
+
 /* Baris filter warna: state aktif harus terlihat dari keyboard dan mouse. */
 .filter-row {
   background: transparent;

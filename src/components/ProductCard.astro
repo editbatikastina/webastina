@@ -8,6 +8,7 @@ interface Props {
 
 const { p } = Astro.props;
 const nomor = String(p.nomor).padStart(2, '0');
+const jumlahWarna = new Set(p.foto.map((f) => f.slugWarna)).size;
 const cari = `${p.nama} ${p.slug} ${p.foto.map((f) => f.warna).join(' ')}`.toLowerCase();
 ---
 
@@ -35,16 +36,19 @@ const cari = `${p.nama} ${p.slug} ${p.foto.map((f) => f.warna).join(' ')}`.toLow
     />
   </div>
 
-  <div class="mt-3 flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2">
-    <span class="tabular text-[12px] leading-none text-soga">{nomor}</span>
-    <span class="text-right text-[12px] leading-none text-muted" data-label-warna>{p.fotoUtama.warna}</span>
+  <div class="mt-3 flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2 text-[12px] leading-none">
+    <span class="tabular text-soga">{nomor}</span>
+    <span class="text-right text-muted" data-label-warna>{p.fotoUtama.warna}</span>
   </div>
 
   <div class="pt-3">
-    <h3 class="font-serif text-[22px] leading-tight group-hover:text-soga md:text-[26px]">{p.nama}</h3>
-    <div class="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px] leading-5">
-      <span class="text-muted">{p.foto.length} warna</span>
-      <span class="tabular font-medium text-indigo">{rupiah(p.harga)}</span>
+    <h3 class="font-serif text-[20px] leading-tight group-hover:text-soga md:text-[22px]">{p.nama}</h3>
+    <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <span class="tabular text-[16px] font-medium text-indigo">{rupiah(p.harga)}</span>
+      <span class="text-[12px] leading-5 text-muted">{jumlahWarna} warna</span>
     </div>
+    <span
+      class="mt-1 inline-block border-b border-ink/25 pb-0.5 text-[12px] leading-5 text-muted group-hover:border-soga group-hover:text-soga"
+    >Lihat warna</span>
   </div>
 </a>

@@ -12,14 +12,14 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
 ---
 
 <Base
-  judul="Lembar Pesanan Rp100.000 | Batik Astina"
-  deskripsi={`Lembar pesanan Batik Astina. ${ringkasan.model} model kaftan dan gamis batik Pekalongan, rayon santung, ${rupiah(100000)}. Pilih model lalu belanja lewat Tokopedia atau Shopee.`}
+  judul={`Daftar Harga ${ringkasan.model} Model Batik Rp100.000 | Batik Astina`}
+  deskripsi={`Satu tabel berisi ${ringkasan.model} model kaftan dan gamis batik Pekalongan, rayon santung, ${rupiah(100000)}. Pilih model untuk melihat semua warna.`}
 >
   <Header />
   <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
     <div class="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
       <div class="max-w-[700px]">
-        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Lembar pesanan</p>
+        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Daftar harga</p>
         <h1 class="mt-3 font-serif text-[clamp(2.5rem,7vw,5.25rem)] leading-[0.94]">Semua model, {rupiah(100000)}.</h1>
         <p class="mt-5 max-w-[560px] text-[16px] leading-7 text-muted">
           {ringkasan.model} model kaftan dan gamis batik Pekalongan dalam rayon santung. Pilih model, lalu lanjut ke marketplace untuk cek stok dan pembayaran.
@@ -58,7 +58,7 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-[12px] uppercase tracking-[.08em] text-soga">Daftar lengkap</p>
-          <h2 id="daftar-model" class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Pilih nomor plate.</h2>
+          <h2 id="daftar-model" class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Pilih model.</h2>
         </div>
         <p class="max-w-[360px] text-[13px] leading-6 text-muted">
           Klik nama model untuk melihat semua warna dan foto. Harga di halaman ini mengikuti data katalog.

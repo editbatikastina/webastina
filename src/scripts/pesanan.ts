@@ -56,8 +56,8 @@ interface Pesanan {
 
 const LABEL: Record<string, string> = {
   menunggu_konfirmasi: 'Menunggu konfirmasi',
-  menunggu_bayar: 'Siap dibayar',
-  menunggu_verifikasi: 'Menunggu verifikasi',
+  menunggu_bayar: 'Dikonfirmasi, siap dibayar',
+  menunggu_verifikasi: 'Pembayaran dicek',
   dibayar: 'Pembayaran diterima',
   dikirim: 'Dikirim',
   selesai: 'Selesai',
@@ -68,7 +68,7 @@ const LABEL: Record<string, string> = {
 
 const JELAS: Record<string, string> = {
   menunggu_konfirmasi:
-    'Admin sedang mengecek stok, warna, berat, dan ongkir final. Jangan bayar dulu; total final dikirim lewat WhatsApp.',
+    'Pesanan sudah masuk. Kami cek stok, warna, dan ongkir final, lalu kirim total lewat WhatsApp. Belum ada yang perlu dibayar sekarang.',
   menunggu_bayar:
     'Total sudah final. Bayar dengan nominal persis, termasuk 3 digit kode unik, lalu tandai sudah bayar di bawah.',
   menunggu_verifikasi:

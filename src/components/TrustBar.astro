@@ -1,0 +1,30 @@
+---
+/**
+ * Trust bar: empat fakta toko yang bisa dibuktikan.
+ * Isinya sengaja bukan klaim pemasaran. Kalau salah satu fakta berubah,
+ * ubah di sini supaya semua halaman ikut.
+ */
+import { HARGA, rupiah } from '../data/products';
+
+const butir = [
+  'Dikirim dari Pekalongan',
+  'Rayon santung',
+  `${rupiah(HARGA)} semua warna`,
+  'Bisa tanya lewat WhatsApp',
+];
+---
+
+<div class="border-y border-ink/15 bg-mori">
+  <ul
+    class="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-5 gap-y-1 px-5 py-3 text-[12px] leading-5 text-muted md:gap-x-8 md:px-8"
+  >
+    {
+      butir.map((teks, i) => (
+        <li class="flex items-center gap-5 md:gap-8">
+          {i > 0 && <span class="hidden h-3 w-px bg-ink/20 sm:block" aria-hidden="true" />}
+          <span>{teks}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

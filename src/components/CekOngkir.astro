@@ -1,0 +1,401 @@
+---
+/**
+ * Blok "Cek ongkir" untuk halaman produk.
+ *
+ * Widget ini informasional, bukan checkout. Pembelian tetap lewat Tokopedia
+ * dan Shopee, jadi yang ditampilkan selalu berlabel estimasi atau perkiraan,
+ * tidak pernah harga final.
+ *
+ * Mode live butuh `MENGANTAR_API_KEY` dan `MENGANTAR_ORIGIN_ID` di Cloudflare
+ * Pages. Tanpa keduanya, `/api/ongkir` mengembalikan tarif perkiraan per zona
+ * dan widget menandai jawabannya sebagai perkiraan.
+ */
+interface Props {
+  /** Slug produk, dipakai server untuk menghitung berat. */
+  slug: string;
+  /** Berat kirim untuk satu unit, hasil hitungan server. */
+  beratKg: number;
+}
+
+const { slug, beratKg } = Astro.props;
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const waktu = (iso: string) => {
+  const d = new Date(iso);
+  const jam = String(d.getHours()).padStart(2, '0');
+  const menit = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}, ${jam}.${menit}`;
+};
+const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(n));
+---
+
+<section class="mt-8 border-t border-ink/15 pt-5" aria-labelledby="cek-ongkir-judul" data-ongkir data-slug={slug} data-berat={beratKg}>
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h2 id="cek-ongkir-judul" class="text-[12px] uppercase tracking-[.08em] text-soga">Cek ongkir</h2>
+    <p class="text-[13px] text-muted">Kirim dari Pekalongan</p>
+  </div>
+
+  <form class="mt-3 flex gap-2" data-ongkir-form novalidate>
+    <div class="relative flex-1">
+      <label class="sr-only" for="ongkir-input">Kota atau kecamatan tujuan</label>
+      <input
+        id="ongkir-input"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-expanded="false"
+        aria-controls="ongkir-saran"
+        aria-autocomplete="list"
+        aria-describedby="ongkir-bantuan"
+        placeholder="Kota atau kecamatan tujuan"
+        class="min-h-11 w-full border border-line bg-mori px-3 text-[16px] text-ink placeholder:text-muted focus:border-indigo"
+      />
+      <ul
+        id="ongkir-saran"
+        role="listbox"
+        aria-label="Saran area tujuan"
+        hidden
+        class="absolute inset-x-0 top-[calc(100%+4px)] z-30 max-h-72 overflow-auto border border-line bg-mori"
+      ></ul>
+    </div>
+    <button
+      type="submit"
+      class="min-h-11 shrink-0 bg-indigo px-4 text-[14px] font-medium text-paper hover:bg-ink"
+    >Cek ongkir</button>
+  </form>
+
+  <p id="ongkir-bantuan" class="mt-2 text-[12px] text-muted">
+    Ketik nama kota atau kecamatan, lalu pilih dari daftar yang muncul.
+  </p>
+
+  <noscript>
+    <p class="mt-3 text-[13px] leading-6 text-soga">
+      Cek ongkir butuh JavaScript. Ongkos final tetap dihitung saat checkout di marketplace.
+    </p>
+  </noscript>
+
+  <div data-ongkir-keluaran aria-live="polite" aria-atomic="true">
+    <p data-ongkir-pesan class="mt-3 text-[13px] leading-6 text-muted"></p>
+
+    <div data-ongkir-hasil hidden class="mt-4">
+      <p class="text-[13px] text-muted">
+        Estimasi ke <span data-ongkir-tujuan class="text-ink"></span>,
+        berat <span data-ongkir-berat class="text-ink"></span>.
+      </p>
+      <ul data-ongkir-daftar class="mt-3 border-t border-ink/15"></ul>
+      <button
+        type="button"
+        data-ongkir-semua
+        hidden
+        class="mt-2 min-h-11 text-[13px] text-indigo underline underline-offset-4 hover:text-soga"
+      >Lihat semua kurir</button>
+      <p data-ongkir-keterangan class="mt-3 text-[12px] leading-5 text-muted"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface Area {
+    id: string;
+    nama: string;
+    provinsi: string;
+    zona: string;
+  }
+
+  interface Tarif {
+    kurir: string;
+    layanan: string;
+    harga: number;
+    eta: string | null;
+    cod: boolean;
+  }
+
+  interface Balasan {
+    mode: 'live' | 'perkiraan';
+    beratKg: number;
+    zona: string | null;
+    hasil: Tarif[];
+    perkiraan: boolean;
+    alasan: string | null;
+    diambilPada: string;
+  }
+
+  const rupiah = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(n));
+  const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+  const waktu = (iso: string) => {
+    const d = new Date(iso);
+    const jam = String(d.getHours()).padStart(2, '0');
+    const menit = String(d.getMinutes()).padStart(2, '0');
+    return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}, ${jam}.${menit}`;
+  };
+
+  for (const blok of document.querySelectorAll<HTMLElement>('[data-ongkir]')) {
+    const slug = blok.dataset.slug ?? '';
+    const input = blok.querySelector<HTMLInputElement>('#ongkir-input');
+    const form = blok.querySelector<HTMLFormElement>('[data-ongkir-form]');
+    const saran = blok.querySelector<HTMLUListElement>('#ongkir-saran');
+    const pesan = blok.querySelector<HTMLElement>('[data-ongkir-pesan]');
+    const hasil = blok.querySelector<HTMLElement>('[data-ongkir-hasil]');
+    const tujuanLabel = blok.querySelector<HTMLElement>('[data-ongkir-tujuan]');
+    const beratLabel = blok.querySelector<HTMLElement>('[data-ongkir-berat]');
+    const daftar = blok.querySelector<HTMLUListElement>('[data-ongkir-daftar]');
+    const tombolSemua = blok.querySelector<HTMLButtonElement>('[data-ongkir-semua]');
+    const keterangan = blok.querySelector<HTMLElement>('[data-ongkir-keterangan]');
+    if (!input || !form || !saran || !pesan || !hasil || !daftar) continue;
+
+    let areaTerpilih: Area | null = null;
+    let daftarArea: Area[] = [];
+    let indeksAktif = -1;
+    let semuaTerbuka = false;
+    let jedaCari: number | undefined;
+
+    const tutupSaran = () => {
+      saran.hidden = true;
+      saran.innerHTML = '';
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      daftarArea = [];
+      indeksAktif = -1;
+    };
+
+    const tampilPesan = (teks: string) => {
+      pesan.textContent = teks;
+      hasil.hidden = true;
+    };
+
+    const gambarBaris = (tarif: Tarif) => {
+      const li = document.createElement('li');
+      li.className =
+        'flex items-baseline justify-between gap-3 border-b border-ink/15 py-2 text-[14px]';
+
+      const kiri = document.createElement('span');
+      kiri.className = 'min-w-0';
+      const namaKurir = document.createElement('span');
+      namaKurir.textContent = tarif.kurir;
+      const layanan = document.createElement('span');
+      layanan.className = 'ml-2 text-[12px] text-muted';
+      layanan.textContent = tarif.layanan;
+      kiri.append(namaKurir, layanan);
+
+      const kanan = document.createElement('span');
+      kanan.className = 'flex shrink-0 items-baseline gap-3';
+      const harga = document.createElement('span');
+      harga.className = 'tabular text-[15px] font-medium';
+      harga.textContent = rupiah(tarif.harga);
+      kanan.append(harga);
+      if (tarif.eta) {
+        const eta = document.createElement('span');
+        eta.className = 'text-[12px] text-muted';
+        eta.textContent = tarif.eta;
+        kanan.append(eta);
+      }
+
+      li.append(kiri, kanan);
+      return li;
+    };
+
+    const tampilHasil = (data: Balasan, namaTujuan: string) => {
+      pesan.textContent = '';
+      hasil.hidden = false;
+      if (tujuanLabel) tujuanLabel.textContent = namaTujuan;
+      if (beratLabel) beratLabel.textContent = `${data.beratKg} kg`;
+      daftar.innerHTML = '';
+
+      if (!data.hasil.length) {
+        if (tombolSemua) tombolSemua.hidden = true;
+        if (keterangan) {
+          keterangan.textContent =
+            'Kurir belum melayani tujuan ini. Ongkos final tetap dihitung saat checkout di marketplace.';
+        }
+        return;
+      }
+
+      const tampil = semuaTerbuka ? data.hasil : data.hasil.slice(0, 3);
+      for (const tarif of tampil) daftar.append(gambarBaris(tarif));
+
+      if (tombolSemua) {
+        const total = data.hasil.length;
+        if (total > 3 && !semuaTerbuka) {
+          tombolSemua.textContent = `Lihat semua kurir (${total})`;
+          tombolSemua.hidden = false;
+        } else {
+          tombolSemua.hidden = true;
+        }
+      }
+
+      if (keterangan) {
+        const waktuAmbil = waktu(data.diambilPada);
+        if (data.perkiraan) {
+          keterangan.textContent =
+            `Perkiraan kasar untuk zona ${data.zona ?? '-'}, bukan tarif kurir langsung. ` +
+            `Estimasi per ${waktuAmbil}. Ongkos final dihitung saat checkout di marketplace.`;
+        } else {
+          keterangan.textContent =
+            `Estimasi per ${waktuAmbil}. Ongkos final dihitung saat checkout di marketplace.`;
+        }
+      }
+    };
+
+    const mintaOngkir = async (area: Area) => {
+      areaTerpilih = area;
+      input.value = area.nama;
+      tutupSaran();
+      pesan.textContent = 'Menghitung ongkir...';
+      hasil.hidden = true;
+
+      const url =
+        `/api/ongkir?dest=${encodeURIComponent(area.id)}` +
+        `&slug=${encodeURIComponent(slug)}&qty=1` +
+        `&nama=${encodeURIComponent(area.nama)}`;
+
+      try {
+        const res = await fetch(url, { headers: { accept: 'application/json' } });
+        const body = await res.json().catch(() => null);
+
+        if (res.ok && body && Array.isArray(body.hasil)) {
+          tampilHasil(body as Balasan, area.nama);
+          return;
+        }
+
+        // Upstream gagal: kalau ada tarif cadangan, tetap ditampilkan.
+        if (body && Array.isArray(body.fallback) && body.fallback.length) {
+          tampilHasil(
+            {
+              mode: 'perkiraan',
+              beratKg: body.fallback[0].beratKg ?? 1,
+              zona: body.fallback[0].zona ?? null,
+              hasil: body.fallback as Tarif[],
+              perkiraan: true,
+              alasan: body.error?.code ?? null,
+              diambilPada: new Date().toISOString(),
+            } as Balasan,
+            area.nama,
+          );
+          return;
+        }
+
+        tampilPesan('Tarif sedang tidak tersedia. Coba lagi beberapa saat lagi.');
+      } catch {
+        tampilPesan('Tarif sedang tidak tersedia. Coba lagi beberapa saat lagi.');
+      }
+    };
+
+    const gambarSaran = () => {
+      saran.innerHTML = '';
+      if (!daftarArea.length) {
+        tutupSaran();
+        return;
+      }
+      daftarArea.forEach((area, i) => {
+        const li = document.createElement('li');
+        li.id = `ongkir-pilihan-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(i === indeksAktif));
+        li.className =
+          'flex min-h-11 cursor-pointer items-baseline justify-between gap-3 border-b border-ink/10 px-3 text-[14px] last:border-b-0 hover:bg-indigo/5';
+        if (i === indeksAktif) li.classList.add('bg-indigo/5');
+
+        const nama = document.createElement('span');
+        nama.textContent = area.nama;
+        const prov = document.createElement('span');
+        prov.className = 'text-[12px] text-muted';
+        prov.textContent = area.provinsi;
+        li.append(nama, prov);
+
+        li.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          void mintaOngkir(area);
+        });
+        saran.append(li);
+      });
+      saran.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+
+    const aktifkan = (index: number) => {
+      if (!daftarArea.length) return;
+      indeksAktif = (index + daftarArea.length) % daftarArea.length;
+      for (const [i, el] of [...saran.children].entries()) {
+        el.setAttribute('aria-selected', String(i === indeksAktif));
+        el.classList.toggle('bg-indigo/5', i === indeksAktif);
+      }
+      const el = saran.children[indeksAktif] as HTMLElement | undefined;
+      if (el) {
+        input.setAttribute('aria-activedescendant', el.id);
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    };
+
+    const cariArea = async (keyword: string) => {
+      try {
+        const res = await fetch(`/api/area?keyword=${encodeURIComponent(keyword)}`, {
+          headers: { accept: 'application/json' },
+        });
+        if (!res.ok) return;
+        const body = await res.json();
+        if (!body || !Array.isArray(body.hasil)) return;
+        daftarArea = body.hasil as Area[];
+        indeksAktif = -1;
+        if (daftarArea.length) {
+          gambarSaran();
+        } else {
+          tutupSaran();
+          pesan.textContent = 'Area itu belum ada di daftar. Coba nama kota lain.';
+        }
+      } catch {
+        tutupSaran();
+      }
+    };
+
+    input.addEventListener('input', () => {
+      areaTerpilih = null;
+      const q = input.value.trim();
+      window.clearTimeout(jedaCari);
+      if (q.length < 2) {
+        tutupSaran();
+        return;
+      }
+      jedaCari = window.setTimeout(() => void cariArea(q), 300);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!saran.hidden) aktifkan(indeksAktif + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!saran.hidden) aktifkan(indeksAktif - 1);
+      } else if (e.key === 'Escape') {
+        tutupSaran();
+      } else if (e.key === 'Enter' && !saran.hidden && indeksAktif >= 0) {
+        e.preventDefault();
+        const area = daftarArea[indeksAktif];
+        if (area) void mintaOngkir(area);
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (areaTerpilih) {
+        void mintaOngkir(areaTerpilih);
+        return;
+      }
+      const q = input.value.trim();
+      if (q.length < 2) {
+        pesan.textContent = 'Tulis nama kota atau kecamatan tujuan.';
+        return;
+      }
+      void cariArea(q);
+    });
+
+    tombolSemua?.addEventListener('click', () => {
+      semuaTerbuka = true;
+      if (!areaTerpilih) return;
+      void mintaOngkir(areaTerpilih);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!blok.contains(e.target as Node)) tutupSaran();
+    });
+  }
+</script>

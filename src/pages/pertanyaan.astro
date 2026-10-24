@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { linkWa } from '../data/toko';
+import { rupiah, ringkasanKatalog } from '../data/products';
+
+const ringkasan = ringkasanKatalog();
+const wa = linkWa('Halo Batik Astina, saya mau tanya sebelum memesan.');
+
+const tanya = [
+  {
+    id: 'ukuran',
+    t: 'Ukurannya bagaimana?',
+    j: 'Situs ini belum memuat pilihan ukuran. Model dibuat longgar dengan lengan karet, jadi satu potong dipakai untuk banyak bentuk tubuh. Untuk angka lingkar dada dan panjang model tertentu, tanyakan lewat WhatsApp sebelum memesan.',
+  },
+  {
+    id: 'bahan',
+    t: 'Bahannya apa dan panas tidak?',
+    j: 'Rayon santung, tenunan ringan yang jatuh lembut. Kalau Anda perlu memastikan rasa kain sebelum memesan, tanyakan lewat WhatsApp.',
+  },
+  {
+    id: 'warna',
+    t: 'Warna di foto sama dengan aslinya?',
+    j: 'Warna di layar bisa sedikit berbeda dari kain. Kalau ragu antara dua warna, minta foto tambahan lewat WhatsApp.',
+  },
+  {
+    id: 'ongkir',
+    t: 'Ongkir dihitung bagaimana?',
+    j: `Ongkir dihitung dari Pekalongan berdasarkan berat total. Satu potong sekitar 350 gram, ditambah 100 gram kemasan. Tarif muncul di halaman keranjang setelah Anda memilih kota atau kecamatan. Angka itu estimasi; ongkir final dikonfirmasi admin sebelum pembayaran.`,
+  },
+  {
+    id: 'bayar',
+    t: 'Bagaimana cara membayar?',
+    j: 'Pesanan dicatat dulu, lalu admin mengonfirmasi stok dan total final lewat WhatsApp. Belum ada pembayaran di situs ini. Bayar setelah rincian final Anda terima.',
+  },
+  {
+    id: 'marketplace',
+    t: 'Sebaiknya pesan di sini atau di marketplace?',
+    j: 'Dua-duanya sah. Di sini Anda bisa menyusun beberapa model, cek ongkir, dan menyimpan kode pesanan tanpa membuat akun. Di Tokopedia dan Shopee, pembayaran, promo, dan pengembalian dana diurus oleh platform.',
+  },
+  {
+    id: 'retur',
+    t: 'Kalau paket rusak atau salah kirim?',
+    j: 'Hubungi WhatsApp dengan foto paket dan produk. Kami bantu selesaikan, termasuk tukar warna atau model selama stok tersedia.',
+  },
+  {
+    id: 'proses',
+    t: 'Berapa lama pesanan diproses?',
+    j: 'Pesanan dicek admin pada jam kerja. Setelah pembayaran dikonfirmasi, paket disiapkan lalu dikirim dari Pekalongan. Status dan riwayat pesanan bisa dibuka lagi lewat tautan yang dikirim admin.',
+  },
+  {
+    id: 'stok',
+    t: 'Kenapa stok tidak bisa dipastikan di situs?',
+    j: `Katalog ini berisi ${ringkasan.model} model dengan ${rupiah(100000)} per potong. Stok terakhir ada di marketplace, jadi admin mengonfirmasi stok setiap pesanan sebelum Anda membayar.`,
+  },
+];
+---
+
+<Base
+  judul="Pertanyaan: Ukuran, Ongkir, dan Retur | Batik Astina"
+  deskripsi="Pertanyaan yang sering masuk soal ukuran, bahan rayon santung, warna, ongkir dari Pekalongan, pembayaran, dan penukaran barang."
+>
+  <Header />
+  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
+    <div class="grid gap-8 border-b border-ink/20 pb-8 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
+      <div class="max-w-[640px]">
+        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Pertanyaan</p>
+        <h1 class="mt-3 font-serif text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.94]">Yang sering ditanya sebelum memesan.</h1>
+        <p class="mt-5 max-w-[520px] text-[16px] leading-7 text-muted">
+          Jawaban singkat soal ukuran, bahan, warna, ongkir, dan pembayaran. Kalau yang Anda cari belum ada, tanyakan langsung lewat WhatsApp.
+        </p>
+      </div>
+      <div class="text-[13px] leading-6 text-muted lg:justify-self-end">
+        <p>Toko mengirim dari Pekalongan.</p>
+        <p class="mt-1">Semua model {rupiah(100000)}.</p>
+        <a class="mt-3 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga" href="/katalog/">Lihat {ringkasan.model} model</a>
+      </div>
+    </div>
+
+    <div class="mt-4 max-w-[760px]">
+      {
+        tanya.map((f) => (
+          <details id={f.id} class="scroll-mt-24 border-b border-ink/15">
+            <summary class="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-4 text-[16px] leading-6 text-ink">
+              <span>{f.t}</span>
+              <span class="faq-ikon shrink-0 text-[20px] leading-none text-soga" aria-hidden="true">+</span>
+            </summary>
+            <p class="mb-5 max-w-[62ch] text-[15px] leading-7 text-muted">{f.j}</p>
+          </details>
+        ))
+      }
+    </div>
+
+    <section class="mt-12 border-l-2 border-indigo bg-[#eef2f5] p-6 md:p-8">
+      <h2 class="font-serif text-[clamp(1.6rem,3.5vw,2.25rem)] leading-tight">Belum terjawab?</h2>
+      <p class="mt-2 max-w-[520px] text-[14px] leading-7 text-muted">
+        Sebutkan model, warna, dan kota tujuan. Kami jawab pada jam kerja.
+      </p>
+      {wa && (
+        <a
+          class="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-wa px-5 py-3 text-[14px] font-medium text-white hover:brightness-95"
+          href={wa}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Chat WhatsApp Batik Astina, membuka tab baru"
+        >Chat WhatsApp <span aria-hidden="true">↗</span></a>
+      )}
+    </section>
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign UI/UX dan copywriting Batik Astina | Riset 24 Oktober 2026</title>
+<meta name="description" content="Audit UI/UX dan copy situs Batik Astina, pembanding dari enam toko baju Indonesia, arah redesign per halaman, sistem desain, dan naskah copy siap pakai.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
+:root {
+  --mori: #ffffff;
+  --paper: #ffffff;
+  --ink: #1b1b18;
+  --indigo: #1e3547;
+  --soga: #7a4a2b;
+  --terakota: #b4553c;
+  --muted: #5f5a50;
+  --line: #8f8574;
+  --rule: rgba(27, 27, 24, 0.22);
+  --rule-soft: rgba(27, 27, 24, 0.12);
+  --paper-warm: #f6f2ea;
+  --indigo-tint: #eef2f5;
+  --serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--mori);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--mori);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--terakota); color: #fff; }
+
+a {
+  color: var(--soga);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover { color: var(--ink); }
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--terakota);
+  outline-offset: 3px;
+}
+
+.page {
+  max-width: 1032px;
+  margin: 0 auto;
+  padding: 0 28px 96px;
+}
+
+.masthead {
+  padding: 64px 0 40px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.kicker {
+  margin: 0 0 22px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--soga);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 0.97;
+  letter-spacing: -0.015em;
+  max-width: 19ch;
+}
+
+.standfirst {
+  margin: 24px 0 0;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 28px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta span { white-space: nowrap; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 202px minmax(0, 760px);
+  gap: 70px;
+  align-items: start;
+  padding-top: 48px;
+}
+
+.toc {
+  position: sticky;
+  top: 28px;
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.toc-label {
+  margin: 0 0 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.toc a {
+  display: block;
+  padding: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.toc a:hover { color: var(--soga); }
+
+.toc-l3 {
+  padding-left: 14px;
+  font-size: 12px;
+  color: #7b766c;
+}
+
+.toc-mobile { display: none; }
+
+.toc-mobile nav a {
+  display: block;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.toc-mobile nav a:hover { color: var(--soga); }
+
+.content { min-width: 0; }
+
+.content > blockquote:first-of-type {
+  margin: 0 0 8px;
+  padding: 20px 24px;
+  background: var(--indigo-tint);
+  border: 1px solid #c9d3da;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #223542;
+}
+
+.content > blockquote:first-of-type p { margin: 0; }
+
+.content p { margin: 0 0 1.05em; max-width: 68ch; }
+
+.content h2 {
+  margin: 56px 0 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 24px;
+}
+
+.content h3 {
+  margin: 36px 0 12px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.32rem;
+  line-height: 1.2;
+  scroll-margin-top: 24px;
+}
+
+.content h4 {
+  margin: 26px 0 8px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.content h2 + p,
+.content h3 + p,
+.content h2 + ul,
+.content h3 + ul { margin-top: 0; }
+
+.content ul,
+.content ol { margin: 0 0 1.2em; padding-left: 1.35em; max-width: 68ch; }
+
+.content li { margin: 0.4em 0; padding-left: 0.15em; }
+
+.content li::marker { color: var(--soga); }
+
+.content hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.content strong { font-weight: 500; color: var(--ink); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.87em;
+  background: var(--paper-warm);
+  color: var(--soga);
+  padding: 1px 5px;
+}
+
+pre {
+  margin: 24px 0;
+  padding: 20px 22px;
+  overflow-x: auto;
+  background: var(--indigo);
+  color: #f2eee6;
+  font-size: 12.5px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+pre code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.table-wrap {
+  margin: 26px 0;
+  overflow-x: auto;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.table-wrap.wide table { min-width: 720px; }
+
+.table-hint { display: none; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+th {
+  padding: 11px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+tbody tr:last-child td { border-bottom: 0; }
+
+td strong { font-weight: 500; }
+
+/* Komponen khusus laporan ini */
+
+.lede {
+  max-width: 62ch;
+  font-size: 15.5px;
+  color: var(--muted);
+}
+
+.audit {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.audit > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.audit .no {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--soga);
+  padding-top: 3px;
+}
+
+.audit .where {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.spec {
+  margin: 14px 0;
+  border-left: 2px solid var(--rule);
+  padding: 0 0 0 16px;
+}
+
+.spec-label {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.spec p { margin: 0 0 2px; font-size: 14.5px; }
+
+.spec.before { border-left-color: var(--line); }
+.spec.after { border-left-color: var(--terakota); }
+.spec.after .spec-label { color: var(--terakota); }
+
+.wire {
+  margin: 20px 0 26px;
+  padding: 18px 18px;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule-soft);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.85;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.wire-note {
+  margin: -16px 0 24px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.swatches li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(27, 27, 24, 0.2);
+}
+
+.spec-list {
+  margin: 18px 0 24px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.spec-list li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding: 11px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.spec-list .key {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--soga);
+  padding-top: 2px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--indigo);
+  white-space: nowrap;
+}
+
+.pill.ok { border-color: #7d9a86; color: #355c43; }
+.pill.no { border-color: #c08b7d; color: #8c3f2a; }
+
+.copybox {
+  margin: 18px 0 24px;
+  border: 1px solid var(--rule);
+}
+
+.copybox-head {
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-warm);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soga);
+}
+
+.copybox dl { margin: 0; padding: 4px 14px 8px; }
+
+.copybox dt {
+  margin: 12px 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.copybox dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.copybox dd.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.footer {
+  max-width: 1032px;
+  margin: 24px auto 0;
+  padding: 28px 28px 64px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.footer p { margin: 0 0 6px; }
+
+@media (max-width: 980px) {
+  .page { padding: 0 20px 72px; }
+  .masthead { padding-top: 44px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 32px; }
+  .toc { display: none; }
+  .toc-mobile {
+    display: block;
+    margin: 0 0 32px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .toc-mobile summary {
+    cursor: pointer;
+    padding: 14px 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soga);
+  }
+  .toc-mobile nav { padding-bottom: 14px; }
+  .table-hint { display: block; margin: 22px 0 -12px; font-size: 11px; color: var(--muted); }
+  pre { font-size: 11.5px; padding: 16px; }
+  .content h2 { margin-top: 44px; }
+  .spec-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .audit > li { grid-template-columns: 26px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media print {
+  .toc, .toc-mobile, .footer, .table-hint { display: none; }
+  .page { max-width: none; padding: 0; }
+  .layout { display: block; padding-top: 24px; }
+  .masthead { padding-top: 0; }
+  h1 { font-size: 32pt; }
+  body { font-size: 10.5pt; }
+  a { color: var(--ink); text-decoration: none; }
+  pre, table, blockquote, .copybox, .wire { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  .table-wrap.wide table { min-width: 0; font-size: 8pt; }
+  th { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <p class="kicker">Riset desain dan copy &middot; 24 Oktober 2026</p>
+    <h1>Redesign Batik Astina: katalog yang jujur, halaman yang menjual</h1>
+    <p class="standfirst"><strong>Audit UI/UX dan copywriting situs webastina</strong>, pembanding dari enam toko baju Indonesia, lalu arah redesign per halaman lengkap dengan naskah copy siap pakai.</p>
+    <div class="meta">
+      <span>Batik Astina</span>
+      <span>Astro 7, Tailwind 4, Cloudflare Pages Functions</span>
+      <span>Dokumen internal</span>
+      <span>24 Oktober 2026</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc" aria-label="Daftar isi">
+      <p class="toc-label">Isi laporan</p>
+      <a href="#1-putusan">1. Putusan</a>
+      <a href="#2-ringkasan-temuan">2. Ringkasan temuan</a>
+      <a href="#3-kondisi-sekarang">3. Kondisi situs sekarang</a>
+      <a href="#4-metode-dan-sumber">4. Metode dan sumber</a>
+      <a href="#5-pola-toko-indonesia">5. Pola dari toko baju Indonesia</a>
+      <a class="toc-l3" href="#51-batik-keris-online">5.1 Batik Keris Online</a>
+      <a class="toc-l3" href="#52-this-is-april">5.2 This Is April</a>
+      <a class="toc-l3" href="#53-erigo">5.3 Erigo</a>
+      <a class="toc-l3" href="#54-nadjani">5.4 Nadjani</a>
+      <a class="toc-l3" href="#55-batik-keris-dan-bateeq">5.5 Batik Keris dan Bateeq</a>
+      <a href="#6-sintesis">6. Sintesis: yang diadopsi dan yang ditolak</a>
+      <a href="#7-arah-redesign">7. Arah redesign per halaman</a>
+      <a class="toc-l3" href="#71-prinsip">7.1 Prinsip</a>
+      <a class="toc-l3" href="#72-beranda">7.2 Beranda</a>
+      <a class="toc-l3" href="#73-katalog">7.3 Katalog</a>
+      <a class="toc-l3" href="#74-halaman-produk">7.4 Halaman produk</a>
+      <a class="toc-l3" href="#75-keranjang">7.5 Keranjang</a>
+      <a class="toc-l3" href="#76-checkout">7.6 Checkout</a>
+      <a class="toc-l3" href="#77-status-pesanan">7.7 Status pesanan</a>
+      <a class="toc-l3" href="#78-faq-dan-kebijakan">7.8 FAQ dan kebijakan</a>
+      <a href="#8-sistem-desain">8. Sistem desain v2</a>
+      <a href="#9-copywriting">9. Copywriting</a>
+      <a class="toc-l3" href="#91-nada-bicara">9.1 Nada bicara dan aturan</a>
+      <a class="toc-l3" href="#92-kamus-kata">9.2 Kamus kata</a>
+      <a class="toc-l3" href="#93-beranda-dan-katalog">9.3 Beranda dan katalog</a>
+      <a class="toc-l3" href="#94-halaman-produk">9.4 Halaman produk</a>
+      <a class="toc-l3" href="#95-keranjang-dan-checkout">9.5 Keranjang dan checkout</a>
+      <a class="toc-l3" href="#96-status-dan-whatsapp">9.6 Status pesanan dan WhatsApp</a>
+      <a class="toc-l3" href="#97-faq">9.7 FAQ</a>
+      <a class="toc-l3" href="#98-seo">9.8 Judul dan deskripsi halaman</a>
+      <a href="#10-mobile">10. Aturan mobile</a>
+      <a href="#11-rencana-implementasi">11. Rencana implementasi</a>
+      <a href="#12-pengukuran">12. Pengukuran</a>
+      <a href="#13-risiko-dan-pertanyaan">13. Risiko dan pertanyaan terbuka</a>
+      <a href="#14-sumber">14. Sumber</a>
+    </aside>
+
+    <main class="content">
+      <details class="toc-mobile">
+        <summary>Isi laporan</summary>
+        <nav aria-label="Daftar isi">
+          <a href="#1-putusan">1. Putusan</a>
+          <a href="#2-ringkasan-temuan">2. Ringkasan temuan</a>
+          <a href="#3-kondisi-sekarang">3. Kondisi situs sekarang</a>
+          <a href="#4-metode-dan-sumber">4. Metode dan sumber</a>
+          <a href="#5-pola-toko-indonesia">5. Pola dari toko baju Indonesia</a>
+          <a href="#6-sintesis">6. Sintesis: yang diadopsi dan yang ditolak</a>
+          <a href="#7-arah-redesign">7. Arah redesign per halaman</a>
+          <a href="#8-sistem-desain">8. Sistem desain v2</a>
+          <a href="#9-copywriting">9. Copywriting</a>
+          <a href="#10-mobile">10. Aturan mobile</a>
+          <a href="#11-rencana-implementasi">11. Rencana implementasi</a>
+          <a href="#12-pengukuran">12. Pengukuran</a>
+          <a href="#13-risiko-dan-pertanyaan">13. Risiko dan pertanyaan terbuka</a>
+          <a href="#14-sumber">14. Sumber</a>
+        </nav>
+      </details>
+
+      <blockquote>
+        <p><strong>Putusan:</strong> masalah utama situs ini bukan visual, melainkan hierarki keputusan. Desainnya rapi dan konsisten, tetapi pembeli tidak diberi tahu dalam lima detik pertama apa yang dijual, berapa harganya, dan apa yang harus diklik. Harga Rp100.000, keunggulan terbesar toko ini, hanya muncul di subjudul dan di metadata kecil. Redesign yang diusulkan tidak mengganti identitas: tetap putih, tetap garis tipis, tetap Newsreader. Yang berubah adalah urutan informasi, satu jalur pesan yang jelas, jawaban atas pertanyaan yang selama ini masuk ke WhatsApp, dan copy yang berhenti memakai istilah internal.</p>
+      </blockquote>
+
+      <h2 id="1-putusan">1. Putusan</h2>
+      <ul>
+        <li><strong>Kekuatannya sudah nyata.</strong> Tipografi Newsreader plus Instrument Sans, latar putih, garis tipis, tanpa bayangan, dan disclaimer ongkir yang jujur menempatkan situs ini di atas rata-rata toko batik lokal yang diamati. Batik Keris Online, misalnya, masih menampilkan rating <em>0 out of 5</em> di setiap kartu produk dan tombol <em>Pilih opsi</em> yang artinya baru jelas setelah pembeli menekannya (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">batikkerisonline.co.id</a>).</li>
+        <li><strong>Tiga masalah struktural.</strong> Harga tidak dominan, jargon internal bocor ke antarmuka (<em>plate</em>, <em>lembar pesanan</em>, <em>index</em>), dan halaman produk memasang lima tombol bersaing: Tambah ke keranjang, Beli sekarang, Tokopedia, Shopee, dan WhatsApp.</li>
+        <li><strong>Celah terbesar ada di halaman produk.</strong> Tidak ada ukuran, cara cuci, informasi pengiriman, kebijakan retur, atau blok bahan yang bisa dibaca cepat. Bandingkan dengan This Is April yang punya FAQ 12 pertanyaan dan Erigo yang punya blok <em>Kenapa harus beli di Website Erigo</em> berisi Gratis Ongkir dan Jaminan Return/Refund.</li>
+        <li><strong>Situs ini harus menjelaskan kenapa orang membeli di sini</strong>, bukan di Tokopedia atau Shopee tempat pembeli sudah punya akun, alamat tersimpan, dan ongkir otomatis. Saat ini penjelasan itu tidak ada sama sekali.</li>
+        <li><strong>Nama model hanya nama orang.</strong> Asmat, Madina, Kirania. Toko pembanding memakai nama deskriptif panjang (<em>Kemeja Relaxed Fit Batik Lengan Pendek Motif Daun Patih SLN</em>). Akibatnya kartu sulit dipindai dan pencarian internal lemah.</li>
+        <li><strong>Copy yang sudah bagus dipertahankan.</strong> Kalimat <em>Jangan bayar sebelum total final dikirim</em>, catatan bahwa warna di layar bisa berbeda, dan label <em>Perkiraan zona</em> adalah copy jujur yang justru jadi pembeda. Jangan disederhanakan.</li>
+        <li><strong>Redesign dibagi tiga fase.</strong> Fase 1 hanya menyentuh hierarki dan copy (tanpa data baru). Fase 2 menambah data yang belum ada: ukuran, motif, perawatan, kebijakan retur. Fase 3 baru menyentuh bukti sosial dan konten.</li>
+        <li><strong>Yang tidak diusulkan:</strong> mengganti palet, menambah bayangan, membulatkan sudut, memasang rating bintang kosong, atau membuat diskon persen. Semua itu melawan identitas yang sudah ditetapkan di <code>DESIGN.md</code> dan tidak menjawab masalah pembeli.</li>
+        <li><strong>Angka yang harus disiapkan pemilik sebelum fase 2:</strong> lingkar dada dan panjang per model, nama motif per model, kebijakan retur dan tukar, berat hasil timbangan, dan jam operasional WhatsApp.</li>
+        <li><strong>Total 26 model, 139 foto, satu harga Rp100.000.</strong> Itu keunggulan yang tidak boleh tenggelam di paragraf. Di situs ini, harga seragam seharusnya jadi kalimat pertama, bukan kalimat kesebelas.</li>
+      </ul>
+
+      <h2 id="2-ringkasan-temuan">2. Ringkasan temuan</h2>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Temuan</th>
+              <th>Bukti</th>
+              <th>Dampak ke pembeli</th>
+              <th>Perbaikan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Harga bukan bintang utama</strong></td>
+              <td>H1 berisi kalimat puitis, harga muncul di paragraf dan di <code>dd</code> 20px dalam blok statistik</td>
+              <td>Pembeli dari iklan tidak tahu ini toko Rp100.000 dalam lima detik</td>
+              <td>Harga masuk H1 atau blok harga khusus di atas lipatan</td>
+            </tr>
+            <tr>
+              <td><strong>Statistik produksi tampil sebagai statistik toko</strong></td>
+              <td>Blok <code>dl</code>: model, warna unik, foto warna 139, harga</td>
+              <td><em>139 foto warna</em> tidak menjawab apa pun yang dicari pembeli</td>
+              <td>Ganti jadi bahan, potongan, asal kirim, lama proses</td>
+            </tr>
+            <tr>
+              <td><strong>Jargon internal</strong></td>
+              <td><em>Plate 15 / Lukis</em>, <em>Pilih nomor plate</em>, <em>Index</em>, <em>Lembar pesanan</em></td>
+              <td>Pembeli harus menebak arti kata yang hanya masuk akal bagi pengelola</td>
+              <td>Model, nomor model, daftar harga</td>
+            </tr>
+            <tr>
+              <td><strong>Lima CTA di halaman produk</strong></td>
+              <td>Tambah ke keranjang, Beli sekarang, Beli di Tokopedia, Beli di Shopee, Tanya via WhatsApp</td>
+              <td>Tidak ada jalur yang terasa utama, keputusan tertunda</td>
+              <td>Satu primer, satu sekunder, marketplace di balik disclosure</td>
+            </tr>
+            <tr>
+              <td><strong>Tidak ada ukuran</strong></td>
+              <td>Tanpa pemilih ukuran, tanpa tabel lingkar dada</td>
+              <td>Pertanyaan ukuran pindah ke WhatsApp, pembelian tertunda</td>
+              <td>Tabel ukuran per model, boleh All size dengan angka</td>
+            </tr>
+            <tr>
+              <td><strong>Tidak ada perawatan dan pengiriman</strong></td>
+              <td>Hanya tiga baris <code>dl</code>: bahan, potongan, motif</td>
+              <td>Pembeli tidak tahu cara cuci batik dan berapa lama kirim</td>
+              <td>Accordion bahan, ukuran, perawatan, pengiriman, retur</td>
+            </tr>
+            <tr>
+              <td><strong>Kartu produk tanpa aksi jelas</strong></td>
+              <td>Seluruh kartu adalah tautan, tidak ada label aksi</td>
+              <td>Di layar sentuh, tidak terlihat bahwa kartu bisa dibuka</td>
+              <td>Tambah baris aksi <em>Lihat warna</em> di kartu</td>
+            </tr>
+            <tr>
+              <td><strong>Copy teknis di posisi teratas</strong></td>
+              <td><em>Pilihan disimpan di perangkat ini</em>, <em>Pesanan dicatat dulu</em></td>
+              <td>Jujur, tetapi terasa seperti situs yang belum siap</td>
+              <td>Pindahkan ke catatan kecil, ganti dengan manfaat</td>
+            </tr>
+            <tr>
+              <td><strong>Tidak ada halaman keyakinan</strong></td>
+              <td>Tidak ada FAQ, pengiriman, retur, ukuran</td>
+              <td>Keberatan pembeli tidak terjawab di tempat</td>
+              <td>Satu halaman <em>Ukuran dan perawatan</em> plus FAQ di beranda</td>
+            </tr>
+            <tr>
+              <td><strong>Bahasa campur</strong></td>
+              <td><em>Checkout</em>, <em>Index</em>, <em>Plate</em>, <em>Marketplace</em>, <em>Beli sekarang</em></td>
+              <td>Nada editorial pecah, terasa seperti template</td>
+              <td>Satu bahasa Indonesia, istilah Inggris hanya untuk nama produk marketplace</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="3-kondisi-sekarang">3. Kondisi situs sekarang</h2>
+      <p class="lede">Dibaca dari kode di repo, bukan dari tangkapan layar. Halaman yang ada: beranda, katalog, 26 halaman produk, daftar harga, keranjang, checkout, status pesanan, privasi, dan admin.</p>
+
+      <h3>3.1 Yang sudah baik dan harus dipertahankan</h3>
+      <ul>
+        <li><strong>Identitas visual konsisten.</strong> Satu palet, satu pasang huruf, tanpa bayangan dan sudut bulat, sesuai <code>DESIGN.md</code>. Ini alasan situs terasa seperti katalog, bukan toko serba ada.</li>
+        <li><strong>Aksesibilitas di atas rata-rata.</strong> Skip link, tap target 44px, <code>aria-live</code> untuk jumlah keranjang dan hasil ongkir, combobox area dengan navigasi panah, focus ring terakota, dan <code>noscript</code> yang menjelaskan keterbatasan.</li>
+        <li><strong>Kejujuran data.</strong> Berat dihitung di server, tarif cadangan diberi label, warna di layar diberi catatan, dan harga selalu disertai pengingat marketplace.</li>
+        <li><strong>Alur yang sudah jalan.</strong> Keranjang di <code>localStorage</code>, checkout yang mencatat pesanan, admin untuk konfirmasi, dan halaman status pesanan dengan kunci tautan.</li>
+        <li><strong>Foto dan kecepatan.</strong> Astro <code>Image</code> dengan WebP, lebar eksplisit, lazy loading di kartu, peta foto varian dibuat saat build.</li>
+      </ul>
+
+      <h3>3.2 Temuan per halaman</h3>
+      <ol class="audit">
+        <li><span class="no">01</span><span><strong>Beranda, hero.</strong> Judul <em>Batik pesisir, potongan yang bergerak</em> enak dibaca tetapi tidak menyebut produk, harga, atau asal. Di urutan DOM, foto hero berada setelah judul, paragraf, dan dua tombol, jadi di layar 390px yang terlihat lebih dulu adalah teks dan tombol, bukan foto. Pembeli dari tautan marketplace tidak mendapat bukti visual di bagian atas halaman.<span class="where">src/pages/index.astro</span></span></li>
+        <li><span class="no">02</span><span><strong>Beranda, blok statistik.</strong> Empat kolom berisi <em>Model 26</em>, <em>Warna unik 26</em>, <em>Foto warna 139</em>, <em>Harga Rp100.000</em>. Tiga di antaranya metadata produksi. Ruang selebar layar dipakai untuk menjawab pertanyaan yang tidak ditanyakan pembeli.<span class="where">src/pages/index.astro</span></span></li>
+        <li><span class="no">03</span><span><strong>Beranda, index model.</strong> Hanya delapan model, tanpa foto, dengan label <em>Index</em> dan kalimat <em>Nomor plate mengikuti katalog lengkap</em>. Daftar bernomor tanpa gambar membuat pembeli harus membuka halaman produk untuk tahu bentuknya.<span class="where">src/pages/index.astro</span></span></li>
+        <li><span class="no">04</span><span><strong>Kartu produk.</strong> Urutan visual: nomor kecil, label warna, nama 22px, lalu jumlah warna dan harga 13px. Untuk toko dengan satu harga, harga justru elemen paling kecil. Tidak ada aksi yang terlihat, tidak ada status stok, dan seluruh kartu berfungsi sebagai tautan tunggal.<span class="where">src/components/ProductCard.astro</span></span></li>
+        <li><span class="no">05</span><span><strong>Katalog, filter.</strong> Hanya satu dimensi: warna, sebagai radio tunggal di rail 260px. Di mobile rail itu muncul sebelum grid dengan daftar warna setinggi 320px, sehingga pembeli menggulir filter sebelum melihat produk. Tidak ada sort, tidak ada saringan kedua (motif, potongan, rentang harga), dan tidak ada chip ringkas untuk filter yang sedang aktif.<span class="where">src/pages/katalog.astro</span></span></li>
+        <li><span class="no">06</span><span><strong>Halaman produk, CTA.</strong> Lima tombol: <em>Tambah ke keranjang</em>, <em>Beli sekarang</em>, <em>Beli di Tokopedia</em>, <em>Beli di Shopee</em>, <em>Tanya via WhatsApp</em>. <em>Beli sekarang</em> dan marketplace berarti dua hal berbeda dengan kata yang sama. Tidak ada hierarki, tidak ada tombol menempel di bawah layar.<span class="where">src/pages/produk/[slug].astro</span></span></li>
+        <li><span class="no">07</span><span><strong>Halaman produk, informasi.</strong> Hanya bahan, potongan, motif. Tidak ada ukuran, cara cuci, lama proses, asal kirim, berat, atau kebijakan retur. Berat 350 gram dan kemasan 100 gram sudah ada di data dan dipakai mesin ongkir, tetapi tidak pernah ditampilkan sebagai jawaban.<span class="where">src/data/products.ts</span></span></li>
+        <li><span class="no">08</span><span><strong>Pemilih warna.</strong> Setiap warna adalah tombol berteks penuh dengan swatch 14px. Model dengan delapan warna menghasilkan delapan tombol yang membungkus tiga baris di layar sempit, sementara foto berganti di galeri. Informasi dan kontrol bercampur dalam satu blok.<span class="where">src/pages/produk/[slug].astro</span></span></li>
+        <li><span class="no">09</span><span><strong>Keranjang.</strong> Judul <em>Daftar pesanan</em> bagus. Namun kalimat pembuka menjelaskan mekanisme penyimpanan (<em>Pilihan disimpan di perangkat ini</em>) sebelum menjelaskan manfaat. Untuk pembeli baru, itu informasi teknis yang tidak diminta.<span class="where">src/pages/keranjang.astro</span></span></li>
+        <li><span class="no">10</span><span><strong>Checkout.</strong> Struktur form jelas dan copy peringatan pembayaran jujur. Yang hilang: indikator langkah, ringkasan biaya yang menempel, estimasi waktu konfirmasi, dan penjelasan apa yang terjadi setelah tombol dikirim.<span class="where">src/pages/checkout.astro</span></span></li>
+        <li><span class="no">11</span><span><strong>Status pesanan.</strong> Sudah ada riwayat dan kode pesanan. Tetapi status hanya satu kata dan satu kalimat, tanpa aksi berikutnya yang eksplisit (bayar, unggah bukti, hubungi admin).<span class="where">src/pages/pesanan.astro</span></span></li>
+        <li><span class="no">12</span><span><strong>Footer.</strong> Dua kolom tautan, tanpa alamat, jam layanan, atau tautan kebijakan selain privasi. Untuk toko yang meminta pembeli percaya lewat WhatsApp, identitas dan jam balasan adalah sinyal kepercayaan termurah.<span class="where">src/components/Footer.astro</span></span></li>
+        <li><span class="no">13</span><span><strong>Nama model.</strong> Nama tunggal tanpa kata benda. <em>Lukis</em>, <em>Asmat</em>, <em>Pita</em>. Tidak ada kata <em>kaftan</em>, <em>gamis</em>, atau motif di judul, padahal judul halaman sudah memuat <em>Kaftan Batik Pekalongan</em>. Yang terlihat pembeli di kartu hanya nama orang.<span class="where">src/data/katalog.json</span></span></li>
+        <li><span class="no">14</span><span><strong>Bukti sosial.</strong> Tidak ada sama sekali. Ini keputusan yang benar selama belum ada data nyata, tetapi ada bentuk bukti yang tidak perlu dikarang: jumlah model, foto asli, nomor WhatsApp yang dijawab, dan kebijakan retur yang jelas.</span></li>
+        <li><span class="no">15</span><span><strong>Foto.</strong> Sepuluh model hanya punya foto kolase atau berwatermark menurut <code>DESIGN.md</code>. Kualitas foto adalah faktor konversi terbesar di katalog busana, dan masalah ini tidak bisa ditutup oleh desain.</span></li>
+        <li><span class="no">16</span><span><strong>Pencarian.</strong> Tidak ada kolom cari di header. Satu-satunya pencarian ada di dalam katalog, padahal pembeli yang datang dari marketplace sering mencari nama model tertentu langsung dari beranda.</span></li>
+      </ol>
+
+      <h2 id="4-metode-dan-sumber">4. Metode dan sumber</h2>
+      <p>Observasi dilakukan 24 Oktober 2026 dengan pembaca teks halaman, bukan tangkapan layar. Artinya klaim dibatasi pada apa yang terbaca dari markup: struktur halaman, label tombol, teks harga, aturan pengiriman, dan isi FAQ. Token warna, radius, durasi animasi, dan detail tata letak responsif situs pembanding sengaja tidak diklaim karena tidak terlihat dari pembaca teks.</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Situs</th>
+              <th>Status</th>
+              <th>Yang terbaca</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>batikkerisonline.co.id</td>
+              <td><span class="pill ok">Terbaca</span></td>
+              <td>Beranda penuh: banner, kartu produk, ubin koleksi, trust bar tiga item</td>
+            </tr>
+            <tr>
+              <td>thisisapril.com</td>
+              <td><span class="pill ok">Terbaca</span></td>
+              <td>Beranda, navigasi, blok Shop the look, halaman FAQ 12 pertanyaan</td>
+            </tr>
+            <tr>
+              <td>erigostore.co.id</td>
+              <td><span class="pill ok">Terbaca</span></td>
+              <td>Beranda: banner manfaat, blok kenapa beli di website, kartu produk, brand paragraph</td>
+            </tr>
+            <tr>
+              <td>nadjani.com</td>
+              <td><span class="pill ok">Sebagian</span></td>
+              <td>Halaman produk: state Sold out, format harga Rp, berat varian 500 gram</td>
+            </tr>
+            <tr>
+              <td>batikkeris.co.id</td>
+              <td><span class="pill ok">Sebagian</span></td>
+              <td>Halaman indeks koleksi: navigasi WOMEN, MEN, KIDS, CRAFT, READY TO WEAR FABRIC</td>
+            </tr>
+            <tr>
+              <td>bateeq.com</td>
+              <td><span class="pill ok">Sebagian</span></td>
+              <td>Tagline Bateeq: Redefining batik dan nama koleksi Kapahayu Collection</td>
+            </tr>
+            <tr>
+              <td>hijup.com</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>Hanya judul dan meta description, isi dirender JavaScript</td>
+            </tr>
+            <tr>
+              <td>elzatta.id, klamby.com</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>Kesalahan sertifikat TLS</td>
+            </tr>
+            <tr>
+              <td>erigo.com</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>Sertifikat kedaluwarsa; diganti erigostore.co.id yang berhasil</td>
+            </tr>
+            <tr>
+              <td>iwantirta.com</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>HTTP 403</td>
+            </tr>
+            <tr>
+              <td>danarhadi.com</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>DNS tidak ditemukan</td>
+            </tr>
+            <tr>
+              <td>uniqlo.com/id, tokopedia.com, shopee.co.id</td>
+              <td><span class="pill no">Gagal</span></td>
+              <td>Timeout dan tidak ada teks terbaca</td>
+            </tr>
+            <tr>
+              <td>thekaftancompany.com</td>
+              <td><span class="pill ok">Rujukan lama</span></td>
+              <td>Pola butik Shopify dari riset 21 Oktober 2026 di <code>docs/RESEARCH-2026-10-21-butik.md</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">Geser tabel ke samping untuk melihat semua kolom.</p>
+      <p><strong>Batasan.</strong> Enam situs berhasil dibaca, tujuh gagal. Tidak ada pembanding di halaman keranjang, checkout, atau status pesanan yang bisa dibaca, jadi rekomendasi untuk halaman itu bertumpu pada konteks repo dan praktik umum, bukan sitasi langsung. Tidak ada pengujian dengan pembeli sungguhan; seluruh klaim tentang perilaku pembeli adalah inferensi dari struktur halaman dan isi copy.</p>
+
+      <h2 id="5-pola-toko-indonesia">5. Pola dari toko baju Indonesia</h2>
+      <p class="lede">Bagian ini mencatat apa yang benar-benar terbaca di situs, lalu apa artinya untuk katalog 26 model dengan harga tunggal dan pesanan yang dikonfirmasi admin.</p>
+
+      <h3 id="51-batik-keris-online">5.1 Batik Keris Online</h3>
+      <ul>
+        <li>Kartu produk memuat kategori, nama panjang, tombol <em>Pilih opsi</em>, tombol <em>Add to Wishlist</em>, rating, dan harga. Tombol <em>Pilih opsi</em> membawa tooltip <em>Produk ini memiliki beberapa varian. Pilihan ini dapat diambil di halaman produk</em>, yang berarti pembeli baru tahu artinya setelah menekan (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Setiap produk menampilkan <em>0 out of 5</em>. Tidak ada satu pun yang punya ulasan, tetapi bintang kosong tetap dipasang (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Harga bervariasi antarvariasi sehingga muncul rentang, contoh Rp568.000 sampai Rp682.000, dan rentang itu ditampilkan sebagai satu baris panjang (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Ubin koleksi memakai judul besar plus <em>CLICK HERE</em>, tanpa jumlah model (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Trust bar tiga item: <em>CUSTOMER SUPPORT</em> dengan nomor WhatsApp +62-811-264-7167, <em>SECURED PAYMENT</em> Safe &amp; Fast, dan <em>DISCOUNT SHIPPING</em> subsidi ongkir sampai Rp15.000 untuk pembelian minimal Rp1,5 juta (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Baris identitas <em>Since 1947</em> dan <em>Pusat Kerajinan Nusantara</em> muncul di footer bersama tautan Instagram (<a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+      </ul>
+      <p><strong>Untuk Batik Astina.</strong> Ambil pola trust bar tiga item dan baris identitas. Buang pola rating kosong dan tombol <em>Pilih opsi</em>. Harga tunggal Rp100.000 adalah keunggulan yang tidak dimiliki Batik Keris: tampilkan sebagai satu angka tegas, bukan rentang.</p>
+
+      <h3 id="52-this-is-april">5.2 This Is April</h3>
+      <ul>
+        <li>Navigasi disusun menurut jenis pakaian: TOP, DRESS, OUTER, BOTTOM, BEST SELLER, ditutup tautan <em>View all Products</em> di setiap blok (<a href="https://thisisapril.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Halaman beranda memakai blok <em>Shop the look</em> yang memasangkan beberapa produk dalam satu tampilan, lalu blok <em>DAILY SALE</em> terpisah (<a href="https://thisisapril.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Harga ditulis satu angka, <em>Sale price Rp 349.000</em>, tanpa harga coret palsu (<a href="https://thisisapril.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Deskripsi meta menyebut manfaat konkret: <em>Bahan Nyaman &amp; Banyak Hijab Friendly, Harga Terjangkau dan Ongkir Murah</em> (<a href="https://thisisapril.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>FAQ berisi 12 pertanyaan yang persis pertanyaan pembeli: ukuran, restock, wajib akun, pembayaran, kirim luar negeri, pembatalan, tambah item, batas bayar 1x24 jam, kirim lebih cepat lewat WhatsApp, produk bermasalah, pelacakan, dan lokasi toko (<a href="https://thisisapril.com/pages/faq" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Dua nomor WhatsApp berbeda dipakai untuk kanal berbeda, satu untuk pesanan cepat dan satu untuk layanan pelanggan (<a href="https://thisisapril.com/pages/faq" target="_blank" rel="noreferrer">sumber</a>).</li>
+      </ul>
+      <p><strong>Untuk Batik Astina.</strong> FAQ adalah template yang bisa langsung diadaptasi, termasuk pengakuan jujur bahwa tanggal restock tidak bisa dipastikan. Untuk situs ini, FAQ harus menjawab ukuran, bahan, warna asli, ongkir, retur, dan beda pesan di situs versus marketplace.</p>
+
+      <h3 id="53-erigo">5.3 Erigo</h3>
+      <ul>
+        <li>Setiap banner memakai pola yang sama: nama koleksi, satu kalimat manfaat yang menyentuh rasa kain, lalu ajakan <em>Belanja Sekarang!</em>. Contoh: <em>Bahan lentur, ditekuk atau diregangkan tetap nyaman, sejuk tanpa gerah saat aktivitas, dan ringan untuk bergerak</em> (<a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Ada blok <em>Kenapa harus beli di Website Erigo</em> berisi <em>Gratis Ongkir</em> dan <em>Jaminan Return/Refund</em>, ditutup tautan <em>Selengkapnya</em> (<a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Ada paragraf identitas orang pertama: <em>Hai, kami ERIGO</em>, dilanjutkan penjelasan posisi merek (<a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Kartu produk memuat kategori, nama deskriptif panjang, rating 4.5 dari 5 dengan jumlah ulasan, label <em>Sale</em>, harga coret asli Rp199.000 dan harga jual Rp145.000, plus tautan <em>Lihat Lainnya</em> di akhir daftar (<a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Ada <em>PICKUP IN STORE</em> dan blok blog untuk konten kolaborasi (<a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">sumber</a>).</li>
+      </ul>
+      <p><strong>Untuk Batik Astina.</strong> Blok <em>Kenapa beli di situs ini</em> adalah yang paling perlu ditiru, dengan isi yang benar untuk toko ini: harga seragam, bisa tanya dulu, ongkir dihitung sebelum bayar, dan pesanan dicatat lalu dikonfirmasi admin. Pola banner Erigo juga menunjukkan bahwa satu kalimat manfaat per koleksi lebih menjual daripada satu kata sifat.</p>
+
+      <h3 id="54-nadjani">5.4 Nadjani</h3>
+      <ul>
+        <li>Halaman produk menampilkan state <em>Sold out</em> secara eksplisit pada nama produk, bukan menyembunyikannya (<a href="https://nadjani.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Format harga memakai <em>Regular price Rp 335.000</em> dan baris <em>Unit price / per</em>, pola Shopify standar (<a href="https://nadjani.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Data varian memuat berat 500 gram, yang dipakai untuk perhitungan ongkir (<a href="https://nadjani.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+      </ul>
+      <p><strong>Untuk Batik Astina.</strong> Status stok harus terlihat di kartu dan halaman produk, bukan hanya di marketplace. Berat sudah ada di data dan sebaiknya ditampilkan sebagai fakta pengiriman, seperti yang dilakukan Nadjani di lapisan data.</p>
+
+      <h3 id="55-batik-keris-dan-bateeq">5.5 Batik Keris dan Bateeq</h3>
+      <ul>
+        <li>Situs profil Batik Keris menyusun navigasi menurut keluarga produk: COLLECTION, WOMEN, MEN, KIDS, CRAFT, READY TO WEAR FABRIC, dan menutup halaman dengan pendaftaran buletin (<a href="https://www.batikkeris.co.id/collection" target="_blank" rel="noreferrer">sumber</a>).</li>
+        <li>Bateeq memakai tagline <em>Bateeq: Redefining batik</em> dan menamai koleksi dengan nama tunggal, <em>Kapahayu Collection</em> (<a href="https://www.bateeq.com/" target="_blank" rel="noreferrer">sumber</a>).</li>
+      </ul>
+      <p><strong>Untuk Batik Astina.</strong> Nama koleksi tunggal berguna sebagai payung bila kelak ada lebih dari satu lini. Untuk sekarang, 26 model dengan satu harga tidak butuh nama koleksi baru; yang dibutuhkan adalah kata benda di judul produk.</p>
+
+      <h2 id="6-sintesis">6. Sintesis: yang diadopsi dan yang ditolak</h2>
+
+      <h3>6.1 Diadopsi</h3>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Pola</th>
+              <th>Asal</th>
+              <th>Bentuk di Batik Astina</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Trust bar tiga sampai empat item</td>
+              <td>Batik Keris Online</td>
+              <td>Asal kirim, bahan, harga seragam, kanal tanya. Isi harus fakta, bukan klaim.</td>
+            </tr>
+            <tr>
+              <td>Blok kenapa beli di situs</td>
+              <td>Erigo</td>
+              <td>Tiga alasan berbeda dari marketplace: ongkir dihitung sebelum bayar, pesanan dicatat, bisa tanya dulu.</td>
+            </tr>
+            <tr>
+              <td>FAQ yang menjawab keberatan</td>
+              <td>This Is April</td>
+              <td>Delapan pertanyaan: ukuran, bahan, warna, ongkir, retur, proses, COD, marketplace.</td>
+            </tr>
+            <tr>
+              <td>Nama produk deskriptif</td>
+              <td>Batik Keris, Erigo</td>
+              <td><em>Kaftan Lukis</em>, bukan <em>Lukis</em>. Kata benda dulu, nama model kedua.</td>
+            </tr>
+            <tr>
+              <td>Status stok terlihat</td>
+              <td>Nadjani</td>
+              <td>Label <em>Tersedia</em> atau <em>Tanya stok</em> di kartu, diambil dari data admin.</td>
+            </tr>
+            <tr>
+              <td>Satu tombol aksi per kartu</td>
+              <td>Erigo</td>
+              <td><em>Lihat warna</em> di bawah nama, bukan seluruh kartu sebagai tautan tanpa label.</td>
+            </tr>
+            <tr>
+              <td>Berat sebagai fakta pengiriman</td>
+              <td>Nadjani</td>
+              <td>350 gram per potong, kemasan 100 gram, ditampilkan di accordion pengiriman.</td>
+            </tr>
+            <tr>
+              <td>Harga satu angka tanpa coretan</td>
+              <td>This Is April</td>
+              <td>Rp100.000, tanpa diskon dan tanpa harga coret.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>6.2 Ditolak</h3>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Pola</th>
+              <th>Alasan ditolak di sini</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rating bintang kosong</td>
+              <td>Tidak ada ulasan nyata. Bintang kosong ala Batik Keris menurunkan kepercayaan, bukan menambah.</td>
+            </tr>
+            <tr>
+              <td>Tombol <em>Pilih opsi</em></td>
+              <td>Ambigu. Di sini varian hanya warna, dan kartu bisa langsung menampilkan warna pertama plus tautan jelas.</td>
+            </tr>
+            <tr>
+              <td>Diskon persen dan harga coret</td>
+              <td>Harga sudah tunggal dan rendah. Diskon akan mengubah janji toko dan memancing pertanyaan soal kualitas.</td>
+            </tr>
+            <tr>
+              <td>Akun, wishlist, loyalitas</td>
+              <td>Toko mencatat pesanan lewat admin tanpa login. Menambah akun berarti menambah kata sandi dan data pribadi tanpa manfaat.</td>
+            </tr>
+            <tr>
+              <td>Program poin dan cicilan</td>
+              <td>Tidak ada payment gateway. Semua pembayaran masih dikonfirmasi manual.</td>
+            </tr>
+            <tr>
+              <td>Katalog raksasa dengan ubin kategori rumit</td>
+              <td>26 model. Satu halaman katalog sudah cukup; memecahnya justru menambah klik.</td>
+            </tr>
+            <tr>
+              <td>Tiga langkah <em>Cara pesan</em> bergaya template</td>
+              <td>Sudah ditolak di <code>DESIGN.md</code>. Diganti satu strip fakta: proses, ongkir, pembayaran.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="7-arah-redesign">7. Arah redesign per halaman</h2>
+
+      <h3 id="71-prinsip">7.1 Prinsip</h3>
+      <ol>
+        <li><strong>Harga dan produk di layar pertama.</strong> Setiap halaman yang dijual lewat iklan harus menjawab: apa, berapa, dari mana, lalu apa.</li>
+        <li><strong>Satu jalur utama per halaman.</strong> Di halaman produk, jalur utamanya menambah ke keranjang. WhatsApp dan marketplace jadi jalur kedua, bukan saingan.</li>
+        <li><strong>Jawab sebelum ditanya.</strong> Ukuran, bahan, warna, ongkir, retur, dan lama proses harus ada di halaman, bukan hanya di balasan WhatsApp.</li>
+        <li><strong>Editorial tetap, tetapi informasi dulu.</strong> Nomor model, garis tipis, dan serif dipertahankan sebagai bahasa, bukan sebagai penghalang urutan baca.</li>
+        <li><strong>Jangan mengarang.</strong> Tidak ada testimoni, rating, jumlah pembeli, atau ETA yang tidak bersumber.</li>
+      </ol>
+
+      <h3 id="72-beranda">7.2 Beranda</h3>
+      <p>Tujuan beranda berubah dari <em>memperkenalkan suasana</em> menjadi <em>menjelaskan tawaran dalam satu layar dan memberi dua jalan masuk</em>: katalog dan tanya.</p>
+      <pre class="wire"><code>[ trust bar 4 item, 1 baris, 13px ]
+  Dikirim dari Pekalongan · Rayon santung · Rp100.000 semua warna · Tanya lewat WhatsApp
+
+[ header 64px: Batik Astina | Katalog  Cara pesan  Ukuran | [cari] Keranjang 3 ]
+
+[ hero, dua kolom, satu layar di 390px ]
+  kiri:  label kecil "Kaftan dan gamis batik Pekalongan"
+         H1 "Semua model Rp100.000."
+         harga besar + catatan "berlaku untuk semua warna"
+         2 CTA: [Lihat 26 model] [Cek ongkir]
+         fakta 3 baris: rayon santung · all size · dikirim dari Pekalongan
+  kanan: foto 4:5 model unggulan + caption nama, warna, 5 warna
+
+[ delapan kartu produk + tautan "Lihat 26 model" ]
+[ bahan dan rasa kain, satu paragraf + satu foto detail ]
+[ strip cara pesan: 1 keranjang, 2 data, 3 konfirmasi admin (fakta, bukan template) ]
+[ kenapa beli di sini: 3 item + dua tombol marketplace ]
+[ FAQ singkat 5 pertanyaan, tautan ke halaman ukuran dan perawatan ]
+[ footer: identitas, kanal, kebijakan, jam layanan ]</code></pre>
+      <p class="wire-note">Perubahan kunci: foto hero didahulukan di mobile (urutan DOM gambar sebelum paragraf panjang), blok statistik produksi dihapus, index delapan model diganti kartu produk yang punya foto.</p>
+
+      <h3 id="73-katalog">7.3 Katalog</h3>
+      <ul>
+        <li><strong>Urutan mobile:</strong> judul, satu baris hasil, chip warna horizontal yang bisa digeser, lalu grid. Rail filter penuh hanya di desktop.</li>
+        <li><strong>Filter tetap satu dimensi</strong> (warna) karena hanya itu data yang ada. Tambahkan sort <em>Nomor katalog</em> dan <em>Nama model</em>; jangan mengarang filter motif sebelum motif punya data.</li>
+        <li><strong>Chip warna menampilkan jumlah</strong>, contoh <em>Maroon 4</em>, dan chip aktif memakai cincin terakota seperti sekarang.</li>
+        <li><strong>Baris hasil jadi kalimat:</strong> <em>26 model, semua Rp100.000</em> atau <em>4 model warna Maroon</em>.</li>
+        <li><strong>Kartu:</strong> foto 4:5, nomor dan nama di satu baris, <em>Kaftan</em> sebagai kata benda kecil di atas nama bila nama model dipertahankan, jumlah warna sebagai teks, harga 16px tebal, lalu aksi <em>Lihat warna</em>.</li>
+        <li><strong>Empty state</strong> menyebut kata kunci dan warna yang aktif, plus tombol reset. Sudah ada polanya, tinggal copy-nya dibuat spesifik.</li>
+      </ul>
+      <pre class="wire"><code>[ 390px ]
+  Katalog
+  "26 model, semua Rp100.000."
+  [ Semua 26 ][ Hitam 3 ][ Navy 5 ][ Maroon 4 ][ Sage 2 ]  → geser
+  [kartu][kartu]
+  [kartu][kartu]
+
+[ 1280px ]
+  rail 240px (cari, warna, hasil, reset) | grid 4 kolom</code></pre>
+
+      <h3 id="74-halaman-produk">7.4 Halaman produk</h3>
+      <p>Ini halaman dengan perbaikan terbesar. Tujuannya satu: pembeli memutuskan warna, jumlah, lalu menekan satu tombol, tanpa harus membuka WhatsApp untuk pertanyaan dasar.</p>
+      <pre class="wire"><code>[ breadcrumb ringkas: Katalog / Kaftan Lukis ]
+[ galeri 4:5 + deretan swatch di bawah foto ]
+[ kanan ]
+  label kecil: Kaftan rayon santung · Pekalongan
+  H1: Kaftan Lukis
+  harga: Rp100.000   catatan: sama untuk semua warna
+  Model 15 dari 26
+  ── Warna: Putih  [swatch row, 6 terlihat + "5 warna lain"]
+  ── Ukuran: All size (LD 110 cm, panjang 138 cm)  [tautan tabel]
+  ── Jumlah: [ - 2 + ]   maks 10 per model
+  [ Tambah ke keranjang ]  ← primer, penuh lebar di mobile
+  [ Tanya stok lewat WhatsApp ]  ← sekunder
+  ▸ Sudah yakin? Beli di Tokopedia atau Shopee
+  ── fakta 3 kolom: bahan / potongan / perawatan
+  ▸ Bahan dan rasa kain
+  ▸ Ukuran
+  ▸ Cara cuci
+  ▸ Pengiriman dari Pekalongan (350 g + 100 g kemasan)
+  ▸ Retur dan tukar
+  catatan warna layar + catatan harga marketplace
+
+[ model berikutnya: 4 kartu, bukan daftar teks ]</code></pre>
+      <p class="wire-note">Tombol <em>Beli sekarang</em> dihapus karena menduplikasi <em>Tambah ke keranjang</em> yang sudah mengarah ke checkout. Tiga tombol marketplace dan WhatsApp dilipat ke satu disclosure agar tidak bersaing dengan jalur utama.</p>
+
+      <h3 id="75-keranjang">7.5 Keranjang</h3>
+      <ul>
+        <li>Header halaman menyebut langkah: <em>Langkah 1 dari 3: periksa pesanan</em>.</li>
+        <li>Baris item: foto kecil 64px, nama model, warna, harga satuan, stepper 44px, tombol hapus dengan label teks.</li>
+        <li>Blok ongkir: input area, tombol <em>Hitung ongkir</em>, tiga tarif termurah, cap waktu, label estimasi. Semua state sudah ada di kode, tinggal copy dan tata letaknya dirapikan.</li>
+        <li>Ringkasan menempel di desktop, di bawah daftar item di mobile.</li>
+        <li>Dua CTA: <em>Lanjut isi data pengiriman</em> (primer) dan <em>Kirim daftar lewat WhatsApp</em> (sekunder).</li>
+      </ul>
+
+      <h3 id="76-checkout">7.6 Checkout</h3>
+      <ul>
+        <li>Indikator tiga langkah yang selalu terlihat: keranjang, data, konfirmasi.</li>
+        <li>Form dibagi tiga blok berjudul: Penerima, Alamat, Catatan. Setiap input punya teks bantuan satu baris, termasuk alasan nomor WhatsApp diminta.</li>
+        <li>Panel <em>Apa yang terjadi setelah ini</em>: pesanan dicatat, admin cek stok dan ongkir, total final dikirim lewat WhatsApp, baru bayar. Ini menggantikan peringatan yang sekarang berdiri sendiri di atas halaman.</li>
+        <li>Ringkasan biaya menempel berisi subtotal, ongkir (atau <em>dihitung admin</em>), dan total perkiraan.</li>
+        <li>Tombol kirim diikuti satu baris: <em>Anda tidak akan diminta membayar di halaman ini.</em></li>
+      </ul>
+
+      <h3 id="77-status-pesanan">7.7 Status pesanan</h3>
+      <ul>
+        <li>Lima status dengan bahasa manusia dan satu aksi per status: <em>Menunggu konfirmasi</em>, <em>Dikonfirmasi, siap dibayar</em>, <em>Pembayaran dicek</em>, <em>Dikirim</em>, <em>Selesai</em>.</li>
+        <li>Setiap status menampilkan <em>yang perlu Anda lakukan sekarang</em> atau <em>yang sedang kami kerjakan</em>, bukan hanya label.</li>
+        <li>Tombol <em>Simpan tautan pesanan</em> dan <em>Hubungi admin</em> menempel di samping kode pesanan.</li>
+        <li>Riwayat diberi cap waktu relatif (<em>2 jam lalu</em>) dan absolut saat di-hover, tetap sederhana.</li>
+      </ul>
+
+      <h3 id="78-faq-dan-kebijakan">7.8 FAQ dan kebijakan</h3>
+      <ul>
+        <li>Satu halaman baru <code>/ukuran-dan-perawatan/</code> berisi tabel ukuran per model, cara mengukur lingkar dada, bahan, cara cuci, dan penyusutan.</li>
+        <li>Satu halaman <code>/pengiriman-dan-retur/</code> berisi asal kirim, berat, kurir, estimasi, kebijakan retur, dan kontak.</li>
+        <li>FAQ singkat lima pertanyaan di beranda, dengan tautan ke dua halaman di atas.</li>
+        <li>Keduanya masuk sitemap dan ditautkan dari footer serta halaman produk. Ini halaman yang juga bekerja untuk pencarian Google.</li>
+      </ul>
+
+      <h2 id="8-sistem-desain">8. Sistem desain v2</h2>
+      <p>Identitas tidak diganti. Yang ditambah adalah aturan hierarki, dua token bantu, dan enam komponen baru. Semua tetap tanpa bayangan dan tanpa sudut bulat, sesuai keputusan pemilik.</p>
+
+      <h3>8.1 Palet</h3>
+      <ul class="swatches">
+        <li><span class="swatch" style="background:#ffffff"></span> mori #ffffff</li>
+        <li><span class="swatch" style="background:#1b1b18"></span> ink #1b1b18</li>
+        <li><span class="swatch" style="background:#1e3547"></span> indigo #1e3547</li>
+        <li><span class="swatch" style="background:#7a4a2b"></span> soga #7a4a2b</li>
+        <li><span class="swatch" style="background:#b4553c"></span> terakota #b4553c</li>
+        <li><span class="swatch" style="background:#5f5a50"></span> muted #5f5a50</li>
+        <li><span class="swatch" style="background:#8f8574"></span> line #8f8574</li>
+        <li><span class="swatch" style="background:#eef2f5"></span> indigo-tint #eef2f5 (baru)</li>
+        <li><span class="swatch" style="background:#f6f2ea"></span> paper-warm #f6f2ea (baru, hanya blok info)</li>
+      </ul>
+      <ul>
+        <li><strong>indigo-tint</strong> dipakai untuk panel informasi netral seperti <em>Apa yang terjadi setelah ini</em> dan <em>Kenapa beli di sini</em>. Bukan untuk kartu produk.</li>
+        <li><strong>paper-warm</strong> dipakai untuk blok kutipan kebijakan dan tabel ukuran. Tidak untuk latar halaman, agar tetap putih sesuai permintaan pemilik.</li>
+        <li>Tidak ada warna baru untuk status. Status memakai teks plus ikon garis, bukan lencana berwarna.</li>
+      </ul>
+
+      <h3>8.2 Tipografi dan hierarki</h3>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Peran</th>
+              <th>Huruf dan ukuran</th>
+              <th>Aturan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>H1 halaman</td>
+              <td>Newsreader 400, clamp 2.5rem sampai 4.5rem, line-height 0.96</td>
+              <td>Maksimal dua baris di mobile; wajib memuat kata benda atau angka</td>
+            </tr>
+            <tr>
+              <td>Harga utama</td>
+              <td>Instrument Sans 500, 20px mobile, 24px desktop, tabular</td>
+              <td>Selalu indigo, selalu di atas catatan kecil</td>
+            </tr>
+            <tr>
+              <td>Nama produk di kartu</td>
+              <td>Newsreader 400, 19px mobile, 22px desktop</td>
+              <td>Satu baris dengan nomor model, tanpa label warna di atasnya</td>
+            </tr>
+            <tr>
+              <td>Isi</td>
+              <td>Instrument Sans 400, 15px mobile, 16px desktop, line-height 1.7</td>
+              <td>Maksimal 62ch</td>
+            </tr>
+            <tr>
+              <td>Metadata dan label</td>
+              <td>12px, tracking 0.08em, uppercase hanya untuk label bagian</td>
+              <td>Tidak untuk kalimat</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Perubahan penting: harga naik dari 13px menjadi 16 sampai 20px dan selalu ditempatkan setelah nama, bukan menyatu dengan jumlah warna. Ini satu perubahan kecil dengan dampak terbesar.</p>
+
+      <h3>8.3 Komponen baru</h3>
+      <ul class="spec-list">
+        <li><span class="key">TrustBar</span><span>Empat item, satu baris di desktop, dua baris di mobile, dipisah garis vertikal 1px. Tinggi 40px. Isi wajib fakta yang bisa dibuktikan.</span></li>
+        <li><span class="key">ProductCard v2</span><span>Foto 4:5, baris nomor dan nama, kata benda kecil, jumlah warna, harga 16px, aksi <em>Lihat warna</em> dengan garis bawah. Hover hanya mengubah warna garis dan teks.</span></li>
+        <li><span class="key">SwatchPicker</span><span>Lingkaran 28px dengan cincin terakota saat aktif, label teks muncul di samping judul bagian. Maksimal 6 terlihat, sisanya di balik <em>+5 warna lain</em>.</span></li>
+        <li><span class="key">StickyBuyBar</span><span>Hanya di halaman produk, muncul setelah galeri lewat dari layar. Tinggi 64px plus safe area, berisi harga dan tombol <em>Tambah ke keranjang</em>. Bukan bottom navigation.</span></li>
+        <li><span class="key">Accordion</span><span>Memakai <code>details</code> dan <code>summary</code>, garis atas 1px, label 14px, ikon plus dan minus garis. Tanpa animasi tinggi.</span></li>
+        <li><span class="key">StepIndicator</span><span>Tiga langkah bernomor, langkah aktif indigo, selesai dengan garis bawah. <code>aria-current="step"</code>.</span></li>
+        <li><span class="key">EmptyState</span><span>Judul serif satu baris, satu kalimat sebab, satu tombol aksi. Dipakai di katalog, keranjang, dan status pesanan.</span></li>
+        <li><span class="key">InfoPanel</span><span>Latar indigo-tint, garis kiri 2px indigo, teks 14px. Untuk <em>kenapa beli di sini</em> dan <em>apa yang terjadi setelah ini</em>.</span></li>
+      </ul>
+
+      <h3>8.4 Motion dan aksesibilitas</h3>
+      <ul>
+        <li>Tetap MOTION 1: transisi warna 150 sampai 200ms, tanpa reveal saat muat, tanpa parallax. Satu pengecualian yang diusulkan: <code>StickyBuyBar</code> boleh muncul dengan transisi 180ms karena ia menggantikan tombol yang tergulir keluar layar.</li>
+        <li>Focus ring tetap 2px terakota. <code>StickyBuyBar</code> tidak boleh menutup focus ring tombol lain.</li>
+        <li>Semua kontrol minimal 44x44. Accordion <code>summary</code> minimal 48px.</li>
+        <li>Setiap gambar tetap punya fallback teks nama model.</li>
+        <li>Tabel ukuran memakai <code>caption</code>, <code>th scope</code>, dan satuan di header.</li>
+        <li>Tanpa JavaScript, katalog tetap menampilkan semua model dan halaman produk tetap bisa dibaca; tabel ukuran memakai <code>details</code> agar tidak butuh skrip.</li>
+      </ul>
+
+      <h2 id="9-copywriting">9. Copywriting</h2>
+      <p class="lede">Naskah di bawah siap dipakai. Semua mengikuti aturan yang sudah ada: tanpa em dash, tanpa kata <em>jelajahi</em> atau <em>temukan</em>, angka disebut apa adanya, klaim harga selalu disertai catatan marketplace.</p>
+
+      <h3 id="91-nada-bicara">9.1 Nada bicara dan aturan</h3>
+      <ul>
+        <li><strong>Tenang, spesifik, tanpa seru.</strong> Satu tanda seru pun tidak perlu. Hindari <em>buruan</em>, <em>jangan sampai kehabisan</em>, dan <em>promo terbatas</em> selama tidak ada promo nyata.</li>
+        <li><strong>Kalimat pendek.</strong> Maksimal 18 kata untuk teks antarmuka, 25 kata untuk paragraf.</li>
+        <li><strong>Sebut angka.</strong> <em>26 model</em>, <em>Rp100.000</em>, <em>350 gram</em>, <em>5 warna</em>, <em>2x24 jam</em>. Angka membuat klaim bisa diperiksa.</li>
+        <li><strong>Kata benda dulu, nama model kedua.</strong> <em>Kaftan Lukis</em>, bukan <em>Lukis</em>. <em>Gamis Pita</em>, bukan <em>Pita</em>.</li>
+        <li><strong>Jujur soal batas.</strong> Stok ada di marketplace, warna bisa berbeda di layar, ongkir adalah estimasi, pembayaran dikonfirmasi admin. Semua itu ditulis, bukan disembunyikan.</li>
+        <li><strong>Orang pertama jamak.</strong> <em>Kami cek stok</em>, bukan <em>admin akan melakukan pengecekan</em>. Tetap tanpa nama pribadi.</li>
+      </ul>
+
+      <h3 id="92-kamus-kata">9.2 Kamus kata</h3>
+      <p class="table-hint">Geser tabel ke samping untuk melihat semua kolom.</p>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Sekarang</th>
+              <th>Usulan</th>
+              <th>Alasan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Plate 15 / Lukis</td><td>Model 15 dari 26: Kaftan Lukis</td><td>Kata <em>plate</em> hanya berarti bagi pengelola katalog</td></tr>
+            <tr><td>Pilih nomor plate.</td><td>Pilih model.</td><td>Perintah langsung, tanpa kosakata internal</td></tr>
+            <tr><td>Lembar pesanan Rp100.000</td><td>Daftar harga 26 model</td><td><em>Lembar pesanan</em> terdengar seperti dokumen, bukan halaman toko</td></tr>
+            <tr><td>Index</td><td>Enam model pilihan</td><td>Label bagian harus menjelaskan isinya</td></tr>
+            <tr><td>Foto warna 139</td><td>dihapus, diganti <em>Dikirim dari Pekalongan</em></td><td>Statistik produksi tidak membantu keputusan</td></tr>
+            <tr><td>Beli sekarang</td><td>dihapus</td><td>Menduplikasi <em>Tambah ke keranjang</em> dan membingungkan</td></tr>
+            <tr><td>Tanya via WhatsApp</td><td>Tanya stok lewat WhatsApp</td><td>Menyebut isi pertanyaan yang wajar, bukan kanal</td></tr>
+            <tr><td>Checkout</td><td>Data pengiriman</td><td>Satu bahasa, tanpa istilah Inggris di judul</td></tr>
+            <tr><td>Model lainnya / Lanjutkan melihat.</td><td>Model berikutnya</td><td>Menghapus ajakan dekoratif</td></tr>
+            <tr><td>Pilihan disimpan di perangkat ini.</td><td>Pilihan Anda tersimpan di browser ini.</td><td>Lebih jelas siapa yang menyimpan dan di mana</td></tr>
+            <tr><td>Pesanan dicatat dulu.</td><td>Pesanan masuk ke daftar kami sebelum dikonfirmasi.</td><td>Menjelaskan tujuan, bukan mekanisme</td></tr>
+            <tr><td>Harga dan stok akhir ada di marketplace.</td><td>Stok dan promo terbaru ada di Tokopedia dan Shopee.</td><td>Menyebut tempat, bukan kata abstrak</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="93-beranda-dan-katalog">9.3 Beranda dan katalog</h3>
+      <div class="copybox">
+        <p class="copybox-head">Beranda</p>
+        <dl>
+          <dt>Label di atas judul</dt>
+          <dd>Kaftan dan gamis batik Pekalongan</dd>
+          <dt>Judul utama, opsi A (disarankan)</dt>
+          <dd>Semua model Rp100.000.</dd>
+          <dt>Judul utama, opsi B</dt>
+          <dd>26 model batik Pekalongan, satu harga.</dd>
+          <dt>Judul utama, opsi C</dt>
+          <dd>Batik pesisir untuk hari biasa.</dd>
+          <dt>Paragraf pembuka</dt>
+          <dd>Rayon santung, potongan longgar, motif pesisir. Dikirim dari Pekalongan. Pilih model, cek ongkir, lalu pesan lewat WhatsApp atau marketplace.</dd>
+          <dt>Tombol utama</dt>
+          <dd>Lihat 26 model</dd>
+          <dt>Tombol kedua</dt>
+          <dd>Cek ongkir dari Pekalongan</dd>
+          <dt>Trust bar</dt>
+          <dd>Dikirim dari Pekalongan &middot; Rayon santung &middot; Rp100.000 semua warna &middot; Bisa tanya dulu lewat WhatsApp</dd>
+          <dt>Judul bagian katalog</dt>
+          <dd>Enam model pilihan</dd>
+          <dt>Kalimat pendamping</dt>
+          <dd>Nomor mengikuti katalog. Warna di kartu bisa diganti sebelum dibuka.</dd>
+          <dt>Judul blok kenapa beli</dt>
+          <dd>Kenapa pesan di sini</dd>
+          <dt>Isi blok, tiga item</dt>
+          <dd>Ongkir dihitung sebelum Anda membayar. Pesanan dicatat dengan kode yang bisa dibuka lagi. Bisa tanya stok dan warna dulu tanpa membuat akun.</dd>
+          <dt>Penutup blok</dt>
+          <dd>Stok dan promo terbaru tetap ada di Tokopedia dan Shopee.</dd>
+        </dl>
+      </div>
+
+      <div class="copybox">
+        <p class="copybox-head">Katalog</p>
+        <dl>
+          <dt>Judul halaman</dt>
+          <dd>Katalog 26 model.</dd>
+          <dt>Subjudul</dt>
+          <dd>Semua model Rp100.000. Pilih warna untuk melihat foto yang sesuai, atau cari nama model.</dd>
+          <dt>Label filter</dt>
+          <dd>Warna</dd>
+          <dt>Opsi pertama</dt>
+          <dd>Semua warna (26)</dd>
+          <dt>Baris hasil</dt>
+          <dd>26 model, semua Rp100.000</dd>
+          <dt>Baris hasil saat difilter</dt>
+          <dd>4 model warna Maroon</dd>
+          <dt>Aksi kartu</dt>
+          <dd>Lihat warna</dd>
+          <dt>Tombol reset</dt>
+          <dd>Reset filter</dd>
+          <dt>Empty state</dt>
+          <dd>Tidak ada model yang cocok dengan &ldquo;kaftan&rdquo; pada warna Maroon. Coba kata lain, atau pilih semua warna.</dd>
+          <dt>Tautan di bawah hasil</dt>
+          <dd>Butuh daftar harga semua model? Buka daftar harga.</dd>
+          <dt>Catatan tanpa JavaScript</dt>
+          <dd>Pencarian dan filter membutuhkan JavaScript. Semua 26 model tetap tampil di bawah ini.</dd>
+        </dl>
+      </div>
+
+      <h3 id="94-halaman-produk">9.4 Halaman produk</h3>
+      <div class="copybox">
+        <p class="copybox-head">Halaman produk</p>
+        <dl>
+          <dt>Label di atas nama</dt>
+          <dd>Kaftan rayon santung &middot; Pekalongan</dd>
+          <dt>Judul</dt>
+          <dd>Kaftan Lukis</dd>
+          <dt>Harga</dt>
+          <dd>Rp100.000</dd>
+          <dt>Catatan harga</dt>
+          <dd>Harga sama untuk semua warna. Stok dan promo terbaru ada di Tokopedia dan Shopee.</dd>
+          <dt>Posisi katalog</dt>
+          <dd>Model 15 dari 26</dd>
+          <dt>Judul bagian warna</dt>
+          <dd>Warna: Putih</dd>
+          <dt>Judul bagian ukuran</dt>
+          <dd>Ukuran: All size (LD 110 cm, panjang 138 cm)</dd>
+          <dt>Tautan ukuran</dt>
+          <dd>Lihat cara mengukur</dd>
+          <dt>Jumlah</dt>
+          <dd>Maksimal 10 potong per model. Untuk jumlah lebih besar, hubungi WhatsApp.</dd>
+          <dt>Tombol utama</dt>
+          <dd>Tambah ke keranjang</dd>
+          <dt>Tombol sekunder</dt>
+          <dd>Tanya stok lewat WhatsApp</dd>
+          <dt>Disclosure marketplace</dt>
+          <dd>Sudah yakin? Beli di Tokopedia atau Shopee</dd>
+          <dt>Fakta bahan</dt>
+          <dd>Rayon santung, jatuh lembut, tidak menerawang.</dd>
+          <dt>Fakta potongan</dt>
+          <dd>Longgar, lengan karet, panjang sampai mata kaki.</dd>
+          <dt>Fakta perawatan</dt>
+          <dd>Cuci tangan air dingin, jangan pemutih, jemur di tempat teduh.</dd>
+          <dt>Accordion pengiriman</dt>
+          <dd>Dikirim dari Pekalongan. Berat 350 gram per potong, ditambah 100 gram kemasan. Ongkir dihitung dari berat total sebelum Anda membayar.</dd>
+          <dt>Accordion retur</dt>
+          <dd>Laporkan dalam 2x24 jam setelah paket diterima bila ada cacat atau salah kirim. Sertakan foto paket dan produk.</dd>
+          <dt>Catatan warna</dt>
+          <dd>Foto diambil di cahaya siang. Warna di layar bisa sedikit berbeda dari kain.</dd>
+          <dt>Judul model berikutnya</dt>
+          <dd>Model berikutnya</dd>
+        </dl>
+      </div>
+      <p><strong>Catatan.</strong> Angka LD, panjang, dan kalimat perawatan pada contoh di atas adalah <em>placeholder</em> yang harus diukur dan dikonfirmasi pemilik. Jangan dipublikasikan sebelum diukur. Sama untuk kebijakan retur: jendela 2x24 jam adalah usulan, bukan kebijakan yang sudah berlaku.</p>
+
+      <h3 id="95-keranjang-dan-checkout">9.5 Keranjang dan checkout</h3>
+      <div class="copybox">
+        <p class="copybox-head">Keranjang</p>
+        <dl>
+          <dt>Label langkah</dt>
+          <dd>Langkah 1 dari 3: periksa pesanan</dd>
+          <dt>Judul</dt>
+          <dd>Daftar pesanan</dd>
+          <dt>Subjudul</dt>
+          <dd>Periksa model, warna, dan jumlah. Ongkir dihitung dari Pekalongan sebelum Anda mengisi data.</dd>
+          <dt>Keranjang kosong</dt>
+          <dd>Keranjang masih kosong. Mulai dari katalog, pilih model, lalu tentukan warna.</dd>
+          <dt>Tombol kosong</dt>
+          <dd>Lihat 26 model</dd>
+          <dt>Judul blok ongkir</dt>
+          <dd>Ongkir dari Pekalongan</dd>
+          <dt>Placeholder area</dt>
+          <dd>Kota atau kecamatan tujuan</dd>
+          <dt>Tombol ongkir</dt>
+          <dd>Hitung ongkir</dd>
+          <dt>Hasil ongkir</dt>
+          <dd>3 kurir termurah, diperbarui 24 Oktober 2026, 19.40. Tarif ini estimasi; ongkir final dikonfirmasi admin.</dd>
+          <dt>Tidak ada layanan</dt>
+          <dd>Kurir belum melayani tujuan ini. Kirim pesan lewat WhatsApp, kami cek manual.</dd>
+          <dt>Gagal memuat</dt>
+          <dd>Tarif sedang tidak tersedia. Coba lagi, atau pakai perkiraan zona di bawah.</dd>
+          <dt>Perkiraan zona</dt>
+          <dd>Perkiraan zona, bukan tarif kurir: Jawa Rp15.000, luar Jawa Rp25.000 untuk 1 kg pertama.</dd>
+          <dt>Ringkasan</dt>
+          <dd>Subtotal, Ongkir (estimasi), Total perkiraan</dd>
+          <dt>Tombol utama</dt>
+          <dd>Lanjut isi data pengiriman</dd>
+          <dt>Tombol kedua</dt>
+          <dd>Kirim daftar lewat WhatsApp</dd>
+        </dl>
+      </div>
+
+      <div class="copybox">
+        <p class="copybox-head">Checkout</p>
+        <dl>
+          <dt>Label langkah</dt>
+          <dd>Langkah 2 dari 3: data pengiriman</dd>
+          <dt>Judul</dt>
+          <dd>Data pengiriman</dd>
+          <dt>Subjudul</dt>
+          <dd>Kami cek stok dan ongkir dulu, lalu kirim total final lewat WhatsApp. Belum ada pembayaran di tahap ini.</dd>
+          <dt>Field nama</dt>
+          <dd>Nama penerima</dd>
+          <dt>Field WhatsApp</dt>
+          <dd>Nomor WhatsApp</dd>
+          <dt>Bantuan WhatsApp</dt>
+          <dd>Dipakai admin untuk konfirmasi stok dan ongkir. Tidak dipakai untuk promosi.</dd>
+          <dt>Field area</dt>
+          <dd>Kota atau kecamatan</dd>
+          <dt>Field alamat</dt>
+          <dd>Alamat lengkap</dd>
+          <dt>Bantuan alamat</dt>
+          <dd>Nama jalan, nomor rumah, RT/RW, dan kode pos.</dd>
+          <dt>Field catatan</dt>
+          <dd>Catatan untuk admin (opsional)</dd>
+          <dt>Bantuan catatan</dt>
+          <dd>Contoh: minta warna senada, atau kirim setelah tanggal tertentu.</dd>
+          <dt>Panel sesudah ini</dt>
+          <dd>Setelah pesanan dikirim, admin mengecek stok dan ongkir, lalu mengirim total final lewat WhatsApp. Baru setelah itu pembayaran.</dd>
+          <dt>Tombol kirim</dt>
+          <dd>Kirim pesanan</dd>
+          <dt>Baris di bawah tombol</dt>
+          <dd>Anda tidak akan diminta membayar di halaman ini.</dd>
+          <dt>Error nomor</dt>
+          <dd>Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.</dd>
+          <dt>Error alamat</dt>
+          <dd>Alamat masih kurang. Sertakan nama jalan dan nomor rumah.</dd>
+          <dt>Error area</dt>
+          <dd>Pilih kota atau kecamatan dari daftar agar ongkir bisa dihitung.</dd>
+        </dl>
+      </div>
+
+      <h3 id="96-status-dan-whatsapp">9.6 Status pesanan dan WhatsApp</h3>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Teks untuk pembeli</th>
+              <th>Aksi yang tampil</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Menunggu konfirmasi</strong></td>
+              <td>Pesanan sudah masuk. Kami cek stok dan ongkir, biasanya di jam kerja.</td>
+              <td>Hubungi admin</td>
+            </tr>
+            <tr>
+              <td><strong>Dikonfirmasi</strong></td>
+              <td>Total final sudah dikirim lewat WhatsApp. Bayar setelah menerima rincian.</td>
+              <td>Kirim bukti bayar</td>
+            </tr>
+            <tr>
+              <td><strong>Pembayaran dicek</strong></td>
+              <td>Bukti diterima. Paket disiapkan dan dikirim dari Pekalongan.</td>
+              <td>Tidak ada</td>
+            </tr>
+            <tr>
+              <td><strong>Dikirim</strong></td>
+              <td>Paket dalam perjalanan. Nomor resi ada di bawah.</td>
+              <td>Lacak paket</td>
+            </tr>
+            <tr>
+              <td><strong>Selesai</strong></td>
+              <td>Paket sudah diterima. Kalau ada cacat atau salah kirim, laporkan dalam 2x24 jam.</td>
+              <td>Laporkan masalah</td>
+            </tr>
+            <tr>
+              <td><strong>Dibatalkan</strong></td>
+              <td>Pesanan dibatalkan. Alasan dan langkah berikutnya ada di catatan admin.</td>
+              <td>Mulai pesanan baru</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="copybox">
+        <p class="copybox-head">Template WhatsApp</p>
+        <dl>
+          <dt>Tanya satu model</dt>
+          <dd class="mono">Halo Batik Astina, saya mau tanya Kaftan Lukis warna Putih. Masih ada stok? Lingkar dadanya berapa?</dd>
+          <dt>Kirim daftar dari keranjang</dt>
+          <dd class="mono">Halo Batik Astina, saya mau pesan:
+1. Kaftan Lukis, Putih, 2 potong
+2. Gamis Pita, Maroon, 1 potong
+
+Subtotal Rp300.000. Berat 1,2 kg. Tujuan Sleman, DI Yogyakarta.
+Boleh dibantu cek stok dan ongkirnya?</dd>
+          <dt>Tanya ongkir manual</dt>
+          <dd class="mono">Halo, saya di Kecamatan Depok, Sleman. Mau pesan 3 potong. Bisa dibantu hitung ongkir dari Pekalongan?</dd>
+          <dt>Menanyakan pesanan</dt>
+          <dd class="mono">Halo, saya mau tanya pesanan dengan kode AST-XXXX. Statusnya bagaimana?</dd>
+        </dl>
+      </div>
+      <p>Aturan template: selalu mulai dengan nama toko, sebut model dan warna, sertakan jumlah, dan akhiri dengan satu pertanyaan. Tanpa singkatan yang tidak dipahami pembeli, tanpa emoji.</p>
+
+      <h3 id="97-faq">9.7 FAQ</h3>
+      <div class="copybox">
+        <p class="copybox-head">Delapan pertanyaan, siap dipakai</p>
+        <dl>
+          <dt>Ukurannya bagaimana?</dt>
+          <dd>Semua model all size. Lingkar dada 110 cm, panjang 138 cm. Kalau tinggi Anda di bawah 155 cm atau di atas 170 cm, tanyakan dulu lewat WhatsApp agar kami bantu pilih model.</dd>
+          <dt>Bahannya panas tidak?</dt>
+          <dd>Rayon santung, tenunan ringan yang jatuh lembut dan tidak menerawang. Cocok untuk cuaca panas, tetapi tetap sejuk di ruangan ber-AC.</dd>
+          <dt>Warna di foto sama dengan aslinya?</dt>
+          <dd>Foto diambil di cahaya siang tanpa filter warna. Perbedaan kecil bisa muncul tergantung layar. Kalau ragu antara dua warna, minta foto tambahan lewat WhatsApp.</dd>
+          <dt>Ongkir berapa?</dt>
+          <dd>Ongkir dihitung dari Pekalongan berdasarkan berat total. Satu potong sekitar 350 gram ditambah 100 gram kemasan. Tarif yang tampil di keranjang adalah estimasi; ongkir final dikonfirmasi admin.</dd>
+          <dt>Bisa COD?</dt>
+          <dd>COD tersedia lewat marketplace, bukan lewat situs ini. Untuk pesanan langsung, pembayaran dikonfirmasi admin lewat WhatsApp.</dd>
+          <dt>Bisa retur atau tukar?</dt>
+          <dd>Bisa untuk cacat produksi atau salah kirim, dilaporkan dalam 2x24 jam setelah paket diterima dengan foto paket dan produk. Tukar warna atau model mengikuti stok yang tersedia.</dd>
+          <dt>Berapa lama prosesnya?</dt>
+          <dd>Konfirmasi stok dan ongkir di jam kerja. Setelah pembayaran, paket disiapkan 1 sampai 2 hari kerja, lalu dikirim dari Pekalongan.</dd>
+          <dt>Pesan di sini atau di marketplace?</dt>
+          <dd>Dua-duanya sah. Di sini Anda bisa cek ongkir dan menyimpan kode pesanan tanpa akun. Di marketplace, pembayaran, promo, dan pengembalian dana diurus oleh platform.</dd>
+        </dl>
+      </div>
+      <p><strong>Peringatan:</strong> jawaban di atas memuat angka dan kebijakan yang belum tentu benar hari ini. Ukuran, jendela retur, dan lama proses wajib dikonfirmasi pemilik sebelum dipublikasikan.</p>
+
+      <h3 id="98-seo">9.8 Judul dan deskripsi halaman</h3>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Halaman</th>
+              <th>Judul</th>
+              <th>Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Beranda</td>
+              <td>Kaftan dan Gamis Batik Pekalongan Rp100.000 | Batik Astina</td>
+              <td>26 model kaftan dan gamis batik Pekalongan dalam rayon santung. Semua Rp100.000. Cek ongkir dari Pekalongan, lalu pesan lewat WhatsApp atau marketplace.</td>
+            </tr>
+            <tr>
+              <td>Katalog</td>
+              <td>Katalog 26 Model Batik Rp100.000 | Batik Astina</td>
+              <td>Semua model batik Astina dalam satu halaman. Saring menurut warna atau cari nama model. Rayon santung, all size, Rp100.000.</td>
+            </tr>
+            <tr>
+              <td>Produk</td>
+              <td>Kaftan Lukis, Batik Pekalongan Rp100.000 | Batik Astina</td>
+              <td>Kaftan Lukis dalam rayon santung, 5 pilihan warna, all size. Rp100.000. Lihat foto tiap warna dan cek ongkir dari Pekalongan.</td>
+            </tr>
+            <tr>
+              <td>Ukuran dan perawatan</td>
+              <td>Tabel Ukuran dan Cara Cuci Batik | Batik Astina</td>
+              <td>Tabel lingkar dada dan panjang per model, cara mengukur, bahan rayon santung, dan cara cuci agar warna batik tidak cepat pudar.</td>
+            </tr>
+            <tr>
+              <td>Pengiriman dan retur</td>
+              <td>Pengiriman dari Pekalongan dan Kebijakan Retur | Batik Astina</td>
+              <td>Berat per potong, kurir, estimasi kirim, dan cara melaporkan cacat atau salah kirim dalam 2x24 jam.</td>
+            </tr>
+            <tr>
+              <td>Daftar harga</td>
+              <td>Daftar Harga 26 Model Batik Rp100.000 | Batik Astina</td>
+              <td>Satu tabel berisi 26 model, jumlah warna, dan harga Rp100.000. Pilih model untuk melihat semua warna.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="10-mobile">10. Aturan mobile</h2>
+      <p>Sebagian besar pembeli datang dari HP, sering dari tautan marketplace atau iklan. Ini aturan yang dipakai saat mengerjakan fase 1 dan 2.</p>
+      <ul class="spec-list">
+        <li><span class="key">Lebar uji</span><span>360px, 390px, dan 414px. Tidak boleh ada gulir horizontal di ketiganya.</span></li>
+        <li><span class="key">Layar pertama</span><span>Harus memuat nama produk atau harga plus satu tombol, tanpa perlu menggulir. Foto hero didahulukan sebelum paragraf panjang.</span></li>
+        <li><span class="key">Grid katalog</span><span>Dua kolom, jarak 16px, rasio foto 4:5. Nama model maksimal dua baris, dipotong dengan elipsis bila lebih.</span></li>
+        <li><span class="key">Area jempol</span><span>Aksi utama halaman produk berada di 64px terakhir layar setelah galeri terlewati, dengan padding safe area untuk iPhone.</span></li>
+        <li><span class="key">Tap target</span><span>Minimal 44x44 untuk semua kontrol, termasuk chip warna dan tautan footer.</span></li>
+        <li><span class="key">Tabel</span><span>Tabel ukuran dan daftar harga dibungkus <code>overflow-x</code> dengan petunjuk geser, atau diubah menjadi daftar berpasangan di bawah 480px.</span></li>
+        <li><span class="key">Keyboard</span><span>Input nomor memakai <code>inputmode="numeric"</code>, WhatsApp memakai <code>type="tel"</code>. Font input minimal 16px agar iOS tidak memperbesar halaman.</span></li>
+        <li><span class="key">WhatsApp</span><span>Tombol WA tetap di dalam alur halaman, bukan tombol mengambang yang menutupi konten.</span></li>
+      </ul>
+
+      <h2 id="11-rencana-implementasi">11. Rencana implementasi</h2>
+      <div class="table-wrap wide">
+        <table>
+          <thead>
+            <tr>
+              <th>Fase</th>
+              <th>Isi</th>
+              <th>Berkas utama</th>
+              <th>Estimasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Hierarki dan copy</strong></td>
+              <td>H1 berisi harga, blok statistik diganti trust bar, jargon diganti, kartu produk dirapikan, lima CTA jadi dua plus disclosure, sticky buy bar, copy halaman sesuai bagian 9.</td>
+              <td><code>src/pages/index.astro</code>, <code>src/components/ProductCard.astro</code>, <code>src/pages/produk/[slug].astro</code>, <code>src/pages/katalog.astro</code>, <code>src/components/Header.astro</code></td>
+              <td>3 sampai 5 hari</td>
+            </tr>
+            <tr>
+              <td><strong>2. Informasi produk</strong></td>
+              <td>Tambah <code>ukuran</code>, <code>motif</code>, <code>perawatan</code> ke <code>katalog.json</code> dan tipe produk, tabel ukuran, accordion, halaman ukuran dan perawatan, halaman pengiriman dan retur, FAQ beranda.</td>
+              <td><code>src/data/products.ts</code>, <code>src/data/katalog.json</code>, halaman baru, <code>Footer.astro</code></td>
+              <td>4 sampai 6 hari, menunggu data pemilik</td>
+            </tr>
+            <tr>
+              <td><strong>3. Bukti dan konten</strong></td>
+              <td>Foto bersih untuk 10 model, blok kenapa beli di situs dengan bukti nyata, pengukuran event, penyempurnaan status pesanan.</td>
+              <td>Aset foto, <code>Base.astro</code>, <code>src/pages/pesanan.astro</code></td>
+              <td>Bergantung pengiriman foto</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Urutan yang disarankan.</strong> Kerjakan fase 1 penuh sebelum menyentuh data baru. Perubahan hierarki dan copy bisa diverifikasi hari itu juga dan tidak menunggu pemilik. Fase 2 dikerjakan per model, dimulai dari lima model terlaris, supaya halaman tidak setengah jadi.</p>
+      <p><strong>Yang jangan dikerjakan bersamaan.</strong> Jangan menambah filter motif sebelum ada data motif. Jangan memasang ulasan sebelum ada ulasan nyata. Jangan mengubah palet saat merapikan hierarki, karena dua perubahan besar sekaligus membuat hasil tidak bisa dinilai.</p>
+
+      <h2 id="12-pengukuran">12. Pengukuran</h2>
+      <p>Tanpa angka, redesign hanya soal selera. Empat kejadian ini cukup untuk menilai fase 1:</p>
+      <ol>
+        <li><strong>Klik WhatsApp per 100 kunjungan</strong> dari halaman produk. Naik berarti copy dan CTA bekerja.</li>
+        <li><strong>Klik marketplace per 100 kunjungan.</strong> Kalau turun sementara WhatsApp naik, berarti pembeli memilih jalur langsung, bukan pergi.</li>
+        <li><strong>Rasio tambah ke keranjang terhadap kunjungan produk.</strong> Ini ukuran paling dekat dengan niat beli.</li>
+        <li><strong>Pesanan dibuat dibagi checkout dibuka.</strong> Kalau rendah, form masih terlalu berat atau copy belum meyakinkan.</li>
+        <li><strong>Pertanyaan WhatsApp yang berulang.</strong> Catat lima pertanyaan terbanyak tiap minggu. Setiap pertanyaan yang muncul tiga kali harus pindah ke halaman, bukan dijawab manual terus.</li>
+      </ol>
+      <p>Alat: satu skrip event kecil tanpa pustaka analytics berat, dikirim ke endpoint sendiri di Cloudflare Functions, atau cukup ke <code>localStorage</code> plus laporan manual bila belum ada anggaran. Jangan memasang pixel pihak ketiga sebelum ada kebijakan privasi yang sesuai.</p>
+
+      <h2 id="13-risiko-dan-pertanyaan">13. Risiko dan pertanyaan terbuka</h2>
+      <ul>
+        <li><strong>Data ukuran belum ada.</strong> Ini penghalang fase 2 terbesar. Tanpa lingkar dada dan panjang, tabel ukuran tidak bisa dibuat dan FAQ ukuran hanya bisa mengarang.</li>
+        <li><strong>Kebijakan retur belum ada.</strong> Jendela 2x24 jam di laporan ini usulan. Kebijakan nyata harus datang dari pemilik, karena menyangkut uang dan kepercayaan.</li>
+        <li><strong>Sepuluh model fotonya kolase atau berwatermark.</strong> Desain tidak bisa menutupi foto yang buruk. Ini prioritas aset, bukan prioritas kode.</li>
+        <li><strong>Motif belum punya nama.</strong> Filter motif dan kalimat <em>motif pesisir</em> masih umum. Kalau pemilik punya nama motif per model, itu konten paling bernilai untuk halaman produk dan SEO.</li>
+        <li><strong>Status stok belum ada di data.</strong> Rekomendasi label <em>Tersedia</em> hanya bisa jalan setelah admin punya kolom stok, yang sekarang belum ada.</li>
+        <li><strong>Ongkir bergantung kredensial.</strong> Tanpa <code>MENGANTAR_API_KEY</code> dan <code>ORIGIN_ID</code>, blok ongkir akan selalu jatuh ke perkiraan zona. Copy untuk state itu sudah disiapkan di bagian 9.5.</li>
+        <li><strong>Checkout butuh adapter.</strong> <code>/api/pesanan</code> dan <code>/api/ongkir</code> hanya jalan bila deploy memakai Cloudflare Pages dengan <code>/functions</code>. Pastikan sebelum mengumumkan alur pesanan ke pembeli.</li>
+        <li><strong>Admin bergantung pada konfigurasi.</strong> <code>functions/_lib/admin.js</code> sudah memverifikasi Cloudflare Access JWT atau <code>ADMIN_TOKEN</code>, tetapi keduanya harus diisi di environment produksi. Kosong berarti panel menolak semua akses, jadi ini soal konfigurasi, bukan kode baru.</li>
+        <li><strong>Bukti sosial.</strong> Tidak ada testimoni, dan tidak boleh dikarang. Bentuk bukti yang aman: foto produk asli, kejelasan kebijakan, dan nomor WhatsApp yang benar-benar dijawab.</li>
+        <li><strong>Pertanyaan untuk pemilik.</strong> Apakah harga Rp100.000 berlaku untuk semua warna tanpa kecuali? Apakah ada ukuran selain all size? Apakah retur menerima tukar warna? Berapa lama rata-rata balasan WhatsApp?</li>
+      </ul>
+
+      <h2 id="14-sumber">14. Sumber</h2>
+      <p>Semua tautan diakses 24 Oktober 2026 kecuali yang ditandai riset sebelumnya.</p>
+      <ul>
+        <li>Batik Keris Online, beranda: <a href="https://batikkerisonline.co.id/" target="_blank" rel="noreferrer">batikkerisonline.co.id</a></li>
+        <li>Batik Keris, halaman indeks koleksi: <a href="https://www.batikkeris.co.id/collection" target="_blank" rel="noreferrer">batikkeris.co.id/collection</a></li>
+        <li>This Is April, beranda: <a href="https://thisisapril.com/" target="_blank" rel="noreferrer">thisisapril.com</a></li>
+        <li>This Is April, FAQ: <a href="https://thisisapril.com/pages/faq" target="_blank" rel="noreferrer">thisisapril.com/pages/faq</a></li>
+        <li>Erigo Official Store, beranda: <a href="https://erigostore.co.id/" target="_blank" rel="noreferrer">erigostore.co.id</a></li>
+        <li>Nadjani, halaman produk: <a href="https://nadjani.com/" target="_blank" rel="noreferrer">nadjani.com</a></li>
+        <li>Bateeq, beranda: <a href="https://www.bateeq.com/" target="_blank" rel="noreferrer">bateeq.com</a></li>
+        <li>The Kaftan Company, pola butik Shopify: <a href="https://www.thekaftancompany.com/" target="_blank" rel="noreferrer">thekaftancompany.com</a> (riset 21 Oktober 2026, <code>docs/RESEARCH-2026-10-21-butik.md</code>)</li>
+        <li>Dokumen internal: <code>DESIGN.md</code>, <code>src/data/products.ts</code>, <code>src/data/katalog.json</code> (26 model aktif, harga default Rp100.000, berat 350 gram, kemasan 100 gram), <code>src/assets/products</code> (139 foto)</li>
+      </ul>
+      <p><strong>Tidak dipakai sebagai sumber:</strong> hijup.com (isi dirender JavaScript), elzatta.id dan klamby.com (kesalahan TLS), erigo.com (sertifikat kedaluwarsa), iwantirta.com (403), danarhadi.com dan uniclo.co.id (DNS), uniqlo.com/id, tokopedia.com, shopee.co.id, batiktrusmi.com (timeout atau tanpa teks).</p>
+    </main>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>Laporan disusun 24 Oktober 2026 dari pembacaan kode repo dan observasi teks atas situs pembanding. Angka ukuran, kebijakan retur, dan kalimat perawatan pada contoh copy adalah usulan yang harus dikonfirmasi pemilik sebelum dipublikasikan.</p>
+  <p>Batik Astina. Dokumen internal, bukan kontrak desain.</p>
+</footer>
+</body>
+</html>
