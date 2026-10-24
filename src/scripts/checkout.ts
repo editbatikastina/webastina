@@ -5,7 +5,7 @@
  * Harga yang tampil hanya untuk ringkasan. Server menghitung ulang dari
  * katalog; angka dari browser tidak pernah dipercaya.
  */
-import { bacaKeranjang, beratKirimKg, formatRupiah, jumlahUnit } from './keranjang';
+import { bacaOngkir, bacaKeranjang, beratKirimKg, formatRupiah, jumlahUnit } from './keranjang';
 
 interface ProdukData {
   slug: string;
@@ -117,9 +117,19 @@ function mulai(data: DataHalaman) {
   tulis('ringkas-subtotal', formatRupiah(subtotal));
   tulis('ringkas-berat', `${beratKg} kg`);
 
-  // Ongkir dihitung kurir lalu dikonfirmasi admin lewat WhatsApp.
-  tulis('ringkas-ongkir', 'Dikonfirmasi admin');
-  tulis('ringkas-total', formatRupiah(subtotal));
+  // Ongkir dari pilihan kurir di keranjang; kalau belum ada, admin mengonfirmasi.
+  const ongkirPilihan = bacaOngkir(items);
+  if (ongkirPilihan) {
+    tulis('ringkas-ongkir', formatRupiah(ongkirPilihan.price));
+    tulis('ringkas-kurir', `${ongkirPilihan.label} ke ${ongkirPilihan.area}`);
+    tulis('ringkas-total', formatRupiah(subtotal + ongkirPilihan.price));
+    const alamatEl = el<HTMLTextAreaElement>('alamat');
+    if (alamatEl && !alamatEl.value) alamatEl.value = `\n${ongkirPilihan.area}`;
+    el('cek-ongkir-dulu')?.setAttribute('hidden', '');
+  } else {
+    tulis('ringkas-ongkir', 'Dikonfirmasi admin');
+    tulis('ringkas-total', formatRupiah(subtotal));
+  }
 
   /* ── submit ───────────────────────────────────────────────────────────── */
 
@@ -170,6 +180,9 @@ function mulai(data: DataHalaman) {
         body: JSON.stringify({
           items: items.map((i) => ({ slug: i.slug, warna: i.warna, qty: i.qty })),
           pembeli,
+          ongkir: ongkirPilihan
+            ? { price: ongkirPilihan.price, label: ongkirPilihan.label, area: ongkirPilihan.area }
+            : null,
           turnstileToken,
         }),
       });

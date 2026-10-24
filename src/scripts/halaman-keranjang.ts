@@ -1,4 +1,6 @@
 import {
+  simpanOngkir,
+  tandaKeranjang,
   bacaKeranjang,
   simpanKeranjang,
   ubahJumlah,
@@ -250,6 +252,11 @@ function mulai() {
   };
 
   const perbaruiRingkasan = () => {
+    simpanOngkir(
+      ongkir && area && ongkir.source === 'live'
+        ? { price: ongkir.price, label: ongkir.label, area: area.label, sig: tandaKeranjang(items) }
+        : null,
+    );
     const subtotal = hitungSubtotal();
     const kg = hitungKg();
 

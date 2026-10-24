@@ -117,6 +117,41 @@ export function kosongkanKeranjang(): ItemKeranjang[] {
   return [];
 }
 
+/** Pilihan kurir dari halaman keranjang, dibawa ke checkout. */
+export interface OngkirTersimpan {
+  price: number;
+  label: string;
+  area: string;
+  sig: string;
+}
+
+export const KUNCI_ONGKIR = 'batik-astina-ongkir-v1';
+
+/** Tanda isi keranjang; ongkir hanya berlaku untuk isi yang sama. */
+export function tandaKeranjang(items: ItemKeranjang[]): string {
+  return items.map((i) => `${i.slug}:${i.warna}:${i.qty}`).sort().join('|');
+}
+
+export function simpanOngkir(nilai: OngkirTersimpan | null): void {
+  try {
+    if (nilai) localStorage.setItem(KUNCI_ONGKIR, JSON.stringify(nilai));
+    else localStorage.removeItem(KUNCI_ONGKIR);
+  } catch {
+    /* penyimpanan tidak tersedia */
+  }
+}
+
+/** Ongkir tersimpan, atau null bila tidak ada / isi keranjang sudah berubah. */
+export function bacaOngkir(items: ItemKeranjang[]): OngkirTersimpan | null {
+  try {
+    const o = JSON.parse(localStorage.getItem(KUNCI_ONGKIR) ?? 'null') as OngkirTersimpan | null;
+    if (!o || typeof o.price !== 'number' || o.sig !== tandaKeranjang(items)) return null;
+    return o;
+  } catch {
+    return null;
+  }
+}
+
 export function jumlahUnit(items: ItemKeranjang[]): number {
   return items.reduce((n, i) => n + i.qty, 0);
 }

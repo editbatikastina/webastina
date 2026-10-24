@@ -137,6 +137,11 @@ const wa = linkWa(waPesan);
               class="inline-flex min-h-11 items-center justify-center gap-2 border border-indigo px-5 py-3 text-[14px] font-medium text-indigo hover:bg-indigo hover:text-paper"
               data-slug={p.slug}
             >Tambah ke keranjang</button>
+            <button
+              id="beli-sekarang"
+              type="button"
+              class="inline-flex min-h-11 items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+            >Beli sekarang</button>
           </div>
           <p id="status-keranjang" class="mt-3 min-h-6 text-[13px] leading-6 text-soga" aria-live="polite" aria-atomic="true"></p>
           <p class="mt-1 text-[13px] leading-6 text-muted">
@@ -324,5 +329,16 @@ const wa = linkWa(waPesan);
     status.append(tautan);
 
     aturQty(1);
+  });
+
+  // Beli sekarang: tambah pilihan ini lalu langsung ke checkout.
+  document.getElementById('beli-sekarang')?.addEventListener('click', () => {
+    const slug = tambah?.dataset.slug ?? '';
+    const aktif = document.querySelector<HTMLButtonElement>('[data-ganti-warna][aria-pressed="true"]');
+    const warna = aktif?.dataset.gantiWarna ?? '';
+    if (!slug || !warna) return;
+    const sudahAda = bacaKeranjang().some((i) => i.slug === slug && i.warna === warna);
+    if (!sudahAda) tambahKeranjang(slug, warna, bacaQty());
+    window.location.assign('/checkout/');
   });
 </script>

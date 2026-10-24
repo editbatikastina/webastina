@@ -82,9 +82,14 @@ export async function onRequestPost(context) {
 
   // Zona perkiraan sudah dihapus. Ongkir dicatat 0 dulu; admin mengisi tarif
   // kurir final sebelum pelanggan membayar (docs/RESEARCH-2026-10-23-pembayaran.md 2.3).
+  // Ongkir boleh dibawa dari pilihan kurir di keranjang sebagai perkiraan.
+  // Admin tetap mengisi tarif final sebelum pelanggan membayar.
   void beratKg;
-  const ongkir = 0;
-  const zonaSimpan = zona || 'kurir';
+  const kirimanOngkir = isi?.ongkir && typeof isi.ongkir === 'object' ? isi.ongkir : null;
+  const hargaOngkir = Number(kirimanOngkir?.price);
+  const ongkir = Number.isInteger(hargaOngkir) && hargaOngkir >= 0 && hargaOngkir <= 2_000_000 ? hargaOngkir : 0;
+  const kurirPilihan = ongkir > 0 ? teks(kirimanOngkir?.label, 80) : '';
+  const zonaSimpan = (ongkir > 0 ? teks(kirimanOngkir?.area, 200) : '') || zona || 'kurir';
 
   const kunciIdempotensi = idempotensi(request);
   const sekarang = sekarangIso();
@@ -105,10 +110,10 @@ export async function onRequestPost(context) {
     try {
       await env.DB.prepare(
         `INSERT INTO pesanan
-          (kode, token_hash, status, nama, wa, alamat, zona, catatan,
+          (kode, token_hash, status, nama, wa, alamat, zona, kurir, catatan,
            subtotal, ongkir, kode_unik, total, total_aktif,
            expires_at, created_at, updated_at, idempotency_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           kode,
@@ -118,6 +123,7 @@ export async function onRequestPost(context) {
           wa,
           alamat,
           zonaSimpan,
+          kurirPilihan || null,
           catatan || null,
           subtotal,
           ongkir,
