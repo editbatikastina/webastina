@@ -11,7 +11,6 @@
 import {
   MAKS_BODY_BYTE,
   STATUS,
-  ZONA,
   detikTtl,
   galat,
   hashToken,
@@ -81,9 +80,11 @@ export async function onRequestPost(context) {
   const { nama, wa, alamat, zona, catatan } = pembeli.pembeli;
   const { baris, subtotal, beratKg } = item;
 
-  // Ongkir masih perkiraan zona. Admin mengonfirmasi tarif final sebelum
-  // pelanggan membayar, sesuai docs/RESEARCH-2026-10-23-pembayaran.md 2.3.
-  const ongkir = ZONA[zona].price * beratKg;
+  // Zona perkiraan sudah dihapus. Ongkir dicatat 0 dulu; admin mengisi tarif
+  // kurir final sebelum pelanggan membayar (docs/RESEARCH-2026-10-23-pembayaran.md 2.3).
+  void beratKg;
+  const ongkir = 0;
+  const zonaSimpan = zona || 'kurir';
 
   const kunciIdempotensi = idempotensi(request);
   const sekarang = sekarangIso();
@@ -116,7 +117,7 @@ export async function onRequestPost(context) {
           nama,
           wa,
           alamat,
-          zona,
+          zonaSimpan,
           catatan || null,
           subtotal,
           ongkir,
