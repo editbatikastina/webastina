@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://batikastina.local/skema/konten-produk-v1.json",
+  "title": "Paket konten produk Batik Astina v1",
+  "description": "Kontrak data untuk satu paket konten produk. Fakta produk tidak boleh ditimpa oleh model. Semua klaim wajib punya bukti dan status.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0"]
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slug": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "category": {
+          "type": "string",
+          "enum": ["kaftan", "gamis", "dress", "set", "lainnya"]
+        },
+        "price_idr": { "type": "integer", "minimum": 0 },
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "weight_g": { "type": "integer", "minimum": 0 },
+        "source_url": { "type": "string" },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["slug", "name", "category", "price_idr", "colors"]
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "garment_type": {
+          "type": "string",
+          "enum": ["kaftan", "gamis", "dress", "set", "lainnya"]
+        },
+        "motif_description": { "type": "string" },
+        "fabric_visible": { "type": "string" },
+        "silhouette": { "type": "string" },
+        "visible_text": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "watermark_detected": { "type": "boolean" },
+        "photo_quality": {
+          "type": "string",
+          "enum": ["layak", "perlu_perbaikan", "tidak_layak"]
+        },
+        "color_accuracy": {
+          "type": "string",
+          "enum": ["tinggi", "sedang", "rendah", "tidak_diketahui"]
+        },
+        "mismatch_flags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "needs_review": { "type": "boolean" }
+      },
+      "required": [
+        "garment_type",
+        "motif_description",
+        "watermark_detected",
+        "photo_quality",
+        "confidence",
+        "needs_review"
+      ]
+    },
+    "positioning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "audience": { "type": "string" },
+        "occasion": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "differentiators": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "proof_points": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "objections": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["audience", "occasion", "differentiators", "proof_points", "objections"]
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hooks": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "angle": {
+                "type": "string",
+                "enum": [
+                  "masalah",
+                  "kontrarian",
+                  "pilihan",
+                  "objeksi",
+                  "bukti_sosial",
+                  "styling",
+                  "asal_usul",
+                  "detail",
+                  "harga",
+                  "momen"
+                ]
+              },
+              "duration_sec": { "type": "number", "minimum": 1, "maximum": 10 },
+              "visual": { "type": "string" },
+              "risk": {
+                "type": "string",
+                "enum": ["rendah", "sedang", "tinggi"]
+              }
+            },
+            "required": ["id", "text", "angle", "duration_sec", "visual", "risk"]
+          }
+        },
+        "titles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "marketplace": { "type": "string" },
+            "pdp": { "type": "string" },
+            "seo": { "type": "string" }
+          },
+          "required": ["marketplace", "pdp", "seo"]
+        },
+        "description_blocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "intro": { "type": "string" },
+            "fabric": { "type": "string" },
+            "fit": { "type": "string" },
+            "styling": { "type": "string" },
+            "care": { "type": "string" },
+            "shipping": { "type": "string" },
+            "cta": { "type": "string" }
+          },
+          "required": ["intro", "fabric", "fit", "styling", "care", "shipping", "cta"]
+        },
+        "storyboards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "concept": { "type": "string" },
+              "duration_sec": { "type": "number", "minimum": 5, "maximum": 60 },
+              "scenes": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "t": { "type": "string" },
+                    "shot": { "type": "string" },
+                    "action": { "type": "string" },
+                    "camera": { "type": "string" },
+                    "on_screen_text": { "type": "string" },
+                    "vo": { "type": "string" },
+                    "sound": { "type": "string" }
+                  },
+                  "required": ["t", "shot", "action", "camera", "on_screen_text", "vo", "sound"]
+                }
+              }
+            },
+            "required": ["id", "concept", "duration_sec", "scenes"]
+          }
+        },
+        "vo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "script": { "type": "string" },
+            "duration_sec": { "type": "number", "minimum": 5, "maximum": 60 },
+            "tone": { "type": "string" },
+            "wpm": { "type": "integer", "minimum": 80, "maximum": 220 },
+            "pronunciation_notes": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "required": ["script", "duration_sec", "tone", "wpm"]
+        },
+        "video_prompts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "model": { "type": "string" },
+              "aspect_ratio": {
+                "type": "string",
+                "enum": ["9:16", "16:9", "1:1"]
+              },
+              "resolution": {
+                "type": "string",
+                "enum": ["720p", "1080p", "4k"]
+              },
+              "duration_sec": { "type": "number", "minimum": 3, "maximum": 10 },
+              "prompt": { "type": "string" },
+              "negative_prompt": { "type": "string" },
+              "reference_assets": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "audio_direction": { "type": "string" }
+            },
+            "required": [
+              "id",
+              "model",
+              "aspect_ratio",
+              "resolution",
+              "duration_sec",
+              "prompt",
+              "negative_prompt",
+              "reference_assets",
+              "audio_direction"
+            ]
+          }
+        },
+        "alt_text": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "hashtags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "cta": { "type": "string" }
+      },
+      "required": [
+        "hooks",
+        "titles",
+        "description_blocks",
+        "storyboards",
+        "vo",
+        "video_prompts",
+        "alt_text",
+        "cta"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "bahan",
+              "fitur",
+              "ukuran",
+              "harga",
+              "sosial",
+              "warisan",
+              "performa",
+              "lainnya"
+            ]
+          },
+          "evidence": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["terverifikasi", "perlu_verifikasi", "dilarang"]
+          }
+        },
+        "required": ["text", "type", "evidence", "status"]
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["draft", "menunggu_review", "disetujui", "ditolak"]
+        },
+        "reviewer": { "type": "string" },
+        "notes": { "type": "string" },
+        "reviewed_at": { "type": "string" }
+      },
+      "required": ["status"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string" },
+        "prompt_version": { "type": "string" },
+        "input_hashes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "created_at": { "type": "string" },
+        "cost_usd": { "type": "number", "minimum": 0 }
+      },
+      "required": ["model", "prompt_version", "input_hashes", "created_at", "cost_usd"]
+    }
+  },
+  "required": [
+    "schema_version",
+    "product",
+    "analysis",
+    "positioning",
+    "content",
+    "claims",
+    "provenance"
+  ]
+}

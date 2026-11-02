@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "product": {
+    "slug": "almina",
+    "name": "Almina",
+    "category": "kaftan",
+    "price_idr": 100000,
+    "colors": ["Abu-abu", "Bata", "Biru Muda", "Cokelat", "Kuning", "Pink Dusty", "Sage", "Ungu"],
+    "weight_g": 350,
+    "source_url": "https://www.tokopedia.com/batik-astina/gamis-kaftan-batik-terbaru-bahan-rayon-premium-jumbo-busui-motif-almina-dress-panjang-muslim-wanita-nyaman-1731489027886188467",
+    "aliases": ["Githa", "Almina"]
+  },
+  "analysis": {
+    "garment_type": "kaftan",
+    "motif_description": "Polkadot kecil di badan utama dengan panel samping bermotif geometris dan garis lengkung. Warna dasar sage, biru, dusty pink, dan varian lain sesuai foto.",
+    "fabric_visible": "Rayon santung, jatuh lembut, tidak kaku, dengan kilau tipis di bawah cahaya studio.",
+    "silhouette": "Potongan longgar, lengan karet, panjang sekitar mata kaki, tanpa belt.",
+    "visible_text": ["Githa", "SHOFIYA", "MATT RAYON COTTON LD 180 PJ 138"],
+    "watermark_detected": true,
+    "photo_quality": "perlu_perbaikan",
+    "color_accuracy": "sedang",
+    "mismatch_flags": [
+      "label_foto_berbeda_dengan_nama_lokal",
+      "watermark_pihak_ketiga",
+      "foto_perlu_hak_pakai"
+    ],
+    "confidence": 0.86,
+    "needs_review": true
+  },
+  "positioning": {
+    "audience": "Perempuan 25-45 yang mencari kaftan harian longgar, nyaman, dan tidak terlalu ramai.",
+    "occasion": ["harian", "kantor", "arisan", "perjalanan", "kondangan siang"],
+    "differentiators": [
+      "Delapan pilihan warna dalam satu potongan",
+      "Rayon santung yang jatuh lembut",
+      "Potongan longgar dengan lengan karet"
+    ],
+    "proof_points": [
+      "5.701 terjual di listing utama Tokopedia per 2 November 2026",
+      "Rating 4,5 dari 222 ulasan di listing utama",
+      "17 media pada listing utama"
+    ],
+    "objections": [
+      "Warna di layar bisa berbeda dari kain",
+      "Ukuran tidak dicantumkan per model di situs",
+      "Harga situs Rp100.000, lebih tinggi dari harga Tokopedia Rp85.000"
+    ]
+  },
+  "content": {
+    "hooks": [
+      {
+        "id": "almina-h1",
+        "text": "Delapan warna, satu potongan. Yang mana buat kamu?",
+        "angle": "pilihan",
+        "duration_sec": 3,
+        "visual": "Flat lay delapan warna, tangan memilih satu.",
+        "risk": "rendah"
+      },
+      {
+        "id": "almina-h2",
+        "text": "Kaftan polkadot ini jatuhnya lembut, bukan kaku.",
+        "angle": "detail",
+        "duration_sec": 3,
+        "visual": "Close-up kain digerakkan perlahan di depan jendela.",
+        "risk": "rendah"
+      },
+      {
+        "id": "almina-h3",
+        "text": "Kalau kamu malas mix and match, ini kaftan yang tinggal pakai.",
+        "angle": "masalah",
+        "duration_sec": 3,
+        "visual": "Model berjalan santai, satu potong kaftan, tanpa layer.",
+        "risk": "rendah"
+      },
+      {
+        "id": "almina-h4",
+        "text": "Terjual 5.700+ kali. Tapi ada satu hal yang perlu kamu cek sebelum beli.",
+        "angle": "bukti_sosial",
+        "duration_sec": 4,
+        "visual": "Angka terjual di layar, lalu potongan ke close-up warna kain.",
+        "risk": "sedang"
+      },
+      {
+        "id": "almina-h5",
+        "text": "Rayon santung, lengan karet, longgar. Nyaman buat seharian.",
+        "angle": "detail",
+        "duration_sec": 4,
+        "visual": "Detail lengan karet dan jahitan, lalu model duduk.",
+        "risk": "rendah"
+      }
+    ],
+    "titles": {
+      "marketplace": "Kaftan Almina Rayon Santung Polkadot 8 Warna Busui Friendly",
+      "pdp": "Kaftan Almina: Rayon Santung Polkadot, 8 Warna",
+      "seo": "Kaftan Almina Rayon Santung 8 Warna | Batik Astina Pekalongan"
+    },
+    "description_blocks": {
+      "intro": "Kaftan Almina hadir dengan potongan longgar yang jatuh lembut, cocok untuk hari-hari ketika kamu ingin tampil rapi tanpa banyak lapisan.",
+      "fabric": "Bahan rayon santung, tenunan ringan yang tidak kaku dan menyerap keringat. Motif polkadot kecil dengan panel samping geometris memberi kesan hidup tanpa terlalu ramai.",
+      "fit": "Satu ukuran longgar dengan lengan karet. Panjang dan lingkar dada perlu dicek per model; tanyakan lewat WhatsApp sebelum memesan bila kamu butuh angka pasti.",
+      "styling": "Padukan dengan hijab senada untuk acara siang, atau hijab netral dan sandal kulit untuk harian. Kaftan ini juga bisa dipakai sebagai outer ringan di atas gamis polos.",
+      "care": "Cuci tangan dengan air dingin dan sabun lembut, jangan pakai pemutih, jemur di tempat teduh, setrika suhu rendah dari sisi dalam.",
+      "shipping": "Dikirim dari Pekalongan. Berat dan ongkir dihitung di keranjang; stok dan promo terbaru ada di marketplace.",
+      "cta": "Cek warna dan stok di Tokopedia Batik Astina, atau tanya ukuran lewat WhatsApp."
+    },
+    "storyboards": [
+      {
+        "id": "almina-sb1",
+        "concept": "Delapan warna, satu potongan: dari kain ke tubuh.",
+        "duration_sec": 20,
+        "scenes": [
+          {
+            "t": "0-3s",
+            "shot": "Close-up kain sage digerakkan perlahan",
+            "action": "Tangan mengambil ujung kain dan menjatuhkannya",
+            "camera": "Static, 50mm, f/2.8, cahaya jendela",
+            "on_screen_text": "Delapan warna, satu potongan.",
+            "vo": "Delapan warna, satu potongan yang jatuh lembut.",
+            "sound": "Musik akustik lembut, tanpa dialog"
+          },
+          {
+            "t": "3-9s",
+            "shot": "Model berjalan santai, ganti warna biru dan dusty pink",
+            "action": "Walk-in sederhana, kain bergerak natural",
+            "camera": "Slow tracking, full body, 35mm",
+            "on_screen_text": "Sage · Biru · Dusty Pink",
+            "vo": "Kaftan Almina dari rayon santung, longgar, dengan lengan karet yang nyaman.",
+            "sound": "Musik berlanjut"
+          },
+          {
+            "t": "9-15s",
+            "shot": "Detail lengan karet, jahitan, dan jatuh kain",
+            "action": "Tangan menyentuh lengan dan hem",
+            "camera": "Macro, slow pan",
+            "on_screen_text": "Rayon santung · lengan karet",
+            "vo": "Cocok untuk harian, arisan, sampai acara keluarga.",
+            "sound": "Musik berlanjut"
+          },
+          {
+            "t": "15-20s",
+            "shot": "Flat lay empat warna, logo toko kecil di pojok",
+            "action": "Tangan meletakkan hijab di samping kaftan",
+            "camera": "Top-down, static",
+            "on_screen_text": "Cek warna lengkap di Tokopedia",
+            "vo": "Pilih warna favoritmu, lalu cek stoknya di Tokopedia Batik Astina.",
+            "sound": "Musik turun, CTA"
+          }
+        ]
+      }
+    ],
+    "vo": {
+      "script": "Delapan warna, satu potongan yang jatuh lembut. Kaftan Almina dari rayon santung, longgar, dengan lengan karet yang nyaman. Cocok untuk harian, arisan, sampai acara keluarga. Pilih warna favoritmu, lalu cek stoknya di Tokopedia Batik Astina.",
+      "duration_sec": 20,
+      "tone": "Hangat, percakapan, tidak menjual berlebihan",
+      "wpm": 135,
+      "pronunciation_notes": [
+        "Pekalongan: pe-ka-lo-ngan",
+        "santung: san-tung",
+        "busui: bu-sui"
+      ]
+    },
+    "video_prompts": [
+      {
+        "id": "almina-v1",
+        "model": "gemini-omni-1.1-flash",
+        "aspect_ratio": "9:16",
+        "resolution": "720p",
+        "duration_sec": 8,
+        "prompt": "Vertical 9:16, 8 seconds, 720p. A female model wearing a loose sage-green rayon kaftan with small white polka dots and geometric side panels, standing in a bright minimalist Pekalongan studio with warm morning window light. Slow push-in from full body to fabric detail; she lifts one sleeve slightly and the fabric falls naturally. Preserve the exact motif, color, and silhouette from the reference image. Natural skin texture, no beauty retouching. No text, no logo, no watermark, no extra people. Soft ambient instrumental, no dialogue.",
+        "negative_prompt": "Do not change the motif, do not add floral patterns, do not saturate the green, do not add text or logos, do not generate extra fingers, do not use a different fabric.",
+        "reference_assets": ["src/assets/products/19-almina/sage.jpg"],
+        "audio_direction": "Soft acoustic instrumental, no speech; Indonesian VO added in post."
+      }
+    ],
+    "alt_text": [
+      "Model memakai kaftan Almina warna sage dengan motif polkadot dan panel samping geometris.",
+      "Detail kain rayon santung kaftan Almina warna sage.",
+      "Flat lay delapan warna kaftan Almina."
+    ],
+    "hashtags": ["#BatikAstina", "#KaftanPekalongan", "#KaftanRayon", "#BusanaMuslim", "#Pekalongan"],
+    "cta": "Cek warna dan stok di Tokopedia Batik Astina."
+  },
+  "claims": [
+    {
+      "text": "Bahan rayon santung",
+      "type": "bahan",
+      "evidence": "PDP lokal dan deskripsi Tokopedia menyebut rayon santung.",
+      "status": "terverifikasi"
+    },
+    {
+      "text": "Tersedia 8 warna",
+      "type": "fitur",
+      "evidence": "Katalog lokal dan listing Tokopedia utama sama-sama menampilkan 8 warna.",
+      "status": "terverifikasi"
+    },
+    {
+      "text": "5.700+ terjual",
+      "type": "sosial",
+      "evidence": "Snapshot listing Tokopedia 2 November 2026: 5.701 terjual.",
+      "status": "terverifikasi"
+    },
+    {
+      "text": "Busui friendly",
+      "type": "fitur",
+      "evidence": "Deskripsi Tokopedia menyebut resleting depan; belum dicek pada semua warna.",
+      "status": "perlu_verifikasi"
+    },
+    {
+      "text": "Produk diakui UNESCO",
+      "type": "warisan",
+      "evidence": "UNESCO mengakui Batik Indonesia, bukan produk ini secara spesifik.",
+      "status": "dilarang"
+    },
+    {
+      "text": "Tidak luntur",
+      "type": "performa",
+      "evidence": "Tidak ada uji colorfastness yang terdokumentasi.",
+      "status": "dilarang"
+    }
+  ],
+  "review": {
+    "status": "menunggu_review",
+    "reviewer": "",
+    "notes": "Foto utama berwatermark dan menampilkan label Githa. Ganti foto atau pastikan hak pakai sebelum publish.",
+    "reviewed_at": ""
+  },
+  "provenance": {
+    "model": "gemini-3.8-flash",
+    "prompt_version": "analisis-v1",
+    "input_hashes": ["sha256:contoh-almina-2026-11-02"],
+    "created_at": "2026-11-02T00:00:00Z",
+    "cost_usd": 0.015
+  }
+}
