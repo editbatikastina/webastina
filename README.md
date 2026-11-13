@@ -88,8 +88,10 @@ Buka `/admin/` setelah login Access. Saat pengujian lokal, halaman menampilkan f
 
 - Satu provider: **mengantar** (`https://api-public.mengantar.com`). Tidak ada provider cadangan.
 - Berat dihitung di server dari berat produk dikali jumlah, ditambah packing 100 g sekali, lalu dibulatkan ke atas ke kilogram utuh, minimal 1 kg. Browser tidak pernah mengirim berat.
-- `GET /api/area?keyword=<kata>` mengembalikan `{ mode, hasil[], alasan }`. `mode` bernilai `live` (hasil mengantar) atau `perkiraan` (dataset `public/data/wilayah.json`). Hasil dibatasi 8, keranjang menampilkan 5 teratas.
-- `alasan` menjelaskan kenapa mode perkiraan dipakai: `NO_KEY` (kredensial belum terbaca), `UPSTREAM_TIMEOUT`, `UPSTREAM_ERROR`, `EMPTY`, atau `null`.
+- `GET /api/area?keyword=<kata>` mengembalikan `{ mode, hasil[], alasan, upstream? }`. `mode` bernilai `live` (hasil mengantar) atau `perkiraan` (dataset `public/data/wilayah.json`). Hasil dibatasi 8, keranjang menampilkan 5 teratas.
+- Pencarian area hanya butuh `MENGANTAR_API_KEY`; tarif live butuh key dan `MENGANTAR_ORIGIN_ID`. Jadi kalau area sudah `live` tetapi tarif tetap `perkiraan`, yang kurang adalah origin id.
+- `alasan` menjelaskan kenapa mode perkiraan dipakai: `NO_KEY` (API key belum terbaca), `UPSTREAM_TIMEOUT`, `UPSTREAM_ERROR`, `EMPTY`, atau `null`.
+- Kalau upstream menolak, `/api/area` menyertakan `upstream: { status, pesan }` (mis. `{"status":403,"pesan":"Not allowed"}`) dan `/api/ongkir` menyertakan `upstream` yang sama di balasan galat. Tidak ada rahasia di dalamnya, jadi operator bisa diagnosa cukup dari `curl`.
 - `GET /api/ongkir?dest=...&nama=...&slug=...&qty=...` untuk satu produk, `...&items=almina:2,hana:1` untuk banyak baris, atau `POST /api/ongkir` dengan body `{ dest, nama, items: [{ slug, qty }] }`.
 - Balasan sukses: `{ mode, beratKg, zona, hasil[], perkiraan, alasan, diambilPada }`. Setiap baris `hasil` berisi `{ kurir, layanan, harga, eta, cod }`.
 - `dest` 24 karakter hex berarti area mengantar dan memakai tarif live. `dest` berawalan `w:` berarti area dataset lokal dan selalu memakai perkiraan zona.
@@ -107,10 +109,10 @@ Buka `/admin/` setelah login Access. Saat pengujian lokal, halaman menampilkan f
 
 Set di Cloudflare Pages, bukan di repo:
 
-- `MENGANTAR_API_KEY`: API key mengantar. Simpan sebagai secret.
+- `MENGANTAR_API_KEY`: API key mengantar. Simpan sebagai secret. Kunci dari aplikasi **sandbox** hanya berlaku di `https://sandbox.mengantar.com`, bukan di produksi.
 - `MENGANTAR_ORIGIN_ID`: `_id` area asal, 24 karakter hex, dari hasil `/address/search`. Bukan pickup id.
 - `MENGANTAR_HANDLING_RP`: opsional, bilangan bulat rupiah. Default 0. Ditambahkan ke tarif live lalu dibulatkan ke atas 500.
-- `MENGANTAR_BASE_URL`: hanya untuk pengujian lokal dengan server tiruan. Kosongkan di produksi supaya permintaan menuju `https://api-public.mengantar.com`.
+- `MENGANTAR_BASE_URL`: hanya untuk pengujian lokal dengan server tiruan. Kosongkan di produksi supaya permintaan menuju `https://api-public.mengantar.com`. Untuk mencoba kunci sandbox, isi `https://sandbox.mengantar.com` — hanya untuk uji coba, jangan di produksi.
 
 Checkout, admin, dan notifikasi:
 
@@ -132,6 +134,15 @@ Tanpa `MENGANTAR_API_KEY` dan `MENGANTAR_ORIGIN_ID`, `/api/area` dan `/api/ongki
 `.dev.vars` dan `.dev.vars.*` sudah masuk `.gitignore`; `.dev.vars.example` sengaja dikecualikan supaya daftar variabel tetap terdokumentasi. Jangan pernah menaruh kunci asli di file yang dilacak Git.
 
 ## Menguji ongkir
+
+Sebelum menyalakan dev server, pastikan kredensial mengantar benar-benar diterima upstream:
+
+```sh
+cp .dev.vars.example .dev.vars   # isi MENGANTAR_API_KEY dan MENGANTAR_ORIGIN_ID
+npm run cek:ongkir               # atau: node scripts/cek-mengantar.mjs pekalongan
+```
+
+Skrip itu memanggil tiga endpoint yang dipakai situs (pencarian area, tarif kurir, dan pembanding `allEstimatePublic`), mencetak status HTTP beserta pesan upstream, dan menyebut penyebab paling mungkin kalau gagal (kunci sandbox, batas IP, origin id salah). Kunci tidak pernah dicetak penuh.
 
 `npm run dev` sudah melayani `/api/area` dan `/api/ongkir` lewat plugin Vite di `astro.config.mjs`. Nilai dibaca dari `.dev.vars` (format wrangler) atau environment shell, jadi wrangler tidak perlu untuk pengembangan sehari-hari:
 
@@ -163,6 +174,22 @@ wrangler pages dev dist --port 8789 --ip 127.0.0.1 \
 ```
 
 Jangan memakai `MENGANTAR_BASE_URL` di produksi. Cloudflare Pages mengompilasi `functions/**/*.ts` langsung saat deploy; tidak ada langkah bundling tambahan.
+
+### Kalau produksi masih `mode: "perkiraan"`
+
+Urutkan pemeriksaan seperti ini, dari yang paling sering:
+
+```sh
+curl -s 'https://<domain>/api/area?keyword=pekalongan'
+```
+
+1. `alasan: "NO_KEY"` berarti Function tidak melihat `MENGANTAR_API_KEY` sama sekali. Periksa: variabel diisi di project Pages yang benar (`webastina`, bukan project admin), di environment **Production** (bukan hanya Preview), dan **deployment baru dibuat setelah** variabel disimpan. Env tidak ikut ke deployment lama.
+2. `alasan: null` tetapi `mode: "perkiraan"` dengan `upstream.status: 403` berarti kunci terbaca tetapi ditolak. Biasanya kunci dari aplikasi sandbox (pakai `https://sandbox.mengantar.com` untuk mengujinya) atau ada batasan IP pada kunci di Pengaturan Akun mengantar. Cloudflare Workers keluar dari IP publik yang berubah-ubah, jadi batas IP harus dikosongkan.
+3. `mode: "live"` di `/api/area` tetapi `/api/ongkir` tetap `perkiraan` berarti `MENGANTAR_ORIGIN_ID` kosong atau bukan 24 hex. Ambil `_id` sebuah area dari hasil pencarian, bukan `_id` alamat pickup.
+4. `upstream.status: 404` pada `/api/ongkir` berarti id tujuan bukan id area mengantar, atau origin id berasal dari endpoint lain.
+5. `upstream.status: 0` atau `alasan: "UPSTREAM_TIMEOUT"` berarti jaringan ke mengantar lambat; ulangi sekali lagi sebelum menyimpulkan kunci salah.
+
+Semua pemeriksaan di atas bisa diulang dari mesin lokal dengan `npm run cek:ongkir`.
 
 ## Deploy
 

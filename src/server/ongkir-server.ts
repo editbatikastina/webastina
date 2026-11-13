@@ -39,11 +39,21 @@ export const BASE_MENGANTAR = 'https://api-public.mengantar.com';
  * di produksi nilainya kosong sehingga selalu memakai `BASE_MENGANTAR`.
  */
 export function dasarMengantar(env: Record<string, string | undefined>): string {
-  const nilai = env.MENGANTAR_BASE_URL;
-  if (typeof nilai === 'string' && /^https?:\/\//i.test(nilai.trim())) {
-    return nilai.trim().replace(/\/+$/, '');
-  }
+  const nilai = envBersih(env, 'MENGANTAR_BASE_URL');
+  if (/^https?:\/\//i.test(nilai)) return nilai.replace(/\/+$/, '');
   return BASE_MENGANTAR;
+}
+
+/**
+ * Nilai env yang sudah dirapikan.
+ *
+ * Panel Cloudflare kadang menyimpan nilai dengan spasi atau baris baru di
+ * ujung. Nilai seperti itu tetap "ada", tetapi URL yang dibentuk jadi rusak,
+ * jadi semua pembacaan rahasia lewat fungsi ini.
+ */
+export function envBersih(env: Record<string, string | undefined>, nama: string): string {
+  const nilai = env[nama];
+  return typeof nilai === 'string' ? nilai.trim() : '';
 }
 
 /** Batas waktu satu panggilan ke mengantar, dalam milidetik. */
@@ -86,9 +96,18 @@ export interface Balasan {
   diambilPada: string;
 }
 
-/** API key dan area asal sekaligus ada kalau mode live bisa dipakai. */
-export function siapLive(env: Record<string, string | undefined>): boolean {
-  return Boolean(env.MENGANTAR_API_KEY && env.MENGANTAR_ORIGIN_ID);
+/**
+ * Pencarian area hanya butuh API key: endpoint `/address/search` tidak memakai
+ * area asal. Memisahkan syarat ini membuat area live tetap bisa dipakai walau
+ * `MENGANTAR_ORIGIN_ID` belum diisi.
+ */
+export function siapCari(env: Record<string, string | undefined>): boolean {
+  return Boolean(envBersih(env, 'MENGANTAR_API_KEY'));
+}
+
+/** Tarif live butuh API key dan area asal sekaligus. */
+export function siapTarif(env: Record<string, string | undefined>): boolean {
+  return Boolean(envBersih(env, 'MENGANTAR_API_KEY') && envBersih(env, 'MENGANTAR_ORIGIN_ID'));
 }
 
 /**
@@ -225,13 +244,38 @@ function ambilNamaArea(item: Record<string, unknown>): string {
   return '';
 }
 
+/** Galat dari upstream yang membawa status HTTP dan pesan singkatnya. */
+export class GalatUpstream extends Error {
+  readonly status: number;
+  readonly pesan: string;
+
+  constructor(status: number, pesan: string) {
+    super(`upstream ${status}${pesan ? `: ${pesan}` : ''}`);
+    this.name = 'GalatUpstream';
+    this.status = status;
+    this.pesan = pesan;
+  }
+}
+
+/** Pesan galat dari body JSON upstream, dipotong supaya log tetap ringkas. */
+async function pesanGalat(res: Response): Promise<string> {
+  try {
+    const isi = (await res.json()) as { message?: unknown; error?: unknown };
+    if (typeof isi?.message === 'string') return isi.message.trim().slice(0, 120);
+    if (typeof isi?.error === 'string') return isi.error.trim().slice(0, 120);
+  } catch {
+    /* body bukan JSON, biarkan kosong */
+  }
+  return '';
+}
+
 /** Panggil upstream dengan batas waktu. Mengembalikan body JSON atau null. */
 async function panggil(url: URL, timeoutMs: number): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
+    if (!res.ok) throw new GalatUpstream(res.status, await pesanGalat(res));
     return await res.json();
   } finally {
     clearTimeout(timer);
@@ -257,18 +301,20 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
     return json({ error: { code: 'INVALID_KEYWORD' } }, 400);
   }
   if (keyword.length < 2) {
-    return json({ mode: siapLive(env) ? 'live' : 'perkiraan', hasil: [] }, 200);
+    return json({ mode: siapCari(env) ? 'live' : 'perkiraan', hasil: [] }, 200);
   }
 
-  const mode = siapLive(env) ? 'live' : 'perkiraan';
+  const mode: Mode = siapCari(env) ? 'live' : 'perkiraan';
   let hasil: Area[] = [];
   let modeDipakai: Mode = mode;
   let alasan: 'NO_KEY' | 'UPSTREAM_TIMEOUT' | 'UPSTREAM_ERROR' | 'EMPTY' | null =
     mode === 'live' ? null : 'NO_KEY';
+  /** Status dan pesan upstream saat pencarian gagal, untuk diagnosa operator. */
+  let upstream: { status: number | null; pesan: string } | null = null;
 
   if (mode === 'live') {
     try {
-      const alamat = new URL(`${dasarMengantar(env)}/api/public/${env.MENGANTAR_API_KEY}/address/search`);
+      const alamat = new URL(`${dasarMengantar(env)}/api/public/${envBersih(env, 'MENGANTAR_API_KEY')}/address/search`);
       alamat.searchParams.set('keyword', keyword);
       const body = (await panggil(alamat, TIMEOUT_UPSTREAM_MS)) as { data?: unknown };
       const items = cariArray(body?.data ?? body);
@@ -291,7 +337,10 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
     } catch (e) {
       const nama = (e as Error)?.name;
       alasan = nama === 'AbortError' ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_ERROR';
-      catat({ ev: 'area-upstream-gagal', alasan, pesan: String((e as Error)?.message ?? e) });
+      const status = e instanceof GalatUpstream ? e.status : null;
+      const pesan = e instanceof GalatUpstream ? e.pesan : String((e as Error)?.message ?? e).slice(0, 120);
+      upstream = { status, pesan };
+      catat({ ev: 'area-upstream-gagal', alasan, status, pesan });
       hasil = [];
     }
     if (!hasil.length && !alasan) alasan = 'EMPTY';
@@ -304,8 +353,19 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
     if (!alasan) alasan = 'EMPTY';
   }
 
-  catat({ ev: 'area', mode: modeDipakai, alasan, jumlah: hasil.length });
-  return json({ mode: modeDipakai, hasil, alasan }, 200, 'public, s-maxage=1800');
+  catat({
+    ev: 'area',
+    mode: modeDipakai,
+    alasan,
+    jumlah: hasil.length,
+    key: siapCari(env),
+    origin: Boolean(envBersih(env, 'MENGANTAR_ORIGIN_ID')),
+  });
+  return json(
+    { mode: modeDipakai, hasil, alasan, ...(upstream ? { upstream } : {}) },
+    200,
+    'public, s-maxage=1800',
+  );
 }
 
 /**
@@ -345,7 +405,7 @@ export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Re
   if (valid.error) return valid.error;
   const beratKg = valid.beratKg!;
 
-  const mode: Mode = siapLive(env) ? 'live' : 'perkiraan';
+  const mode: Mode = siapTarif(env) ? 'live' : 'perkiraan';
 
   // Zona hanya perlu dicari kalau tarif live tidak tersedia.
   const zona: Zona | null = minta.nama ? zonaDariNama(WILAYAH, minta.nama) : null;
@@ -396,21 +456,29 @@ export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Re
     }
 
     // Upstream gagal: turun ke tarif zona kalau zona diketahui.
-    catat({ ev: 'ongkir-upstream-gagal', dest, beratKg, ms, kode: hasil.kode });
+    catat({ ev: 'ongkir-upstream-gagal', dest, beratKg, ms, kode: hasil.kode, status: hasil.status, pesan: hasil.pesan });
+    const galat = { status: hasil.status, pesan: hasil.pesan };
     if (!zona) {
-      return json({ error: { code: hasil.kode } }, hasil.kode === 'UPSTREAM_TIMEOUT' ? 504 : 502);
+      return json(
+        { error: { code: hasil.kode }, upstream: galat },
+        hasil.kode === 'UPSTREAM_TIMEOUT' ? 504 : 502,
+      );
     }
     return json(
       {
         error: { code: hasil.kode },
+        upstream: galat,
         fallback: tarifPerkiraan(zona, beratKg).map((t) => ({ ...t, mode: 'perkiraan', beratKg, zona })),
       },
       hasil.kode === 'UPSTREAM_TIMEOUT' ? 504 : 502,
     );
   }
 
-  // Belum ada API key: tarif perkiraan dari zona.
-  const paket = paketZona(dest);
+  // Belum ada kredensial lengkap: tarif perkiraan dari zona.
+  // `dest` bisa berupa id area mengantar (hasil pencarian live) sementara
+  // `MENGANTAR_ORIGIN_ID` belum diisi. Zona dari `nama` tetap dipakai supaya
+  // pembeli melihat perkiraan, bukan galat "pilih area tujuan".
+  const paket = paketZona(dest) ?? zona;
   if (!paket) return json({ error: { code: 'INVALID_DEST' } }, 400);
   const body: Balasan = {
     mode: 'perkiraan',
@@ -526,7 +594,14 @@ function validasiItems(items: ItemMinta[]): { beratKg?: number; error?: Response
 /** Hasil permintaan tarif ke mengantar. */
 export type HasilTarif =
   | { ok: true; tarif: Tarif[] }
-  | { ok: false; kode: 'UPSTREAM_TIMEOUT' | 'UPSTREAM_ERROR' };
+  | {
+      ok: false;
+      kode: 'UPSTREAM_TIMEOUT' | 'UPSTREAM_ERROR';
+      /** Status HTTP upstream, null kalau gagal sebelum ada balasan. */
+      status: number | null;
+      /** Pesan singkat dari upstream, untuk log dan diagnosa. */
+      pesan: string;
+    };
 
 /**
  * Minta tarif semua kurir ke mengantar.
@@ -538,8 +613,9 @@ export async function ambilTarif(
   destinationId: string,
   beratKg: number,
 ): Promise<HasilTarif> {
-  const url = new URL(`${dasarMengantar(env)}/api/public/${env.MENGANTAR_API_KEY}/order/estimate`);
-  url.searchParams.set('origin_id', env.MENGANTAR_ORIGIN_ID!);
+  const kunci = envBersih(env, 'MENGANTAR_API_KEY');
+  const url = new URL(`${dasarMengantar(env)}/api/public/${kunci}/order/estimate`);
+  url.searchParams.set('origin_id', envBersih(env, 'MENGANTAR_ORIGIN_ID'));
   url.searchParams.set('destination_id', destinationId);
   url.searchParams.set('weight', String(beratKg));
   url.searchParams.set('courier', 'all');
@@ -548,9 +624,13 @@ export async function ambilTarif(
   const timer = setTimeout(() => controller.abort(), TIMEOUT_UPSTREAM_MS);
   try {
     const res = await fetch(url, { signal: controller.signal, headers: { accept: 'application/json' } });
-    if (!res.ok) return { ok: false, kode: 'UPSTREAM_ERROR' };
+    if (!res.ok) {
+      return { ok: false, kode: 'UPSTREAM_ERROR', status: res.status, pesan: await pesanGalat(res) };
+    }
     const body = (await res.json()) as { success?: boolean; data?: unknown };
-    if (!body || body.success !== true || !body.data) return { ok: false, kode: 'UPSTREAM_ERROR' };
+    if (!body || body.success !== true || !body.data) {
+      return { ok: false, kode: 'UPSTREAM_ERROR', status: res.status, pesan: 'balasan tanpa data' };
+    }
 
     // Biaya penanganan hanya untuk tarif live, lalu dibulatkan ke atas Rp500.
     const handling = Math.max(0, Number(env.MENGANTAR_HANDLING_RP) || 0);
@@ -562,9 +642,9 @@ export async function ambilTarif(
   } catch (e) {
     const pesan = String((e as Error)?.message ?? e);
     if (pesan.includes('abort') || (e as Error)?.name === 'AbortError') {
-      return { ok: false, kode: 'UPSTREAM_TIMEOUT' };
+      return { ok: false, kode: 'UPSTREAM_TIMEOUT', status: null, pesan: 'timeout' };
     }
-    return { ok: false, kode: 'UPSTREAM_ERROR' };
+    return { ok: false, kode: 'UPSTREAM_ERROR', status: null, pesan: pesan.slice(0, 120) };
   } finally {
     clearTimeout(timer);
   }
