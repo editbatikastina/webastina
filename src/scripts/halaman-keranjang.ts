@@ -17,6 +17,7 @@ import {
 } from './keranjang';
 
 const MAKS_CEK_UNIT = 50;
+const MAKS_CEK_BARIS = 20;
 
 interface ProdukKeranjang {
   slug: string;
@@ -28,65 +29,57 @@ interface ProdukKeranjang {
   warna: Record<string, string>;
 }
 
-interface ZonaData {
-  id: string;
-  label: string;
-  harga: number;
-  cakupan: string;
-}
-
 interface DataHalaman {
   katalog: ProdukKeranjang[];
-  zona: ZonaData[];
   packingGram: number;
   nomorWa: string | null;
   catatanOngkir: string;
 }
 
+/** Satu tarif seperti yang dikirim `src/server/ongkir-server.ts`. */
+interface TarifApi {
+  kurir: string;
+  layanan: string | null;
+  harga: number;
+  eta: string | null;
+  cod: boolean;
+}
+
+/** Tarif yang sudah diseragamkan untuk tampilan. */
 interface Rate {
   courier: string;
   service: string | null;
   price: number;
   etd: string | null;
   cod: boolean;
-}
-
-interface FallbackApi {
-  zona: string;
-  label: string;
-  price: number;
-  satuan?: string;
-  catatan?: string;
+  /** true kalau ini perkiraan zona, bukan tarif kurir sungguhan. */
+  perkiraan: boolean;
 }
 
 interface DataOngkirApi {
-  source?: 'live' | 'fallback' | 'error';
-  provider?: 'mengantar' | 'raja';
-  fallbackFrom?: 'mengantar';
+  mode?: 'live' | 'perkiraan';
   beratKg?: number;
-  rates?: Rate[];
-  fetchedAt?: string;
-  stale?: boolean;
-  handling?: number;
-  reason?: string;
-  fallback?: FallbackApi | null;
-  note?: string;
+  zona?: string | null;
+  hasil?: TarifApi[];
+  perkiraan?: boolean;
+  alasan?: string | null;
+  diambilPada?: string;
+  fallback?: TarifApi[] | null;
   error?: { code?: string; message?: string };
 }
 
+/** Satu area hasil pencarian, sudah diseragamkan untuk tampilan. */
 interface Area {
   id: string;
-  provider?: 'mengantar' | 'raja';
   label: string;
-  kota?: string | null;
-  provinsi?: string | null;
-  kodePos?: string | null;
+  provinsi: string;
+  zona: string;
 }
 
 interface DataAreaApi {
-  suggestions?: Area[];
-  provider?: 'mengantar' | 'raja';
-  note?: string;
+  mode?: 'live' | 'perkiraan';
+  hasil?: { id: string; nama: string; provinsi: string; zona: string }[];
+  alasan?: string | null;
   error?: { code?: string; message?: string };
 }
 
@@ -97,7 +90,10 @@ interface OngkirTerpilih {
 }
 
 const kunciRate = (r: Rate) => `${r.courier}|${r.service ?? ''}|${r.price}|${r.etd ?? ''}`;
-const labelRate = (r: Rate) => [r.courier, r.service, r.etd].filter(Boolean).join(', ');
+const labelRate = (r: Rate) =>
+  r.perkiraan
+    ? `Perkiraan zona ${r.courier}`
+    : [r.courier, r.service, r.etd].filter(Boolean).join(', ');
 
 function node<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -118,7 +114,6 @@ function mulai() {
   const memuat = document.getElementById('memuat-keranjang');
   const status = document.getElementById('status-keranjang');
   const inputArea = document.getElementById('tujuan') as HTMLInputElement | null;
-  const pilihZona = document.getElementById('zona') as HTMLSelectElement | null;
   const saranArea = document.getElementById('saran-area') as HTMLUListElement | null;
   const statusArea = document.getElementById('status-area');
   const memuatArea = document.getElementById('memuat-area');
@@ -163,13 +158,12 @@ function mulai() {
     return;
   }
 
-  if (!data || !Array.isArray(data.katalog) || !Array.isArray(data.zona)) {
+  if (!data || !Array.isArray(data.katalog)) {
     memuat.textContent = 'Data keranjang gagal dimuat. Buka ulang halaman.';
     return;
   }
 
   const peta = new Map(data.katalog.map((p) => [p.slug, p]));
-  const petaZona = new Map(data.zona.map((z) => [z.id, z]));
   const packingGram = Math.max(0, Number(data.packingGram) || 100);
 
   let items: ItemKeranjang[] = [];
@@ -234,7 +228,7 @@ function mulai() {
       };
     });
 
-    const tujuan = area?.label ?? petaZona.get(pilihZona?.value ?? '')?.label;
+    const tujuan = area?.label ?? '';
     const teks = pesanPesanan(baris, {
       subtotal,
       beratKg: kg,
@@ -253,7 +247,7 @@ function mulai() {
 
   const perbaruiRingkasan = () => {
     simpanOngkir(
-      ongkir && area && ongkir.source === 'live'
+      ongkir && area
         ? { price: ongkir.price, label: ongkir.label, area: area.label, sig: tandaKeranjang(items) }
         : null,
     );
@@ -300,7 +294,6 @@ function mulai() {
   const pilihArea = (pilihan: Area) => {
     area = pilihan;
     inputArea.value = pilihan.label;
-    if (pilihZona) pilihZona.value = '';
     saran = [];
     permintaanArea += 1;
 
@@ -344,7 +337,7 @@ function mulai() {
         'tabular shrink-0 text-[11px]',
         i === indeksAktif ? 'text-paper/80' : 'text-muted',
       ].join(' ');
-      kode.textContent = pilihan.kodePos ?? '';
+      kode.textContent = pilihan.provinsi;
 
       opsi.append(teks, kode);
       opsi.addEventListener('mousedown', (e) => {
@@ -374,31 +367,33 @@ function mulai() {
     statusArea.textContent = 'Mencari area...';
 
     try {
-      const res = await fetch(`/api/area?q=${encodeURIComponent(kata)}`, {
+      const res = await fetch(`/api/area?keyword=${encodeURIComponent(kata)}`, {
         headers: { accept: 'application/json' },
       });
       const payload = (await res.json().catch(() => null)) as DataAreaApi | null;
 
       if (nomor !== permintaanArea) return;
 
-      const saranBaru = payload?.suggestions;
-
-      if (!res.ok || !Array.isArray(saranBaru)) {
+      if (!res.ok) {
         saran = [];
         tutupSaran();
         statusArea.textContent =
-          res.status === 404 || res.status === 503
-            ? 'Pencarian area belum aktif. Pakai perkiraan zona di bawah.'
-            : (payload?.error?.message ?? 'Pencarian area gagal. Coba lagi.');
+          payload?.error?.message ?? 'Pencarian area gagal. Coba lagi.';
         return;
       }
 
-      saran = saranBaru.slice(0, 5);
+      const daftar = Array.isArray(payload?.hasil) ? payload.hasil : [];
+      saran = daftar.slice(0, 5).map((a) => ({
+        id: a.id,
+        label: a.nama,
+        provinsi: a.provinsi,
+        zona: a.zona,
+      }));
       indeksAktif = -1;
 
       if (saran.length === 0) {
         tutupSaran();
-        statusArea.textContent = 'Area tidak ditemukan. Coba nama kota, kecamatan, atau kode pos.';
+        statusArea.textContent = 'Area tidak ditemukan. Coba nama kota atau kecamatan.';
         return;
       }
 
@@ -408,8 +403,7 @@ function mulai() {
       if (nomor !== permintaanArea) return;
       saran = [];
       tutupSaran();
-      statusArea.textContent =
-        'Pencarian area belum bisa dihubungi. Pakai perkiraan zona di bawah.';
+      statusArea.textContent = 'Pencarian area belum bisa dihubungi. Coba lagi sebentar.';
     } finally {
       if (nomor === permintaanArea) memuatArea.hidden = true;
     }
@@ -570,16 +564,27 @@ function mulai() {
       radio.value = kunciRate(rate);
       radio.className = 'h-4 w-4 shrink-0 accent-indigo';
       radio.checked = kunciRate(rate) === rateTerpilih;
-      radio.setAttribute('aria-label', `${rate.courier}, ${formatRupiah(rate.price)}`);
+      radio.setAttribute(
+        'aria-label',
+        `${rate.perkiraan ? `Perkiraan zona ${rate.courier}` : rate.courier}, ${formatRupiah(rate.price)}`,
+      );
 
       radio.addEventListener('change', () => {
         rateTerpilih = kunciRate(rate);
-        ongkir = { price: rate.price, label: labelRate(rate), source: 'live' };
+        ongkir = {
+          price: rate.price,
+          label: labelRate(rate),
+          source: rate.perkiraan ? 'fallback' : 'live',
+        };
         perbaruiRingkasan();
       });
 
-      const nama = node('span', 'min-w-0 flex-1 text-[14px]', rate.courier);
-      if (rate.service) nama.append(node('span', 'text-muted', ` ${rate.service}`));
+      const nama = node(
+        'span',
+        'min-w-0 flex-1 text-[14px]',
+        rate.perkiraan ? `Perkiraan zona ${rate.courier}` : rate.courier,
+      );
+      if (rate.service && !rate.perkiraan) nama.append(node('span', 'text-muted', ` ${rate.service}`));
 
       const kanan = node('span', 'shrink-0 text-right');
       kanan.append(node('span', 'tabular block text-[14px] text-indigo', formatRupiah(rate.price)));
@@ -587,7 +592,11 @@ function mulai() {
         node(
           'span',
           'block text-[12px] leading-5 text-muted',
-          rate.etd ? `Estimasi ${rate.etd}` : 'Estimasi belum tersedia',
+          rate.perkiraan
+            ? 'Bukan tarif kurir'
+            : rate.etd
+              ? `Estimasi ${rate.etd}`
+              : 'Estimasi belum tersedia',
         ),
       );
 
@@ -612,12 +621,49 @@ function mulai() {
     hasil.replaceChildren(fieldset);
   };
 
-  const tampilkanLive = (payload: DataOngkirApi) => {
-    rates = Array.isArray(payload.rates) ? payload.rates : [];
+  const petakanTarif = (t: TarifApi, perkiraan: boolean): Rate => ({
+    courier: t.kurir,
+    service: t.layanan ?? null,
+    price: t.harga,
+    etd: t.eta ?? null,
+    cod: t.cod === true,
+    perkiraan,
+  });
+
+  const tampilkanGalat = (pesan: string) => {
+    ongkir = null;
+    rates = [];
+    rateTerpilih = null;
+    semuaKurir = false;
+
+    const kotak = node('div', 'border-l-2 border-terakota pl-3');
+    kotak.append(
+      node('p', 'text-[13px] leading-6 text-ink', 'Tarif otomatis belum bisa dihitung.'),
+    );
+    kotak.append(
+      node(
+        'p',
+        'mt-2 text-[12px] leading-5 text-muted',
+        pesan || 'Coba lagi sebentar atau hubungi kami lewat WhatsApp.',
+      ),
+    );
+
+    hasil.replaceChildren(kotak);
+    statusOngkir.textContent = 'Tarif belum tersedia.';
+    perbaruiRingkasan();
+  };
+
+  const tampilkanTarif = (
+    daftar: Rate[],
+    perkiraan: boolean,
+    catatan = '',
+    waktu = '',
+  ) => {
+    rates = daftar;
     statusArea.textContent = '';
 
     if (rates.length === 0) {
-      batalkanOngkir('Belum ada kurir yang melayani tujuan ini.');
+      tampilkanGalat(catatan || 'Belum ada kurir yang melayani tujuan ini.');
       return;
     }
 
@@ -627,131 +673,41 @@ function mulai() {
     }
 
     const terpilih = rates.find((r) => kunciRate(r) === rateTerpilih) ?? rates[0];
-    ongkir = { price: terpilih.price, label: labelRate(terpilih), source: 'live' };
+    ongkir = {
+      price: terpilih.price,
+      label: labelRate(terpilih),
+      source: perkiraan ? 'fallback' : 'live',
+    };
 
     tampilkanRate();
 
-    const waktu = formatWaktu(payload.fetchedAt);
-    const catatanProvider =
-      payload.provider === 'raja'
-        ? payload.fallbackFrom === 'mengantar'
-          ? ' Tarif cadangan dari RajaOngkir karena layanan utama sedang terganggu.'
-          : ' Tarif dari RajaOngkir.'
-        : '';
-    const catatanStale = payload.stale
-      ? ' Tarif tersimpan, koneksi ke layanan sedang terganggu.'
-      : '';
-    const catatanHandling =
-      (payload.handling ?? 0) > 0 ? ' Harga sudah termasuk biaya penanganan.' : '';
+    if (data.catatanOngkir) {
+      hasil.append(node('p', 'mt-3 text-[12px] leading-5 text-muted', data.catatanOngkir));
+    }
 
-    statusOngkir.textContent = `Estimasi tarif kurir${waktu ? ` per ${waktu}` : ''}.${catatanProvider}${catatanStale}${catatanHandling}`;
+    const kapan = waktu ? ` per ${waktu}` : '';
+    const utama = perkiraan
+      ? `Perkiraan zona${kapan}. Angka ini bukan tarif kurir; ongkir pastinya dikonfirmasi admin.`
+      : `Estimasi tarif kurir${kapan}.`;
+    statusOngkir.textContent = catatan ? `${utama} ${catatan}` : utama;
     perbaruiRingkasan();
   };
 
-  const tampilkanFallback = (
-    zona: ZonaData | null,
-    catatan: string,
-    dariApi?: FallbackApi | null,
-  ) => {
-    const harga = Number(dariApi?.price) || zona?.harga || 0;
-    const labelZona = dariApi?.label ?? zona?.label ?? '';
-
-    if (harga <= 0) {
-      ongkir = null;
-      rates = [];
-      rateTerpilih = null;
-      semuaKurir = false;
-
-      const galat = node('div', 'border-l-2 border-terakota pl-3');
-      galat.append(
-        node('p', 'text-[13px] leading-6 text-ink', 'Tarif otomatis belum bisa dihitung.'),
-      );
-      galat.append(
-        node(
-          'p',
-          'mt-2 text-[12px] leading-5 text-muted',
-          catatan || 'Pilih perkiraan zona di bawah atau coba lagi.',
-        ),
-      );
-      hasil.replaceChildren(galat);
-      statusOngkir.textContent = 'Tarif kurir belum tersedia.';
-      perbaruiRingkasan();
-      return;
+  const pesanGalat = (payload: DataOngkirApi | null) => {
+    const kode = payload?.error?.code;
+    if (kode === 'TOO_MANY_ITEMS') return 'Terlalu banyak baris. Maksimal 20 baris per pengecekan.';
+    if (kode === 'TOO_MANY_UNITS') return 'Maksimal 50 buah per pengecekan. Kurangi jumlah atau hubungi WhatsApp.';
+    if (kode === 'EMPTY_CART') return 'Keranjang masih kosong.';
+    if (kode === 'INVALID_DEST') return 'Pilih area tujuan dulu.';
+    if (kode === 'UNKNOWN_PRODUCT' || kode === 'INVALID_QTY') {
+      return 'Ada item yang tidak dikenali. Muat ulang halaman lalu susun keranjang lagi.';
     }
-
-    ongkir = { price: harga, label: `Perkiraan zona ${labelZona}`, source: 'fallback' };
-    rates = [];
-    rateTerpilih = null;
-    semuaKurir = false;
-
-    const kotak = node('div', 'border-l-2 border-soga pl-3');
-    kotak.append(node('p', 'text-[12px] uppercase tracking-[.08em] text-soga', 'Perkiraan zona'));
-
-    const baris = node('div', 'mt-1 flex items-baseline justify-between gap-4');
-    baris.append(
-      node('span', 'text-[14px] text-ink', `Zona ${labelZona}`),
-      node('span', 'tabular text-[18px] text-indigo', formatRupiah(harga)),
-    );
-    kotak.append(baris);
-    kotak.append(
-      node('p', 'mt-2 text-[12px] leading-5 text-muted', data.catatanOngkir),
-    );
-
-    const kg = hitungKg();
-    if (kg > 1) {
-      kotak.append(
-        node(
-          'p',
-          'mt-2 text-[12px] leading-5 text-soga',
-          `Berat total ${kg} kg. Tambahan kg dikonfirmasi lewat WhatsApp.`,
-        ),
-      );
-    }
-
-    if (catatan) kotak.append(node('p', 'mt-2 text-[12px] leading-5 text-muted', catatan));
-
-    hasil.replaceChildren(kotak);
-    statusArea.textContent = '';
-    statusOngkir.textContent = 'Perkiraan zona ditampilkan.';
-    perbaruiRingkasan();
-  };
-
-  const tampilkanHasil = (
-    payload: DataOngkirApi | null,
-    zona: ZonaData | null,
-    catatanTambahan = '',
-  ) => {
-    if (!payload) {
-      tampilkanFallback(zona, catatanTambahan || 'Layanan ongkir otomatis belum bisa dihubungi.');
-      return;
-    }
-
-    if (payload.source === 'live' && Array.isArray(payload.rates)) {
-      tampilkanLive(payload);
-      return;
-    }
-
-    if (!payload.fallback && !zona) {
-      tampilkanFallback(
-        zona,
-        catatanTambahan ||
-          payload.error?.message ||
-          'Pilih perkiraan zona di bawah atau coba lagi.',
-      );
-      return;
-    }
-
-    tampilkanFallback(
-      zona,
-      catatanTambahan || payload.note || '',
-      payload.fallback ?? null,
-    );
+    if (kode === 'UPSTREAM_TIMEOUT') return 'Layanan ongkir terlalu lama menjawab. Coba lagi sebentar.';
+    return 'Layanan ongkir otomatis belum bisa dihubungi. Coba lagi sebentar.';
   };
 
   cek.addEventListener('click', async () => {
-    const zona = petaZona.get(pilihZona?.value ?? '');
-
-    if (!area && !zona) {
+    if (!area) {
       statusOngkir.textContent = 'Ketik dan pilih area tujuan dulu.';
       inputArea.focus();
       return;
@@ -759,6 +715,11 @@ function mulai() {
 
     if (items.length === 0) {
       statusOngkir.textContent = 'Keranjang masih kosong.';
+      return;
+    }
+
+    if (items.length > MAKS_CEK_BARIS) {
+      statusOngkir.textContent = `Cek otomatis maksimal ${MAKS_CEK_BARIS} baris. Kurangi model atau hubungi WhatsApp.`;
       return;
     }
 
@@ -783,17 +744,8 @@ function mulai() {
         headers: { 'content-type': 'application/json' },
         signal: kontrol.signal,
         body: JSON.stringify({
-          ...(area
-            ? {
-                dest: area.id,
-                provider: area.provider ?? 'mengantar',
-                destLabel: area.label,
-                ...(area.kota ? { destKota: area.kota } : {}),
-                ...(area.provinsi ? { destProvinsi: area.provinsi } : {}),
-                ...(area.kodePos ? { destKodePos: area.kodePos } : {}),
-              }
-            : {}),
-          ...(zona ? { zona: zona.id } : {}),
+          dest: area.id,
+          nama: area.label,
           items: items.map((i) => ({ slug: i.slug, qty: i.qty })),
         }),
       });
@@ -802,27 +754,45 @@ function mulai() {
 
       if (nomor !== permintaanKe) return;
 
-      if (!res.ok && !payload?.fallback) {
-        const zonaAman = res.status === 400 ? null : (zona ?? null);
-        tampilkanFallback(
-          zonaAman,
-          payload?.error?.message ?? 'Layanan ongkir otomatis belum bisa dihubungi.',
-        );
+      if (!payload) {
+        tampilkanGalat('Layanan ongkir otomatis belum bisa dihubungi. Coba lagi sebentar.');
         return;
       }
 
-      tampilkanHasil(
-        payload,
-        zona ?? null,
-        !res.ok ? 'Layanan tarif sedang tidak bisa dihubungi, perkiraan zona ditampilkan.' : '',
+      // Hasil utama, atau tarif cadangan yang dikirim bersama galat upstream.
+      const utama = Array.isArray(payload.hasil) ? payload.hasil : [];
+      const cadangan = Array.isArray(payload.fallback) ? payload.fallback : [];
+      const pakai = utama.length > 0 ? utama : cadangan;
+      const perkiraan =
+        utama.length === 0 || payload.mode === 'perkiraan' || payload.perkiraan === true;
+
+      if (!res.ok && pakai.length === 0) {
+        tampilkanGalat(pesanGalat(payload));
+        return;
+      }
+
+      if (pakai.length === 0) {
+        tampilkanGalat('Belum ada kurir yang melayani tujuan ini.');
+        return;
+      }
+
+      const catatan = !res.ok
+        ? 'Layanan tarif sedang tidak bisa dihubungi, perkiraan zona ditampilkan.'
+        : '';
+
+      tampilkanTarif(
+        pakai.map((t) => petakanTarif(t, perkiraan)),
+        perkiraan,
+        catatan,
+        formatWaktu(payload.diambilPada),
       );
     } catch (error) {
       if (nomor !== permintaanKe) return;
       const pesan =
         (error as { name?: string } | null)?.name === 'AbortError'
-          ? 'Pengecekan ongkir melebihi batas waktu.'
-          : 'Layanan ongkir otomatis belum bisa dihubungi.';
-      tampilkanFallback(zona ?? null, pesan);
+          ? 'Pengecekan ongkir melebihi batas waktu. Coba lagi.'
+          : 'Layanan ongkir otomatis belum bisa dihubungi. Coba lagi sebentar.';
+      tampilkanGalat(pesan);
     } finally {
       clearTimeout(timer);
       if (nomor === permintaanKe) {
@@ -830,27 +800,6 @@ function mulai() {
         cek.textContent = 'Cek ongkir';
       }
     }
-  });
-
-  pilihZona?.addEventListener('change', () => {
-    if (pilihZona?.value) {
-      area = null;
-      inputArea.value = '';
-      saran = [];
-      permintaanArea += 1;
-
-      if (timerArea) {
-        clearTimeout(timerArea);
-        timerArea = null;
-      }
-
-      tutupSaran();
-      memuatArea.hidden = true;
-      statusArea.textContent = '';
-    }
-
-    const ada = Boolean(ongkir) || rates.length > 0;
-    batalkanOngkir(ada ? 'Zona berubah. Cek ongkir lagi.' : '');
   });
 
   inputArea.addEventListener('input', () => {

@@ -16,15 +16,8 @@ interface ProdukData {
   warna: Record<string, string>;
 }
 
-interface ZonaData {
-  id: string;
-  label: string;
-  harga: number;
-}
-
 interface DataHalaman {
   katalog: ProdukData[];
-  zona: ZonaData[];
   packingGram: number;
   turnstileSiteKey: string;
 }

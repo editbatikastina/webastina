@@ -32,3 +32,12 @@ EWALLET_ATAS_NAMA=
 
 # Nomor WhatsApp toko untuk tautan bukti bayar.
 WHATSAPP_NUMBER=6285183331500
+
+# Ongkir (mengantar). Dipakai `npm run dev` lewat plugin di astro.config.mjs,
+# dan Cloudflare Pages Functions di produksi.
+# MENGANTAR_ORIGIN_ID = `_id` area asal (24 hex) dari /address/search, bukan pickup id.
+MENGANTAR_API_KEY=
+MENGANTAR_ORIGIN_ID=
+MENGANTAR_HANDLING_RP=0
+# Hanya untuk server tiruan lokal. Kosongkan di produksi.
+MENGANTAR_BASE_URL=

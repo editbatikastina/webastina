@@ -122,18 +122,18 @@ Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan ne
 ### Keranjang dan ongkir
 
 - Keranjang menyimpan pilihan di localStorage dengan kunci `batik-astina-keranjang-v1`. Item disimpan sebagai slug, warna, dan qty.
-- Batas antarmuka: 1 sampai 10 buah per baris, maksimal 20 baris. Cek ongkir dibatasi 50 buah. Pesanan lebih besar diarahkan ke WhatsApp atau marketplace.
+- Batas antarmuka: 1 sampai 10 buah per baris, maksimal 20 baris. Cek ongkir dibatasi 20 baris atau 50 buah. Pesanan lebih besar diarahkan ke WhatsApp atau marketplace.
 - `/keranjang/` memakai `noindex`, tidak masuk sitemap, dan bukan checkout. Stok, ongkir final, dan pembayaran tetap dikonfirmasi lewat WhatsApp atau marketplace.
 - Header menampilkan jumlah item. Jumlah diperbarui dari localStorage dan acara `storage` antar tab.
-- Berat dihitung di server dari `beratDefaultGram` ditambah `packingGram`, lalu dibulatkan ke atas ke kilogram utuh, minimal 1 kg. Angka berat masih menunggu timbangan pemilik.
-- Area tujuan dicari lewat `/api/area`. mengantar adalah sumber utama, RajaOngkir adalah cadangan. Combobox memakai debounce 300 ms, minimal 2 huruf, maksimal 5 saran, dan navigasi panah, Enter, Escape. Setiap saran membawa `provider`; ID mengantar 24 karakter hex, ID RajaOngkir berupa angka.
-- Tarif otomatis lewat `/api/ongkir`. API key mengantar, API key RajaOngkir, dan `estimatedSpecialPrice` tidak pernah masuk ke browser. Harga jual adalah harga dasar ditambah `MENGANTAR_HANDLING_RP`, lalu dibulatkan ke atas 500 rupiah.
-- Kalau tarif berasal dari RajaOngkir, tampilkan catatan sumber yang sesuai: tarif utama atau tarif cadangan. Jangan menyamarkan tarif cadangan sebagai tarif utama.
-- Tanpa kredensial yang siap, area search menjawab 503 dan halaman menawarkan perkiraan zona: Jawa Rp15.000, Luar Jawa Rp25.000 untuk 1 kg pertama. Labelnya `Perkiraan zona`, bukan tarif kurir.
-- Cache area utama 1 jam dan cache area cadangan 5 menit. Respons area memakai `max-age=0` supaya browser tidak menahan saran lama. Cache tarif 15 menit dengan data stale maksimal 24 jam.
+- Berat dihitung di server dari berat produk dikali jumlah ditambah `packingGram`, lalu dibulatkan ke atas ke kilogram utuh, minimal 1 kg. Angka berat masih menunggu timbangan pemilik.
+- Area tujuan dicari lewat `/api/area?keyword=`. Satu provider: mengantar. Kalau kredensial belum terbaca atau upstream gagal, server turun ke dataset wilayah lokal (`mode:"perkiraan"`) dan mengirim `alasan`. Combobox memakai debounce 300 ms, minimal 2 huruf, maksimal 5 saran, dan navigasi panah, Enter, Escape. Setiap saran menampilkan nama area dan provinsi.
+- Tarif otomatis lewat `GET`/`POST /api/ongkir`. API key mengantar dan `estimatedSpecialPrice` tidak pernah masuk ke browser. Keranjang mengirim `{ dest, nama, items }`; server menghitung berat sendiri. Harga jual tarif live adalah harga dasar ditambah `MENGANTAR_HANDLING_RP`, lalu dibulatkan ke atas 500 rupiah.
+- Perkiraan zona hanya untuk jalur `dest` lokal (`w:...`) atau saat mengantar gagal dan zona diketahui. Selalu berlabel `Perkiraan zona`; jangan menyamarkannya sebagai tarif kurir.
+- Tanpa kredensial, area dan ongkir tetap menjawab 200 dengan `mode:"perkiraan"`: Jawa Rp15.000, Luar Jawa Rp25.000 untuk 1 kg pertama.
+- Cache area `s-maxage=1800`. Cache tarif `s-maxage=900` dengan `stale-while-revalidate` dan `stale-if-error`. Respons dev memakai `no-store` dari modul yang sama.
 - Tarif live tetap estimasi. ETA hanya ditampilkan kalau dikirim upstream. Jangan mengarang ETA, tarif, atau status pengiriman.
-- Tiga tarif termurah tampil lebih dulu, sisanya di `Lihat semua`. Tarif termurah dipilih otomatis.
-- Saat jumlah, area, atau zona berubah, tarif lama dibuang dan status meminta cek ulang.
+- Tiga tarif termurah tampil lebih dulu, sisanya di `Lihat semua`. Tarif termurah dipilih otomatis. Ongkir perkiraan juga disimpan ke localStorage supaya checkout menampilkan total yang sama, dengan label `Perkiraan zona`.
+- Saat jumlah atau area berubah, tarif lama dibuang dan status meminta cek ulang.
 - WhatsApp adalah CTA akhir. Pesan berisi item, subtotal, berat, tujuan, ongkir kalau ada, dan total. Pembayaran tidak diproses di situs.
 
 ## 7. Motion
@@ -197,4 +197,4 @@ MOTION 1: hover dan focus saja.
 - Hero plate memakai Lukis warna putih, foto bersih satu model, dan motif floral besar yang terbaca dari jarak jauh.
 - WhatsApp memakai nomor toko yang sudah dikonfirmasi. Status `belum tersedia` hanya muncul kalau nomor dikosongkan.
 - Keranjang dan cek ongkir ditambahkan sebagai alur tanpa checkout. Pembayaran tetap lewat WhatsApp atau marketplace.
-- Ongkir otomatis memakai mengantar dari server, dengan RajaOngkir sebagai cadangan dan perkiraan zona sebagai jalan terakhir. Harga dan berat adalah estimasi, bukan tarif final.
+- Ongkir otomatis memakai mengantar dari server, dengan perkiraan zona sebagai jaring pengaman. Harga dan berat adalah estimasi, bukan tarif final.

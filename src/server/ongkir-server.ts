@@ -34,11 +34,28 @@ export interface KonteksFungsi {
 
 export const BASE_MENGANTAR = 'https://api-public.mengantar.com';
 
+/**
+ * Basis URL mengantar. `MENGANTAR_BASE_URL` hanya untuk server tiruan lokal;
+ * di produksi nilainya kosong sehingga selalu memakai `BASE_MENGANTAR`.
+ */
+export function dasarMengantar(env: Record<string, string | undefined>): string {
+  const nilai = env.MENGANTAR_BASE_URL;
+  if (typeof nilai === 'string' && /^https?:\/\//i.test(nilai.trim())) {
+    return nilai.trim().replace(/\/+$/, '');
+  }
+  return BASE_MENGANTAR;
+}
+
 /** Batas waktu satu panggilan ke mengantar, dalam milidetik. */
 export const TIMEOUT_UPSTREAM_MS = 6000;
 
 /** Batas jumlah hasil pencarian area. */
 export const BATAS_AREA = 8;
+
+/** Batas keranjang yang boleh dicek ongkirnya, sama dengan aturan halaman keranjang. */
+export const MAKS_BARIS = 20;
+export const MAKS_QTY = 10;
+export const MAKS_TOTAL_QTY = 50;
 
 export const WILAYAH = wilayahJson as unknown as DokWilayah;
 
@@ -64,7 +81,7 @@ export interface Balasan {
   hasil: Tarif[];
   /** true kalau angkanya perkiraan zona, bukan tarif kurir. */
   perkiraan: boolean;
-  /** 'NO_SERVICE', 'NO_ZONE', 'UPSTREAM_ERROR', atau null. */
+  /** `NO_SERVICE` kalau mengantar menjawab tapi tidak ada kurir, selain itu null. */
   alasan: string | null;
   diambilPada: string;
 }
@@ -105,6 +122,31 @@ export function produkBySlug(slug: string): { slug: string; beratGram: number } 
 /** Berat kirim dalam kilogram, dihitung server dari data produk. */
 export function beratKgUntuk(beratGram: number, qty: number): number {
   return hitungBeratKg(beratGram, qty, BERAT_KEMASAN);
+}
+
+/** Satu baris keranjang yang dikirim browser: slug dan jumlah saja. */
+export interface ItemMinta {
+  slug: string;
+  qty: number;
+}
+
+/**
+ * Berat total satu keranjang, dalam kilogram. Kemasan dihitung sekali saja,
+ * bukan per baris. Produk yang tidak ada di katalog diabaikan di sini karena
+ * validasinya sudah dilakukan sebelum fungsi ini dipanggil.
+ */
+export function beratTotalKg(items: ItemMinta[]): number {
+  let gram = 0;
+  for (const item of items) {
+    const produk = produkBySlug(item.slug);
+    if (produk) gram += produk.beratGram * item.qty;
+  }
+  return hitungBeratKg(gram, 1, BERAT_KEMASAN);
+}
+
+/** Harga jual tarif live: tambah biaya penanganan, bulatkan ke atas Rp500. */
+export function hargaJual(harga: number, handling: number): number {
+  return Math.ceil((Math.max(0, harga) + Math.max(0, handling)) / 500) * 500;
 }
 
 /** Satu tarif perkiraan zona, dibungkus supaya bentuknya sama dengan tarif kurir. */
@@ -170,6 +212,12 @@ function ambilIdArea(item: Record<string, unknown>): string {
 
 /** Nama area yang enak dibaca, dari beberapa kemungkinan field. */
 function ambilNamaArea(item: Record<string, unknown>): string {
+  // Bentuk asli mengantar: nama bertingkat dari kecamatan sampai provinsi.
+  const bagian = [item.SUBDISTRICT_NAME, item.DISTRICT_NAME, item.CITY_NAME, item.PROVINCE_NAME]
+    .map((v) => (typeof v === 'string' ? v.trim() : ''))
+    .filter(Boolean);
+  if (bagian.length) return bagian.join(', ');
+
   for (const k of ['name', 'formatted', 'label', 'full_address', 'address', 'sub_district', 'district']) {
     const v = item[k];
     if (typeof v === 'string' && v.trim()) return v.trim();
@@ -215,10 +263,12 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
   const mode = siapLive(env) ? 'live' : 'perkiraan';
   let hasil: Area[] = [];
   let modeDipakai: Mode = mode;
+  let alasan: 'NO_KEY' | 'UPSTREAM_TIMEOUT' | 'UPSTREAM_ERROR' | 'EMPTY' | null =
+    mode === 'live' ? null : 'NO_KEY';
 
   if (mode === 'live') {
     try {
-      const alamat = new URL(`${BASE_MENGANTAR}/api/public/${env.MENGANTAR_API_KEY}/address/search`);
+      const alamat = new URL(`${dasarMengantar(env)}/api/public/${env.MENGANTAR_API_KEY}/address/search`);
       alamat.searchParams.set('keyword', keyword);
       const body = (await panggil(alamat, TIMEOUT_UPSTREAM_MS)) as { data?: unknown };
       const items = cariArray(body?.data ?? body);
@@ -230,6 +280,7 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
         const nama = ambilNamaArea(row);
         const zona = teksNilai(row).map((t) => zonaDariNama(WILAYAH, t)).find((z) => z !== null) ?? null;
         const provinsi =
+          (typeof row.PROVINCE_NAME === 'string' && row.PROVINCE_NAME) ||
           (typeof row.province === 'string' && row.province) ||
           (typeof row.provinsi === 'string' && row.provinsi) ||
           (typeof row.provinceName === 'string' && row.provinceName) ||
@@ -238,66 +289,66 @@ export async function tanganiArea({ request, env }: KonteksFungsi): Promise<Resp
         if (hasil.length >= BATAS_AREA) break;
       }
     } catch (e) {
-      catat({ ev: 'area-upstream-gagal', pesan: String((e as Error)?.message ?? e) });
+      const nama = (e as Error)?.name;
+      alasan = nama === 'AbortError' ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_ERROR';
+      catat({ ev: 'area-upstream-gagal', alasan, pesan: String((e as Error)?.message ?? e) });
       hasil = [];
     }
+    if (!hasil.length && !alasan) alasan = 'EMPTY';
   }
 
   // Mode perkiraan, atau live yang gagal: pakai dataset wilayah lokal.
   if (!hasil.length) {
     hasil = cariWilayah(WILAYAH, keyword, BATAS_AREA);
     modeDipakai = 'perkiraan';
+    if (!alasan) alasan = 'EMPTY';
   }
 
-  catat({ ev: 'area', mode: modeDipakai, jumlah: hasil.length });
-  return json({ mode: modeDipakai, hasil }, 200, 'public, s-maxage=1800');
+  catat({ ev: 'area', mode: modeDipakai, alasan, jumlah: hasil.length });
+  return json({ mode: modeDipakai, hasil, alasan }, 200, 'public, s-maxage=1800');
 }
 
 /**
- * GET /api/ongkir
+ * GET atau POST /api/ongkir
  *
- * Query: `dest` (id area tujuan), `slug` (produk), `qty` (jumlah, 1 sampai 10),
- * `nama` (label area tujuan, dipakai untuk fallback zona).
+ * Query GET: `dest` (id area tujuan), `nama` (label tujuan untuk fallback zona),
+ * lalu salah satu dari:
+ * - `slug` + `qty` untuk satu produk, atau
+ * - `items=slug:qty,slug:qty` untuk banyak baris.
+ *
+ * Body POST JSON: `{ dest, nama, items: [{ slug, qty }] }`.
  *
  * Berat tidak pernah datang dari browser. Server yang menghitungnya dari
  * `src/data/katalog.json`, jadi pembeli tidak bisa mengarang ongkir 1 gram.
  *
  * Status:
  *   200  `{ mode, beratKg, zona, hasil, perkiraan, alasan, diambilPada }`
- *   400  `INVALID_DEST` | `UNKNOWN_PRODUCT` | `INVALID_QTY`
+ *   400  `INVALID_DEST` | `EMPTY_CART` | `TOO_MANY_ITEMS` | `UNKNOWN_PRODUCT`
+ *        | `INVALID_QTY` | `TOO_MANY_UNITS`
  *   502  `UPSTREAM_ERROR` (dengan `fallback` kalau zona diketahui)
  *   504  `UPSTREAM_TIMEOUT` (dengan `fallback` kalau zona diketahui)
  */
 export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Response> {
-  if (request.method !== 'GET') {
+  if (request.method !== 'GET' && request.method !== 'POST') {
     return json({ error: { code: 'METHOD_NOT_ALLOWED' } }, 405);
   }
 
-  const url = new URL(request.url);
-  const dest = (url.searchParams.get('dest') ?? '').trim();
-  const slug = (url.searchParams.get('slug') ?? '').trim();
-  const nama = (url.searchParams.get('nama') ?? '').trim();
-  const qtyRaw = url.searchParams.get('qty');
+  const minta = await bacaMinta(request);
+  if (minta instanceof Response) return minta;
 
+  const dest = minta.dest.slice(0, 64);
   if (!isAreaMengantar(dest) && !isAreaWilayah(dest)) {
     return json({ error: { code: 'INVALID_DEST' } }, 400);
   }
 
-  const produk = produkBySlug(slug);
-  if (!produk) {
-    return json({ error: { code: 'UNKNOWN_PRODUCT' } }, 400);
-  }
+  const valid = validasiItems(minta.items);
+  if (valid.error) return valid.error;
+  const beratKg = valid.beratKg!;
 
-  const qty = qtyRaw === null ? 1 : Number(qtyRaw);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
-    return json({ error: { code: 'INVALID_QTY' } }, 400);
-  }
-
-  const beratKg = beratKgUntuk(produk.beratGram, qty);
   const mode: Mode = siapLive(env) ? 'live' : 'perkiraan';
 
   // Zona hanya perlu dicari kalau tarif live tidak tersedia.
-  const zona: Zona | null = nama ? zonaDariNama(WILAYAH, nama) : null;
+  const zona: Zona | null = minta.nama ? zonaDariNama(WILAYAH, minta.nama) : null;
 
   // Area dari dataset wilayah lokal: tarif per zona, tanpa memanggil upstream.
   if (isAreaWilayah(dest)) {
@@ -312,7 +363,7 @@ export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Re
       alasan: null,
       diambilPada: new Date().toISOString(),
     };
-    catat({ ev: 'ongkir', mode: 'perkiraan', dest, beratKg, kurir: 1 });
+    catat({ ev: 'ongkir', mode: 'perkiraan', dest, beratKg, baris: minta.items.length, kurir: 1 });
     return json(body, 200, 'public, s-maxage=900');
   }
 
@@ -323,7 +374,15 @@ export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Re
     const ms = Date.now() - mulai;
 
     if (hasil.ok) {
-      catat({ ev: 'ongkir', mode: 'live', dest, beratKg, kurir: hasil.tarif.length, ms });
+      catat({
+        ev: 'ongkir',
+        mode: 'live',
+        dest,
+        beratKg,
+        baris: minta.items.length,
+        kurir: hasil.tarif.length,
+        ms,
+      });
       const body: Balasan = {
         mode: 'live',
         beratKg,
@@ -362,8 +421,106 @@ export async function tanganiOngkir({ request, env }: KonteksFungsi): Promise<Re
     alasan: null,
     diambilPada: new Date().toISOString(),
   };
-  catat({ ev: 'ongkir', mode: 'perkiraan', dest, beratKg, kurir: 1 });
+  catat({ ev: 'ongkir', mode: 'perkiraan', dest, beratKg, baris: minta.items.length, kurir: 1 });
   return json(body, 200, 'public, s-maxage=900');
+}
+
+/** Permintaan ongkir yang sudah dibaca dari query atau body. */
+interface MintaOngkir {
+  dest: string;
+  nama: string;
+  items: ItemMinta[];
+}
+
+function uraiItemsQuery(raw: string): ItemMinta[] {
+  return raw
+    .split(',')
+    .map((bagian) => bagian.trim())
+    .filter(Boolean)
+    .map((bagian) => {
+      const [slug, qty] = bagian.split(':');
+      return { slug: (slug ?? '').trim(), qty: qty ? Number(qty) : 1 };
+    });
+}
+
+function bacaItemsBody(nilai: unknown): ItemMinta[] | null {
+  if (!Array.isArray(nilai)) return null;
+  return nilai.map((baris) => {
+    const row = (baris && typeof baris === 'object' ? baris : {}) as Record<string, unknown>;
+    return {
+      slug: typeof row.slug === 'string' ? row.slug.trim() : '',
+      qty: Number(row.qty ?? 1),
+    };
+  });
+}
+
+/** Baca permintaan GET/POST tanpa pernah mempercayai berat dari browser. */
+async function bacaMinta(request: Request): Promise<MintaOngkir | Response> {
+  const url = new URL(request.url);
+  let body: Record<string, unknown> | null = null;
+
+  if (request.method === 'POST') {
+    try {
+      const isi: unknown = await request.json();
+      if (!isi || typeof isi !== 'object' || Array.isArray(isi)) {
+        return json({ error: { code: 'INVALID_BODY' } }, 400);
+      }
+      body = isi as Record<string, unknown>;
+    } catch {
+      return json({ error: { code: 'INVALID_BODY' } }, 400);
+    }
+  }
+
+  const ambil = (nama: string): string => {
+    const dariBody = body?.[nama];
+    if (typeof dariBody === 'string') return dariBody.trim();
+    if (typeof dariBody === 'number') return String(dariBody);
+    return (url.searchParams.get(nama) ?? '').trim();
+  };
+
+  const dariBody = bacaItemsBody(body?.items);
+  const items =
+    dariBody ??
+    (typeof body?.slug === 'string'
+      ? [{ slug: body.slug.trim(), qty: Number(body.qty ?? 1) }]
+      : url.searchParams.has('items')
+        ? uraiItemsQuery(url.searchParams.get('items') ?? '')
+        : url.searchParams.has('slug')
+          ? [
+              {
+                slug: (url.searchParams.get('slug') ?? '').trim(),
+                qty: Number(url.searchParams.get('qty') ?? 1),
+              },
+            ]
+          : []);
+
+  return { dest: ambil('dest'), nama: ambil('nama'), items };
+}
+
+/** Validasi isi keranjang dan hitung berat kirimnya di server. */
+function validasiItems(items: ItemMinta[]): { beratKg?: number; error?: Response } {
+  if (items.length === 0) {
+    return { error: json({ error: { code: 'EMPTY_CART' } }, 400) };
+  }
+  if (items.length > MAKS_BARIS) {
+    return { error: json({ error: { code: 'TOO_MANY_ITEMS' } }, 400) };
+  }
+
+  let totalQty = 0;
+  for (const item of items) {
+    if (!item.slug || !produkBySlug(item.slug)) {
+      return { error: json({ error: { code: 'UNKNOWN_PRODUCT', slug: item.slug } }, 400) };
+    }
+    if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > MAKS_QTY) {
+      return { error: json({ error: { code: 'INVALID_QTY' } }, 400) };
+    }
+    totalQty += item.qty;
+  }
+  if (totalQty > MAKS_TOTAL_QTY) {
+    return { error: json({ error: { code: 'TOO_MANY_UNITS' } }, 400) };
+  }
+
+  return { beratKg: beratTotalKg(items) };
 }
 
 /** Hasil permintaan tarif ke mengantar. */
@@ -381,7 +538,7 @@ export async function ambilTarif(
   destinationId: string,
   beratKg: number,
 ): Promise<HasilTarif> {
-  const url = new URL(`${BASE_MENGANTAR}/api/public/${env.MENGANTAR_API_KEY}/order/estimate`);
+  const url = new URL(`${dasarMengantar(env)}/api/public/${env.MENGANTAR_API_KEY}/order/estimate`);
   url.searchParams.set('origin_id', env.MENGANTAR_ORIGIN_ID!);
   url.searchParams.set('destination_id', destinationId);
   url.searchParams.set('weight', String(beratKg));
@@ -394,7 +551,14 @@ export async function ambilTarif(
     if (!res.ok) return { ok: false, kode: 'UPSTREAM_ERROR' };
     const body = (await res.json()) as { success?: boolean; data?: unknown };
     if (!body || body.success !== true || !body.data) return { ok: false, kode: 'UPSTREAM_ERROR' };
-    return { ok: true, tarif: petakanResponMengantar(body.data) };
+
+    // Biaya penanganan hanya untuk tarif live, lalu dibulatkan ke atas Rp500.
+    const handling = Math.max(0, Number(env.MENGANTAR_HANDLING_RP) || 0);
+    const tarif = petakanResponMengantar(body.data).map((t) => ({
+      ...t,
+      harga: hargaJual(t.harga, handling),
+    }));
+    return { ok: true, tarif };
   } catch (e) {
     const pesan = String((e as Error)?.message ?? e);
     if (pesan.includes('abort') || (e as Error)?.name === 'AbortError') {

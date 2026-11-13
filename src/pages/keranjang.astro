@@ -30,7 +30,6 @@ const katalog = await Promise.all(
 
 const dataHalaman = {
   katalog,
-  zona: [],
   packingGram: PACKING_GRAM,
   nomorWa: WA_TERSEDIA ? NOMOR_WA : null,
   catatanOngkir: ONGKIR_CATATAN,
@@ -156,7 +155,7 @@ const dataHalaman = {
             Tarif dihitung dari berat total. Angka ini estimasi; ongkir final dikonfirmasi admin sebelum pembayaran.
           </p>
           <p id="batas-cek-ongkir" class="mt-2 text-[12px] leading-5 text-muted">
-            Cek otomatis untuk maksimal 50 buah. Pesanan lebih besar lewat WhatsApp atau marketplace.
+            Cek otomatis untuk maksimal 20 baris atau 50 buah. Pesanan lebih besar lewat WhatsApp atau marketplace.
           </p>
 
           <button

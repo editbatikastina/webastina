@@ -1,5 +1,11 @@
 # Implementasi Keranjang dan Ongkir
 
+> **Dokumen historis (diarsipkan).** Kontrak di bawah menggambarkan implementasi
+> `functions/api/*.js` + fallback RajaOngkir yang sudah dihapus. Implementasi
+> yang berlaku sekarang ada di `src/server/ongkir-server.ts` dengan satu provider
+> (mengantar) dan perkiraan zona sebagai jaring pengaman. Lihat bagian Ongkir di
+> `README.md` untuk kontrak terkini.
+
 Catatan teknis untuk alur keranjang, pencarian area, dan perkiraan ongkir. Dokumen riset dan kontrak API ada di `docs/RESEARCH-2026-10-20-ongkir.md`.
 
 ## Status
