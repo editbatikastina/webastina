@@ -6,6 +6,7 @@
  * katalog; angka dari browser tidak pernah dipercaya.
  */
 import { bacaOngkir, bacaKeranjang, beratKirimKg, formatRupiah, jumlahUnit } from './keranjang';
+import { lacak } from './meta';
 
 interface ProdukData {
   slug: string;
@@ -124,6 +125,15 @@ function mulai(data: DataHalaman) {
     tulis('ringkas-total', formatRupiah(subtotal));
   }
 
+  const dataPixel = {
+    content_ids: [...new Set(items.map((i) => i.slug))],
+    content_type: 'product',
+    num_items: jumlahUnit(items),
+    value: subtotal,
+    currency: 'IDR',
+  };
+  lacak('InitiateCheckout', dataPixel);
+
   /* ── submit ───────────────────────────────────────────────────────────── */
 
   let kunciIdempotensi = kunciBaru();
@@ -196,7 +206,11 @@ function mulai(data: DataHalaman) {
       }
 
       const tujuan = `/pesanan/?kode=${encodeURIComponent(jawaban.kode)}#t=${encodeURIComponent(jawaban.token)}`;
-      window.location.assign(tujuan);
+      // Pesanan masuk, tapi belum dibayar (admin konfirmasi lewat WhatsApp),
+      // jadi dicatat sebagai Lead, bukan Purchase. Jeda singkat supaya
+      // kiriman Pixel sempat jalan sebelum pindah halaman.
+      lacak('Lead', dataPixel, jawaban.kode);
+      window.setTimeout(() => window.location.assign(tujuan), 300);
     } catch {
       pesan('Koneksi terputus. Coba lagi; pesanan yang sama tidak akan tercatat dua kali.');
       tombol?.removeAttribute('disabled');

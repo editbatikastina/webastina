@@ -176,6 +176,8 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
               type="button"
               class="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-indigo px-5 py-3 text-[15px] font-medium text-paper hover:bg-ink"
               data-slug={p.slug}
+              data-nama={p.nama}
+              data-harga={p.harga}
             >Tambah ke keranjang</button>
             {
               wa && (
@@ -344,6 +346,7 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
     MAKS_BARIS,
     MAKS_QTY,
   } from '../../scripts/keranjang';
+  import { lacak } from '../../scripts/meta';
 
   const tombol = [...document.querySelectorAll<HTMLButtonElement>('[data-ganti-warna]')];
   const gambar = [...document.querySelectorAll<HTMLElement>('[data-variant-img]')];
@@ -395,6 +398,14 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
   const kurang = document.getElementById('qty-kurang') as HTMLButtonElement | null;
   const tambahQty = document.getElementById('qty-tambah') as HTMLButtonElement | null;
   const tambah = document.getElementById('tambah-keranjang') as HTMLButtonElement | null;
+  const hargaSatuan = Number(tambah?.dataset.harga ?? 0) || 0;
+  const dataProduk = {
+    content_ids: [tambah?.dataset.slug ?? ''],
+    content_name: `Kaftan ${tambah?.dataset.nama ?? ''}`,
+    content_type: 'product',
+    currency: 'IDR',
+  };
+  lacak('ViewContent', { ...dataProduk, value: hargaSatuan });
   const status = document.getElementById('status-keranjang');
 
   const batasQty = (n: number) => Math.min(MAKS_QTY, Math.max(1, Math.trunc(Number(n)) || 1));
@@ -438,6 +449,8 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
       status.textContent = `Jumlah ${labelWarna} sudah maksimal ${MAKS_QTY} per model.`;
       return;
     }
+
+    lacak('AddToCart', { ...dataProduk, value: hargaSatuan * selisih, num_items: selisih });
 
     status.replaceChildren(
       document.createTextNode(`${labelWarna}, ${selisih} buah ditambahkan ke keranjang. `),

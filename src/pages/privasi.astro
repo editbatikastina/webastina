@@ -5,6 +5,10 @@ import Footer from '../components/Footer.astro';
 import { NOMOR_WA, WA_TERSEDIA } from '../data/toko';
 
 const diperbarui = '24 Oktober 2026';
+/* Bagian cookie dan iklan hanya tampil kalau Meta Pixel aktif (lihat Base.astro). */
+const pixelAktif = Boolean(
+  ((import.meta.env as Record<string, string | undefined>).PUBLIC_META_PIXEL_ID ?? '').trim(),
+);
 ---
 
 <Base
@@ -64,6 +68,24 @@ const diperbarui = '24 Oktober 2026';
           dihapus atau dianonimkan.
         </p>
       </section>
+
+      {pixelAktif && (
+        <section aria-labelledby="iklan">
+          <h2 id="iklan" class="font-serif text-[24px] leading-tight text-ink">Cookie dan iklan</h2>
+          <p class="mt-3">
+            Situs ini memakai Meta Pixel dari Meta Platforms untuk mengukur kunjungan dan hasil iklan
+            kami di Facebook dan Instagram. Pixel mencatat halaman yang Anda buka dan tindakan seperti
+            menambah ke keranjang, memulai checkout, atau membuka WhatsApp, dan dapat menyimpan cookie
+            di peramban Anda. Data yang Anda isi saat checkout, seperti nama, nomor WhatsApp, dan
+            alamat, tidak dikirim ke Meta.
+          </p>
+          <p class="mt-3">
+            Data ini dipakai untuk menampilkan iklan yang relevan dan tidak kami jual. Anda dapat
+            mengatur iklan yang Anda lihat lewat Preferensi Iklan di akun Facebook atau Instagram,
+            atau menghapus cookie lewat pengaturan peramban.
+          </p>
+        </section>
+      )}
 
       <section aria-labelledby="hak">
         <h2 id="hak" class="font-serif text-[24px] leading-tight text-ink">Hak Anda</h2>
