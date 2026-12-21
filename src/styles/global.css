@@ -1,19 +1,42 @@
 @import "tailwindcss";
 
 @theme {
-  --color-mori: #ffffff;
-  --color-paper: #ffffff;
-  --color-ink: #1b1b18;
-  --color-indigo: #1e3547;
-  --color-soga: #7a4a2b;
-  --color-terakota: #b4553c;
-  /* Hijau WhatsApp: warna merek fungsional, hanya untuk tombol WA. */
-  --color-wa: #1fa855;
-  --color-muted: #5f5a50;
-  --color-line: #8f8574;
+  /* Palet Sogan Lebaran (DESIGN.md bagian 3). */
+  --color-sogan: #2b1d14;
+  --color-sogan-2: #4a3626;
+  --color-gading: #f6efe3;
+  --color-kertas: #fffdf8;
+  --color-emas: #d4b06a;
+  /* Emas untuk teks di latar terang. `emas` gagal kontras di gading. */
+  --color-emas-teks: #7a5c22;
+  --color-pasir: #c9b9a3;
+  --color-muted: #6e5a48;
+  --color-garis: #d9cbb4;
+  --color-garis-kontrol: #8f7a60;
+  --color-galat: #a3302a;
+  --color-ok: #2f6b45;
 
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  /*
+   * Nama lama, dipertahankan sebagai alias supaya halaman yang belum
+   * didesain ulang (admin) tetap terbaca. Kode baru memakai nama di atas.
+   */
+  --color-mori: var(--color-gading);
+  --color-paper: var(--color-kertas);
+  --color-ink: var(--color-sogan);
+  --color-indigo: var(--color-sogan);
+  --color-soga: var(--color-emas-teks);
+  --color-terakota: var(--color-sogan);
+  --color-line: var(--color-garis-kontrol);
+  --color-wa: var(--color-sogan);
+
+  --radius-kartu: 20px;
+  --radius-foto: 16px;
+  --radius-panel: 16px;
+  --radius-blok: 24px;
+  --radius-input: 12px;
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
 }
 
 html {
@@ -35,18 +58,40 @@ html {
 }
 
 body {
-  background: var(--color-mori);
-  color: var(--color-ink);
+  background: var(--color-gading);
+  color: var(--color-sogan);
 }
 
 ::selection {
-  background: var(--color-terakota);
-  color: #fff;
+  background: var(--color-sogan);
+  color: var(--color-gading);
 }
 
+/* Focus ring 2px: sogan di latar terang, emas di latar gelap (.latar-gelap). */
 :focus-visible {
-  outline: 2px solid var(--color-terakota);
+  outline: 2px solid var(--color-sogan);
   outline-offset: 2px;
+}
+
+.latar-gelap :focus-visible {
+  outline-color: var(--color-emas);
+}
+
+/* Semua yang bisa ditekan memakai pointer; yang nonaktif not-allowed. */
+a[href],
+button,
+summary,
+label:has(input:not(:disabled)),
+select,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"],
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
 }
 
 /* Atribut hidden harus menang atas display utility seperti flex/grid. */
@@ -60,20 +105,238 @@ body {
   left: 0.75rem;
   z-index: 100;
   transform: translateY(-160%);
-  background: var(--color-indigo);
-  color: var(--color-paper);
+  background: var(--color-sogan);
+  color: var(--color-gading);
   padding: 0.75rem 1rem;
+  border-radius: 999px;
   font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
 .skip-link:focus {
   transform: translateY(0);
+  outline-color: var(--color-emas);
 }
 
-/* Foto produk selalu duduk di atas bidang kertas, bukan kartu mengambang. */
+/* Angka harga dan jumlah memakai tabular figures agar sejajar. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Tombol pil. Satu tombol utama per layar. */
+  .tombol {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .tombol:disabled,
+  .tombol[aria-disabled="true"] {
+    opacity: 0.55;
+  }
+
+  /* Utama di latar terang: sogan. Hover: latar lebih terang. Active: garis emas. */
+  .tombol-utama {
+    background: var(--color-sogan);
+    color: var(--color-gading);
+  }
+
+  .tombol-utama:hover:not(:disabled) {
+    background: var(--color-sogan-2);
+  }
+
+  .tombol-utama:active:not(:disabled) {
+    border-color: var(--color-emas);
+  }
+
+  /* Utama di latar gelap: emas dengan teks sogan. */
+  .tombol-emas {
+    background: var(--color-emas);
+    color: var(--color-sogan);
+  }
+
+  .tombol-emas:hover:not(:disabled) {
+    background: var(--color-gading);
+  }
+
+  .tombol-emas:active:not(:disabled) {
+    border-color: var(--color-gading);
+  }
+
+  /* Tombol garis di latar terang. */
+  .tombol-garis {
+    border-color: var(--color-garis-kontrol);
+    background: transparent;
+    color: var(--color-sogan);
+  }
+
+  .tombol-garis:hover:not(:disabled) {
+    border-color: var(--color-sogan);
+    background: var(--color-kertas);
+  }
+
+  .tombol-garis:active:not(:disabled) {
+    background: var(--color-garis);
+  }
+
+  /* Tombol garis di latar gelap. */
+  .tombol-garis-gelap {
+    border-color: var(--color-pasir);
+    background: transparent;
+    color: var(--color-gading);
+  }
+
+  .tombol-garis-gelap:hover:not(:disabled) {
+    border-color: var(--color-emas);
+    color: var(--color-emas);
+  }
+
+  /* Tautan teks: garis bawah selalu ada, menebal saat hover. */
+  .tautan {
+    color: var(--color-emas-teks);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .tautan:hover {
+    color: var(--color-sogan);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Label kecil: huruf biasa, tanpa jarak huruf tambahan. */
+  .label-kecil {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-emas-teks);
+  }
+
+  .latar-gelap .label-kecil {
+    color: var(--color-emas);
+  }
+
+  /* Chip warna: pil 44px, latar kertas, batas garis-kontrol. */
+  .chip {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-garis-kontrol);
+    background: var(--color-kertas);
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-sogan);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .chip-tanpa-swatch {
+    padding-left: 1rem;
+  }
+
+  .chip:hover {
+    border-color: var(--color-sogan);
+  }
+
+  .chip:active {
+    background: var(--color-gading);
+  }
+
+  .chip[aria-pressed="true"],
+  .chip[aria-current="true"],
+  .chip:has(input:checked) {
+    border-color: var(--color-sogan);
+    box-shadow: inset 0 0 0 0.5px var(--color-sogan);
+    background: var(--color-gading);
+  }
+
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-sogan);
+    outline-offset: 2px;
+  }
+
+  .chip:has(input:disabled) {
+    opacity: 0.55;
+  }
+
+  .swatch {
+    display: block;
+    width: 1.625rem;
+    height: 1.625rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid rgb(43 29 20 / 0.2);
+  }
+
+  .chip-jumlah {
+    font-weight: 500;
+    color: var(--color-muted);
+  }
+
+  /* Panel info: kertas, radius 16, tanpa bayangan. */
+  .panel {
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-garis);
+    background: var(--color-kertas);
+  }
+
+  /* Kolom isian: radius 12, bukan pil, supaya beda dari tombol. Minimal 16px untuk iOS. */
+  .isian {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--color-garis-kontrol);
+    background: var(--color-kertas);
+    padding: 0.6rem 0.85rem;
+    font-size: 1rem;
+    color: var(--color-sogan);
+  }
+
+  .isian::placeholder {
+    color: var(--color-muted);
+  }
+
+  .isian:hover {
+    border-color: var(--color-sogan);
+  }
+
+  .isian:focus {
+    border-color: var(--color-sogan);
+  }
+
+  .isian[aria-invalid="true"] {
+    border-color: var(--color-galat);
+  }
+}
+
+/* Foto produk selalu duduk di atas bidang kertas. */
 .plate-photo {
-  background: var(--color-paper);
+  background: var(--color-kertas);
 }
 
 .plate-photo img {
@@ -94,13 +357,9 @@ body {
   text-align: center;
   font-family: var(--font-serif);
   font-size: 1.25rem;
+  font-weight: 600;
   line-height: 1.2;
-  color: var(--color-indigo);
-}
-
-/* Angka plate memakai tabular figures agar sejajar di index dan tabel. */
-.tabular {
-  font-variant-numeric: tabular-nums;
+  color: var(--color-sogan);
 }
 
 /* Accordion memakai details/summary: tanpa marker bawaan, ikon plus diputar saat terbuka. */
@@ -112,6 +371,11 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+summary:hover .faq-judul {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .faq-ikon {
   display: inline-block;
   transition: transform 180ms ease;
@@ -121,33 +385,30 @@ details[open] .faq-ikon {
   transform: rotate(45deg);
 }
 
-/* Baris filter warna: state aktif harus terlihat dari keyboard dan mouse. */
-.filter-row {
-  background: transparent;
+/* Hero: satu-satunya gradient, sogan penuh di bawah lalu memudar ke atas. */
+.hero-lapis {
+  background: linear-gradient(
+    to top,
+    var(--color-sogan) 0%,
+    var(--color-sogan) 70%,
+    rgb(43 29 20 / 0) 100%
+  );
 }
 
-.filter-row:hover {
-  background: color-mix(in srgb, var(--color-ink) 4%, #fff);
+@media (min-width: 1024px) {
+  .hero-lapis {
+    background: none;
+  }
+
+  /* Desktop: sogan dari tepi kiri foto memudar ke transparan di 45% lebar foto. */
+  .hero-foto-lapis {
+    background: linear-gradient(to right, var(--color-sogan) 0%, rgb(43 29 20 / 0) 45%);
+  }
 }
 
-.filter-row:has(input:checked) {
-  background: color-mix(in srgb, var(--color-indigo) 6%, #fff);
-  color: var(--color-indigo);
+/* Baris yang bisa digeser ke samping tanpa scrollbar tebal. */
+.gulir-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
-
-.filter-row:has(input:focus-visible) {
-  outline: 2px solid var(--color-terakota);
-  outline-offset: -2px;
-}
-
-.filter-row:has(input:checked) .filter-swatch {
-  box-shadow:
-    0 0 0 2px var(--color-mori),
-    0 0 0 4px var(--color-terakota);
-}
-
-.filter-row:has(input:checked) .filter-mark {
-  border-color: var(--color-terakota);
-  background: var(--color-terakota);
-}
-
