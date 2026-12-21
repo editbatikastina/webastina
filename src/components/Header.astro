@@ -1,7 +1,9 @@
 ---
+import { linkWa } from '../data/toko';
+
+const wa = linkWa('Halo Kak, saya mau tanya kaftan Batik Astina.');
 const nav = [
   { href: '/katalog/', label: 'Katalog' },
-  { href: '/#cara-pesan', label: 'Cara pesan' },
   { href: '/pertanyaan/', label: 'Pertanyaan' },
 ];
 const path = Astro.url.pathname;
@@ -9,44 +11,36 @@ const path = Astro.url.pathname;
 
 <a class="skip-link" href="#main">Lewati ke konten</a>
 
-<header class="sticky top-0 z-40 border-b border-ink/10 bg-mori">
-  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between gap-3 px-5 md:gap-6 md:px-8">
-    <a href="/" class="group flex min-h-11 flex-col justify-center text-ink no-underline">
-      <span class="font-serif text-[27px] leading-none tracking-[-0.01em]">Batik <em class="text-indigo">Astina</em></span>
-      <span class="mt-1 block text-[12px] leading-none text-muted">Pekalongan</span>
-    </a>
+<!-- Pita atas: satu fakta yang berlaku sekarang. Ganti setelah Lebaran. -->
+<p class="bg-sogan px-4 py-2 text-center text-[12px] font-medium leading-5 text-emas">
+  Koleksi Lebaran 1448 H, dikirim dari Pekalongan
+</p>
 
-    <div class="flex items-center gap-1 md:gap-5">
-      <form
-        class="hidden md:block"
-        role="search"
-        action="/katalog/"
-        method="get"
-        data-cari-desktop
+<header class="latar-gelap sticky top-0 z-40 border-t border-sogan-2 bg-sogan text-gading">
+  <div
+    class="relative mx-auto grid h-16 max-w-[1248px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4 lg:h-[76px] lg:px-6"
+  >
+    <!-- Kiri: tombol menu (HP) atau menu teks (desktop) -->
+    <div class="flex items-center">
+      <button
+        id="tombol-nav"
+        class="flex h-11 w-11 items-center justify-center rounded-full text-gading hover:bg-sogan-2 active:bg-sogan-2 lg:hidden"
+        aria-label="Buka navigasi"
+        aria-expanded="false"
+        aria-controls="nav"
+        type="button"
       >
-        <label for="cari-header" class="sr-only">Cari model</label>
-        <input
-          id="cari-header"
-          name="cari"
-          type="search"
-          placeholder="Cari model"
-          autocomplete="off"
-          class="h-9 w-[132px] border border-line bg-paper px-2 text-[14px] text-ink placeholder:text-muted focus:border-indigo xl:w-[180px]"
-        />
-      </form>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
 
       <nav
         id="nav"
-        class="absolute inset-x-0 top-[72px] hidden flex-col gap-1 border-b border-ink/10 bg-mori p-5 text-[15px] md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0"
+        class="absolute inset-x-0 top-full hidden flex-col gap-1 border-t border-sogan-2 bg-sogan px-4 pb-5 pt-4 text-[16px] lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0 lg:text-[15px]"
         aria-label="Navigasi utama"
       >
-        <form
-          class="mb-2 md:hidden"
-          role="search"
-          action="/katalog/"
-          method="get"
-          data-cari-mobile
-        >
+        <form class="mb-2 lg:hidden" role="search" action="/katalog/" method="get" data-cari-mobile>
           <label for="cari-nav" class="sr-only">Cari model</label>
           <input
             id="cari-nav"
@@ -54,30 +48,60 @@ const path = Astro.url.pathname;
             type="search"
             placeholder="Cari model atau warna"
             autocomplete="off"
-            class="h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink placeholder:text-muted focus:border-indigo"
+            class="isian"
           />
         </form>
 
         {
           nav.map((item) => (
             <a
-              class="flex min-h-11 items-center px-1 text-ink hover:text-soga"
+              class="flex min-h-11 items-center rounded-full px-3 font-medium text-gading no-underline hover:bg-sogan-2 hover:text-emas aria-[current=page]:text-emas aria-[current=page]:underline aria-[current=page]:underline-offset-8 lg:px-2"
               href={item.href}
               aria-current={path === item.href ? 'page' : undefined}
             >{item.label}</a>
           ))
         }
+        {wa && (
+          <a
+            class="flex min-h-11 items-center gap-1 rounded-full px-3 font-medium text-gading no-underline hover:bg-sogan-2 hover:text-emas lg:px-2"
+            href={wa}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat WhatsApp, membuka tab baru"
+          >Chat WhatsApp <span aria-hidden="true">↗</span></a>
+        )}
       </nav>
+    </div>
+
+    <!-- Tengah: wordmark teks sementara (bukan logo resmi) -->
+    <a href="/" class="flex min-h-11 flex-col items-center justify-center text-gading no-underline" aria-label="Batik Astina, ke beranda">
+      <span class="font-serif text-[25px] font-semibold uppercase leading-none tracking-[0.12em] lg:text-[32px]">Astina</span>
+      <span class="mt-1 text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-emas" aria-hidden="true">Batik Pekalongan</span>
+    </a>
+
+    <!-- Kanan: cari dan keranjang -->
+    <div class="flex items-center justify-end gap-1.5 lg:gap-3">
+      <form class="hidden lg:block" role="search" action="/katalog/" method="get" data-cari-desktop>
+        <label for="cari-header" class="sr-only">Cari model</label>
+        <input
+          id="cari-header"
+          name="cari"
+          type="search"
+          placeholder="Cari model"
+          autocomplete="off"
+          class="h-11 w-[150px] rounded-[12px] border border-pasir bg-sogan-2 px-3 text-[16px] text-gading placeholder:text-pasir hover:border-emas focus:border-emas xl:w-[190px]"
+        />
+      </form>
 
       <button
         id="tombol-cari"
-        class="flex h-11 w-11 items-center justify-center text-indigo md:hidden"
+        class="flex h-11 w-11 items-center justify-center rounded-full text-gading hover:bg-sogan-2 active:bg-sogan-2 lg:hidden"
         aria-label="Buka pencarian"
         aria-expanded="false"
         aria-controls="nav"
         type="button"
       >
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-4-4"></path>
         </svg>
@@ -85,33 +109,20 @@ const path = Astro.url.pathname;
 
       <a
         href="/keranjang/"
-        class="relative flex h-11 w-11 items-center justify-center text-indigo no-underline hover:text-soga md:h-auto md:w-auto md:gap-2 md:px-1"
+        class="relative flex h-11 w-11 items-center justify-center rounded-full bg-sogan-2 text-gading no-underline hover:bg-gading hover:text-sogan"
         data-keranjang-link
         aria-label="Keranjang, 0 item"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 8h14l-1 12H6L5 8Z" />
           <path d="M9 8V6a3 3 0 0 1 6 0v2" />
         </svg>
-        <span class="hidden text-[14px] md:inline">Keranjang</span>
         <span
-          class="tabular absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center bg-indigo px-1 text-[10px] leading-none text-paper md:static"
+          class="tabular absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emas px-1 text-[11px] font-bold leading-none text-sogan"
           data-keranjang-jumlah
+          aria-hidden="true"
         >0</span>
       </a>
-
-      <button
-        id="tombol-nav"
-        class="flex h-11 w-11 items-center justify-center text-indigo md:hidden"
-        aria-label="Buka navigasi"
-        aria-expanded="false"
-        aria-controls="nav"
-        type="button"
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-      </button>
     </div>
   </div>
 </header>

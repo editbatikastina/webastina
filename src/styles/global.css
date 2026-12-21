@@ -385,12 +385,12 @@ details[open] .faq-ikon {
   transform: rotate(45deg);
 }
 
-/* Hero: satu-satunya gradient, sogan penuh di bawah lalu memudar ke atas. */
+/* Hero: satu-satunya gradient. Sogan penuh di bawah (semua teks duduk di sini), memudar hanya di 6rem teratas yang kosong. */
 .hero-lapis {
   background: linear-gradient(
     to top,
     var(--color-sogan) 0%,
-    var(--color-sogan) 70%,
+    var(--color-sogan) calc(100% - 6rem),
     rgb(43 29 20 / 0) 100%
   );
 }
