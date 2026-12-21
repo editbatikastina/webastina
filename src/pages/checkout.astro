@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Langkah from '../components/Langkah.astro';
 import { getProduk, PACKING_GRAM, rupiah } from '../data/products';
 import { NOMOR_WA, WA_TERSEDIA } from '../data/toko';
 
@@ -35,93 +36,87 @@ const dataHalaman = {
 ---
 
 <Base
-  judul="Checkout | Batik Astina"
+  judul="Data pengiriman | Batik Astina"
   deskripsi="Isi data pengiriman untuk membuat pesanan Batik Astina. Stok dan ongkir dikonfirmasi admin sebelum pembayaran."
   noindex
 >
   <Header />
-  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
-    <div class="grid gap-6 border-b border-ink/20 pb-6 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
-      <div>
-        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Langkah 2 dari 3</p>
-        <h1 class="mt-3 font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.94]">Data pengiriman.</h1>
-      </div>
-      <p class="max-w-[460px] text-[13px] leading-6 text-muted lg:justify-self-end">
+  <main id="main" class="mx-auto max-w-[1248px] px-4 pb-16 pt-6 sm:px-6 lg:pb-24 lg:pt-8">
+    <Langkah aktif={2} />
+    <div class="mt-3 grid gap-3 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
+      <h1 class="font-serif text-[36px] font-semibold leading-[1.05] lg:text-[48px]">Data pengiriman</h1>
+      <p class="max-w-[460px] text-[14px] leading-[1.55] text-muted lg:justify-self-end">
         Kami cek stok dan ongkir dulu, lalu kirim total final lewat WhatsApp. Belum ada pembayaran di tahap ini.
       </p>
     </div>
 
     <noscript>
-      <div class="mt-8 border-t border-ink/15 pt-5">
-        <p class="max-w-[560px] text-[14px] leading-7 text-muted">
-          Checkout membutuhkan JavaScript. Tanpa JavaScript, pesan lewat
-          <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href={WA_TERSEDIA ? `https://wa.me/${NOMOR_WA}` : '/katalog/'}>WhatsApp</a>
+      <div class="panel mt-6 p-5">
+        <p class="max-w-[560px] text-[14px] leading-6 text-muted">
+          Halaman ini membutuhkan JavaScript. Tanpa JavaScript, pesan lewat
+          <a class="tautan" href={WA_TERSEDIA ? `https://wa.me/${NOMOR_WA}` : '/katalog/'}>WhatsApp</a>
           atau marketplace.
         </p>
       </div>
     </noscript>
 
-    <p id="memuat-checkout" class="mt-10 text-[14px] text-muted">Memuat keranjang...</p>
+    <p id="memuat-checkout" class="mt-8 text-[14px] text-muted">Memuat keranjang…</p>
 
-    <section id="checkout-kosong" class="mt-10 border-t border-ink/15 pt-8" aria-labelledby="judul-kosong" hidden>
-      <h2 id="judul-kosong" class="font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Keranjang kosong.</h2>
-      <p class="mt-3 max-w-[480px] text-[15px] leading-7 text-muted">
+    <section id="checkout-kosong" class="panel mt-6 px-6 py-12 text-center" aria-labelledby="judul-kosong" hidden>
+      <h2 id="judul-kosong" class="font-serif text-[28px] font-semibold leading-tight">Keranjang masih kosong</h2>
+      <p class="mx-auto mt-2 max-w-[440px] text-[15px] leading-[1.55] text-muted">
         Pilih model dan warna dulu sebelum mengisi data pengiriman.
       </p>
-      <a class="mt-6 inline-flex min-h-11 items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink" href="/katalog/">Lihat katalog</a>
+      <a class="tombol tombol-utama mt-5" href="/katalog/">Lihat katalog</a>
     </section>
 
-    <div id="checkout-isi" class="mt-8 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-start" hidden>
-      <div class="lg:col-span-2 border-l-2 border-indigo bg-[#eef2f5] p-5 md:p-6">
-        <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Setelah pesanan dikirim</h2>
-        <ol class="mt-3 grid gap-3 text-[13px] leading-6 text-muted sm:grid-cols-3">
-          <li><span class="tabular mr-1 text-soga">01</span> Kami cek stok, warna, dan ongkir.</li>
-          <li><span class="tabular mr-1 text-soga">02</span> Total final dikirim lewat WhatsApp.</li>
-          <li><span class="tabular mr-1 text-soga">03</span> Setelah itu baru pembayaran.</li>
+    <div id="checkout-isi" class="mt-6 grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-start" hidden>
+      <div class="panel p-5 lg:col-span-2">
+        <h2 class="text-[15px] font-semibold">Setelah pesanan dikirim</h2>
+        <ol class="mt-3 grid gap-3 text-[14px] leading-6 text-muted sm:grid-cols-3">
+          <li class="flex gap-2"><span class="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gading text-[12px] font-bold text-sogan" aria-hidden="true">1</span> Kami cek stok, warna, dan ongkir.</li>
+          <li class="flex gap-2"><span class="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gading text-[12px] font-bold text-sogan" aria-hidden="true">2</span> Total final dikirim lewat WhatsApp.</li>
+          <li class="flex gap-2"><span class="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gading text-[12px] font-bold text-sogan" aria-hidden="true">3</span> Setelah itu baru pembayaran.</li>
         </ol>
       </div>
       <form id="form-checkout" class="min-w-0" novalidate>
-        <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Penerima</h2>
+        <h2 class="font-serif text-[26px] font-semibold leading-tight">Penerima</h2>
 
         <div class="mt-4 grid gap-5">
           <div>
-            <label for="nama" class="block text-[13px] text-muted">Nama lengkap</label>
-            <input id="nama" name="nama" type="text" required minlength="2" maxlength="80" autocomplete="name"
-              class="mt-2 h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink placeholder:text-muted/70 focus:border-indigo" />
+            <label for="nama" class="block text-[14px] font-semibold">Nama lengkap</label>
+            <input id="nama" name="nama" type="text" required minlength="2" maxlength="80" autocomplete="name" class="isian mt-1.5" />
           </div>
 
           <div>
-            <label for="wa" class="block text-[13px] text-muted">Nomor WhatsApp</label>
+            <label for="wa" class="block text-[14px] font-semibold">Nomor WhatsApp</label>
             <input id="wa" name="wa" type="tel" required inputmode="tel" autocomplete="tel" maxlength="24"
-              placeholder="08xx atau 62xx"
-              class="mt-2 h-11 w-full border border-line bg-paper px-3 text-[16px] text-ink placeholder:text-muted/70 focus:border-indigo" />
-            <p class="mt-2 text-[12px] leading-5 text-muted">Dipakai admin untuk konfirmasi stok dan ongkir. Tidak dipakai untuk promosi.</p>
+              placeholder="08xx atau 62xx" aria-describedby="wa-catatan" class="isian mt-1.5" />
+            <p id="wa-catatan" class="mt-1.5 text-[12px] leading-5 text-muted">Dipakai admin untuk konfirmasi stok dan ongkir. Tidak dipakai untuk promosi.</p>
           </div>
 
           <div>
-            <label for="alamat" class="block text-[13px] text-muted">Alamat lengkap</label>
+            <label for="alamat" class="block text-[14px] font-semibold">Alamat lengkap</label>
             <textarea id="alamat" name="alamat" required minlength="10" maxlength="400" rows="4"
-              placeholder="Jalan, nomor, RT/RW, kelurahan, kecamatan, kota, kode pos"
-              class="mt-2 w-full border border-line bg-paper px-3 py-3 text-[16px] leading-6 text-ink placeholder:text-muted/70 focus:border-indigo"></textarea>
-            <p class="mt-2 text-[12px] leading-5 text-muted">Nama jalan, nomor rumah, RT/RW, dan kode pos.</p>
+              placeholder="Jalan, nomor, RT/RW, kelurahan, kecamatan, kota, kode pos" aria-describedby="alamat-catatan"
+              class="isian mt-1.5 leading-6"></textarea>
+            <p id="alamat-catatan" class="mt-1.5 text-[12px] leading-5 text-muted">Nama jalan, nomor rumah, RT/RW, dan kode pos.</p>
           </div>
 
-          <div>
-            <p class="text-[13px] leading-6 text-muted">Ongkir dihitung dari berat total. Ongkir final dikonfirmasi admin sebelum pembayaran.</p>
-          </div>
+          <p class="text-[13px] leading-6 text-muted">Ongkir dihitung dari berat total. Ongkir final dikonfirmasi admin sebelum pembayaran.</p>
 
           <div>
-            <label for="catatan" class="block text-[13px] text-muted">Catatan (opsional)</label>
+            <label for="catatan" class="block text-[14px] font-semibold">Catatan <span class="font-normal text-muted">(opsional)</span></label>
             <textarea id="catatan" name="catatan" maxlength="300" rows="3"
               placeholder="Warna pengganti, permintaan packing, atau jam dihubungi"
-              class="mt-2 w-full border border-line bg-paper px-3 py-3 text-[16px] leading-6 text-ink placeholder:text-muted/70 focus:border-indigo"></textarea>
+              class="isian mt-1.5 leading-6"></textarea>
           </div>
 
-          <label class="flex items-start gap-3 text-[13px] leading-6 text-muted">
-            <input id="setuju" name="setuju" type="checkbox" required class="mt-1 h-4 w-4 shrink-0 accent-indigo" />
+          <label class="flex min-h-11 items-start gap-3 text-[13px] leading-6 text-muted">
+            <input id="setuju" name="setuju" type="checkbox" required class="mt-1 h-5 w-5 shrink-0 accent-sogan" />
             <span>
               Saya setuju nama, nomor WhatsApp, dan alamat diproses untuk memenuhi pesanan ini.
-              Baca <a class="underline decoration-line underline-offset-4 hover:text-soga" href="/privasi/">kebijakan privasi</a>.
+              Baca <a class="tautan" href="/privasi/">kebijakan privasi</a>.
             </span>
           </label>
 
@@ -131,21 +126,18 @@ const dataHalaman = {
             </div>
           )}
 
-          <p id="status-checkout" class="min-h-6 text-[13px] leading-6 text-terakota" role="alert" aria-live="assertive"></p>
+          <p id="status-checkout" class="min-h-6 text-[14px] font-semibold leading-6 text-galat" role="alert" aria-live="assertive"></p>
 
-          <button id="buat-pesanan" type="submit"
-            class="inline-flex min-h-12 w-full items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50">
-            Kirim pesanan
-          </button>
+          <button id="buat-pesanan" type="submit" class="tombol tombol-utama min-h-12 w-full">Kirim pesanan</button>
           <p class="text-[12px] leading-5 text-muted">
-            Anda tidak akan diminta membayar di halaman ini. Setelah pesanan terkirim, Anda menerima kode pesanan dan tautan status.
+            Tidak ada pembayaran di halaman ini. Setelah pesanan terkirim, kami kirim kode pesanan dan tautan status.
           </p>
         </div>
       </form>
 
-      <aside class="border-t border-ink/25 pt-5 lg:sticky lg:top-[96px]" aria-labelledby="judul-ringkasan">
-        <h2 id="judul-ringkasan" class="text-[12px] uppercase tracking-[.08em] text-soga">Ringkasan</h2>
-        <div id="daftar-checkout" class="mt-3 border-t border-ink/25"></div>
+      <aside class="panel p-5 lg:sticky lg:top-[96px]" aria-labelledby="judul-ringkasan">
+        <h2 id="judul-ringkasan" class="font-serif text-[26px] font-semibold leading-tight">Ringkasan</h2>
+        <div id="daftar-checkout" class="mt-2"></div>
 
         <dl class="mt-4 space-y-2 text-[14px]">
           <div class="flex items-baseline justify-between gap-4">
@@ -166,21 +158,19 @@ const dataHalaman = {
           </div>
           <p id="ringkas-kurir" class="text-right text-[12px] leading-5 text-muted"></p>
           <p id="cek-ongkir-dulu" class="text-right text-[12px] leading-5 text-muted">
-            Mau tahu ongkir dulu? <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/keranjang/">Cek ongkir di keranjang</a>.
+            Mau tahu ongkir dulu? <a class="tautan" href="/keranjang/">Cek ongkir di keranjang</a>.
           </p>
         </dl>
 
-        <div class="mt-5 flex items-baseline justify-between gap-4 border-t border-ink/15 pt-4">
-          <span class="text-[13px] text-muted">Perkiraan total</span>
-          <span id="ringkas-total" class="tabular text-[24px] font-medium text-indigo">Rp0</span>
+        <div class="mt-4 flex items-baseline justify-between gap-4 border-t border-garis pt-4">
+          <span class="text-[14px] text-muted">Perkiraan total</span>
+          <span id="ringkas-total" class="tabular text-[24px] font-bold">Rp0</span>
         </div>
         <p class="mt-1 text-right text-[12px] leading-5 text-muted">
           Belum termasuk kode unik. Total final dikirim admin sebelum pembayaran.
         </p>
 
-        <a class="mt-5 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga" href="/keranjang/">
-          Ubah keranjang
-        </a>
+        <a class="tombol tombol-garis mt-4" href="/keranjang/">Ubah keranjang</a>
       </aside>
     </div>
   </main>

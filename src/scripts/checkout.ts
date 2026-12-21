@@ -89,11 +89,11 @@ function mulai(data: DataHalaman) {
     daftar.innerHTML = '';
     for (const b of baris) {
       const row = document.createElement('div');
-      row.className = 'flex gap-3 border-b border-ink/15 py-4';
+      row.className = 'flex gap-3 border-b border-garis py-3';
       row.innerHTML = `
-        <img src="${b.produk.foto}" alt="" width="64" height="80" class="h-20 w-16 shrink-0 object-cover" />
+        <img src="${b.produk.foto}" alt="" width="64" height="80" class="h-20 w-16 shrink-0 rounded-[12px] object-cover" />
         <div class="min-w-0 flex-1">
-          <p class="font-serif text-[16px] leading-tight">${b.produk.nama}</p>
+          <p class="font-serif text-[20px] font-semibold leading-tight">Kaftan ${b.produk.nama}</p>
           <p class="mt-1 text-[12px] leading-5 text-muted">${b.warnaLabel} · ${b.qty} x ${formatRupiah(b.produk.harga)}</p>
         </div>
         <p class="tabular shrink-0 text-[14px]">${formatRupiah(b.jumlah)}</p>

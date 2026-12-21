@@ -17,15 +17,14 @@ const pixelAktif = Boolean(
 >
   <Header />
   <main id="main" class="mx-auto max-w-[880px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
-    <div class="border-b border-ink/20 pb-6">
-      <p class="text-[12px] uppercase tracking-[.08em] text-soga">Privasi</p>
-      <h1 class="mt-3 font-serif text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.94]">Kebijakan privasi.</h1>
+    <div class="border-b border-garis pb-6">
+      <h1 class="font-serif text-[36px] font-semibold leading-[1.05] lg:text-[48px]">Kebijakan privasi</h1>
       <p class="mt-4 text-[13px] leading-6 text-muted">Berlaku sejak {diperbarui}.</p>
     </div>
 
-    <div class="mt-8 max-w-[680px] space-y-8 text-[15px] leading-7 text-muted">
+    <div class="mt-8 max-w-[680px] space-y-8 text-[15px] leading-[1.6] text-muted">
       <section aria-labelledby="data">
-        <h2 id="data" class="font-serif text-[24px] leading-tight text-ink">Data yang dikumpulkan</h2>
+        <h2 id="data" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Data yang dikumpulkan</h2>
         <p class="mt-3">
           Saat membuat pesanan lewat halaman checkout, kami menyimpan nama, nomor WhatsApp, alamat
           pengiriman, zona pengiriman, dan catatan yang Anda tulis. Kami juga menyimpan rincian
@@ -38,7 +37,7 @@ const pixelAktif = Boolean(
       </section>
 
       <section aria-labelledby="tujuan">
-        <h2 id="tujuan" class="font-serif text-[24px] leading-tight text-ink">Tujuan pemrosesan</h2>
+        <h2 id="tujuan" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Tujuan pemrosesan</h2>
         <ul class="mt-3 list-disc space-y-2 pl-5">
           <li>Menyiapkan, mengonfirmasi, dan mengirim pesanan.</li>
           <li>Menghitung ongkir dan mencocokkan pembayaran dengan pesanan.</li>
@@ -52,7 +51,7 @@ const pixelAktif = Boolean(
       </section>
 
       <section aria-labelledby="bukti">
-        <h2 id="bukti" class="font-serif text-[24px] leading-tight text-ink">Bukti pembayaran</h2>
+        <h2 id="bukti" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Bukti pembayaran</h2>
         <p class="mt-3">
           Halaman pesanan hanya menyimpan metadata bukti: metode, nama pengirim, nominal, waktu, dan
           catatan. Gambar bukti transfer atau tangkapan layar dikirim lewat WhatsApp dan tidak
@@ -61,7 +60,7 @@ const pixelAktif = Boolean(
       </section>
 
       <section aria-labelledby="simpan">
-        <h2 id="simpan" class="font-serif text-[24px] leading-tight text-ink">Penyimpanan dan retensi</h2>
+        <h2 id="simpan" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Penyimpanan dan retensi</h2>
         <p class="mt-3">
           Data pesanan disimpan di Cloudflare D1. Pesanan yang belum dibayar kedaluwarsa setelah 48
           jam. Catatan pesanan yang sudah selesai disimpan selama diperlukan untuk pembukuan, lalu
@@ -71,7 +70,7 @@ const pixelAktif = Boolean(
 
       {pixelAktif && (
         <section aria-labelledby="iklan">
-          <h2 id="iklan" class="font-serif text-[24px] leading-tight text-ink">Cookie dan iklan</h2>
+          <h2 id="iklan" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Cookie dan iklan</h2>
           <p class="mt-3">
             Situs ini memakai Meta Pixel dari Meta Platforms untuk mengukur kunjungan dan hasil iklan
             kami di Facebook dan Instagram. Pixel mencatat halaman yang Anda buka dan tindakan seperti
@@ -88,7 +87,7 @@ const pixelAktif = Boolean(
       )}
 
       <section aria-labelledby="hak">
-        <h2 id="hak" class="font-serif text-[24px] leading-tight text-ink">Hak Anda</h2>
+        <h2 id="hak" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Hak Anda</h2>
         <p class="mt-3">
           Anda dapat meminta salinan, pembetulan, atau penghapusan data pribadi Anda. Kami akan
           menindaklanjuti permintaan selama tidak bertentangan dengan kewajiban penyimpanan catatan
@@ -97,11 +96,11 @@ const pixelAktif = Boolean(
       </section>
 
       <section aria-labelledby="kontak">
-        <h2 id="kontak" class="font-serif text-[24px] leading-tight text-ink">Kontak</h2>
+        <h2 id="kontak" class="font-serif text-[24px] font-semibold leading-tight text-sogan">Kontak</h2>
         <p class="mt-3">
           Pertanyaan atau permintaan terkait data pribadi bisa dikirim lewat WhatsApp
           {WA_TERSEDIA ? (
-            <a class="underline decoration-line underline-offset-4 hover:text-soga" href={`https://wa.me/${NOMOR_WA}`} target="_blank" rel="noreferrer">{NOMOR_WA}</a>
+            <a class="tautan" href={`https://wa.me/${NOMOR_WA}`} target="_blank" rel="noreferrer">{NOMOR_WA}</a>
           ) : (
             <span>toko</span>
           )}.
