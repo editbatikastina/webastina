@@ -1,200 +1,331 @@
-# Batik Astina: arah desain
+# Batik Astina: panduan desain (draft 2, 21 Desember 2026, sudah diaudit antislop)
 
-**Design Read:** Reading this as: katalog busana batik Pekalongan untuk perempuan 25-45 yang membeli lewat HP dan marketplace, dengan bahasa editorial pesisir, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
+File ini menggantikan `DESIGN.md` lama (arah "lembar katalog" putih, Oktober sampai November 2026). Taruh di root repo `webastina` sebagai `DESIGN.md`. Agen coding membaca file ini sebelum mengubah tampilan.
 
-**Dial:** ENERGY 2 / RHYTHM 3 / MOTION 1.
+Tanda di setiap aturan:
 
-## 1. Identitas
+- **[TETAP]** sudah ada di web sekarang atau di DESIGN.md lama, dan tetap dipakai.
+- **[BARU]** arah baru yang dipilih pemilik pada 21 Desember 2026: dasar "Sogan Lebaran", ditambah tombol warna dan sudut membulat dari "Pastel Adem".
+- **[CEK]** perlu dikonfirmasi pemilik sebelum dipakai. Sampai dikonfirmasi, jangan ditampilkan sebagai fakta.
 
-Batik Astina adalah lembar katalog, bukan toko serba ada. Setiap model punya nomor plate, nama, warna, dan harga. Nomor itu diulang di kartu, halaman produk, dan lembar pesanan, sehingga katalog terasa seperti satu benda yang bisa dibaca dari depan ke belakang.
+Contoh visual: papan E (beranda) dan F (halaman produk) di kanvas "4 arah desain web Batik Astina" di Claude.
 
-Motif identitas yang dipakai berulang:
+---
 
-- Nomor plate dua digit: `01`, `02`, sampai `26`.
-- Garis tipis sebagai pemisah baris katalog, bukan kartu dan bayangan.
-- Foto produk 4:5 dengan latar putih.
-- Kata "Astina" dalam Newsreader italic sebagai wordmark. Tidak ada simbol logo yang dikarang.
+## 1. Inti brand
 
-Alasan: katalog busana butuh urutan dan perbandingan. Nomor dan garis membuat urutan itu terlihat, tanpa menambah dekorasi yang tidak membawa informasi.
+- **[BARU]** Batik Astina adalah butik kaftan batik Pekalongan yang terasa anggun untuk hari raya, tapi harganya terjangkau dan kainnya adem untuk dipakai seharian.
+- **[BARU]** Kesan yang dikejar: butik, bukan lapak. Gelap hangat (cokelat sogan), aksen emas, huruf serif yang anggun, foto besar.
+- **[BARU]** Keramahan datang dari bentuk yang membulat, tombol warna yang langsung bisa dipilih, dan bahasa yang sopan dan dekat.
+- **[TETAP]** Jujur soal harga, ongkir, stok, dan warna. Tidak ada klaim yang tidak bisa dibuktikan.
+
+Kalimat pegangan: **"Anggun di hari raya, tetap adem."**
+
+**Design Read [BARU]:** Reading this as: toko butik kaftan untuk perempuan berhijab yang belanja dari HP, dalam gaya butik hangat (sogan dan emas, serif anggun, bentuk membulat), dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+- **ENERGY 2:** cukup hangat dan berani untuk iklan, tapi tetap tenang seperti butik.
+- **RHYTHM 2:** bagian halaman konsisten, dengan dua pemecah ritme: pita gelap (hero dan "Tentang kain") dan baris chip warna.
+- **MOTION 1:** hanya hover dan focus. Pembeli datang untuk melihat kain, bukan animasi.
+
+**Motif identitas [BARU]:** potongan dekat motif batik asli dari foto produk, dipakai di blok gelap "Tentang kain" dan di galeri produk. Tidak ada pola batik buatan.
 
 ## 2. Audiens dan konteks
 
-- Perempuan 25-45 di Indonesia.
-- Sebagian besar membuka dari HP, sering dari tautan marketplace atau iklan.
-- Yang dicari: model, warna, harga, bahan, dan jalur pembelian yang jelas.
-- Yang tidak dicari: cerita brand yang bisa dipakai merek apa pun.
+- **[TETAP]** Perempuan sekitar 25 sampai 50 tahun di Indonesia, sebagian besar berhijab, membuka web dari HP.
+- **[BARU]** Sumber pengunjung yang dirancang: iklan Meta (orang baru yang belum kenal Astina) dan penonton live TikTok @batikastina. Hampir semua penjualan saat ini datang dari live (data Kalodata 21 November sampai 20 Desember 2026, perkiraan).
+- **[BARU]** Momen utama: Lebaran 2027. Puncak belanja diperkirakan 1 sampai 7 Maret 2027, jadi web baru sebaiknya jalan paling lambat awal Februari 2027.
+- Yang mereka cari dalam lima detik: model, warna, harga, ukuran, dan cara membeli yang jelas.
 
-## 3. Palet
+## 3. Palet warna
 
-| Token | Hex | Peran | Alasan |
-|---|---|---|---|
-| `mori` | `#ffffff` | Latar utama | Putih bersih. Dipilih pemilik supaya foto dan tipografi lebih menonjol dan halaman terasa seperti lembar katalog, bukan wallpaper. |
-| `paper` | `#ffffff` | Latar plate, section, dan kontrol | Putih sama dengan latar utama. Pemisahan antarbagian dipindah ke garis tipis dan pita warna, bukan ke warna bidang. |
-| `ink` | `#1b1b18` | Teks utama | Hitam hangat, kontras 17,26:1 di mori. |
-| `indigo` | `#1e3547` | Warna inti pertama | Biru pesisir Pekalongan, dipakai untuk teks tegas, tombol utama, dan satu pita gelap. |
-| `soga` | `#7a4a2b` | Warna inti kedua | Cokelat pewarna soga, dipakai untuk label, garis aksen, dan tautan sekunder. |
-| `terakota` | `#b4553c` | Accent tunggal | Untuk state aktif, focus ring, dan satu momen aksen di home. |
-| `muted` | `#5f5a50` | Teks sekunder | 6,85:1 di putih. Nyaman untuk teks 13-14px. |
-| `line` | `#8f8574` | Border kontrol | 3,64:1 di putih, cukup untuk batas input dan tombol. |
+Semua warna lewat token. Tidak ada hex ad hoc di halaman. **[BARU]** kecuali disebut lain.
 
-Aturan kontras:
+| Token | Hex | Peran |
+|---|---|---|
+| `sogan` | `#2B1D14` | Warna utama. Header, hero, pita gelap, tombol utama di latar terang, teks utama |
+| `sogan-2` | `#4A3626` | Permukaan kedua di latar gelap (tombol ikon di header, garis di atas header) |
+| `gading` | `#F6EFE3` | Latar halaman |
+| `kertas` | `#FFFDF8` | Latar kartu produk, chip warna, panel info |
+| `emas` | `#D4B06A` | Aksen. Tombol utama di latar gelap, label kecil di latar gelap, garis hias. **Jangan** jadi warna teks di latar terang |
+| `emas-teks` | `#7A5C22` | Label kecil, tautan, dan aksen teks di latar terang |
+| `pasir` | `#C9B9A3` | Teks kedua di latar gelap |
+| `muted` | `#6E5A48` | Teks kedua di latar terang |
+| `garis` | `#D9CBB4` | Garis pemisah hias (bukan batas kontrol) |
+| `garis-kontrol` | `#8F7A60` | Batas chip, input, dan tombol garis yang belum aktif |
+| `galat` | `#A3302A` | Pesan galat |
+| `ok` | `#2F6B45` | Pesan berhasil |
 
-- Teks normal minimal 4,5:1. `muted`, `soga`, `indigo`, dan `ink` aman di atas putih.
-- `terakota` di putih 4,88:1, jadi boleh untuk teks 15px ke atas. Untuk teks kecil pakai `soga`.
-- `white` di `indigo` 12,69:1; `white` di `soga` 7,39:1; `white` di `terakota` 4,88:1.
-- Garis dekoratif boleh memakai `ink/15`. Border kontrol memakai `line` agar tetap terlihat.
-- Di atas putih, state aktif filter tidak boleh putih. Baris aktif memakai `indigo` 6% di atas putih, swatch aktif memakai cincin `terakota`.
+Kontras yang sudah dihitung (WCAG):
 
-Palet aktif: dua warna inti (`indigo`, `soga`), satu accent (`terakota`), dan netral (`mori`, `paper`, `ink`, `muted`). Tidak ada hex ad-hoc di halaman.
+| Pasangan | Rasio | Boleh untuk |
+|---|---|---|
+| `sogan` di `gading` | 14,3 : 1 | Semua teks |
+| `gading` di `sogan` | 14,3 : 1 | Semua teks |
+| `muted` di `gading` | 5,7 : 1 | Teks kecil |
+| `emas-teks` di `gading` | 5,4 : 1 | Teks kecil, tautan |
+| `emas` di `sogan` | 7,9 : 1 | Teks kecil di latar gelap |
+| `sogan` di `emas` | 7,9 : 1 | Teks tombol emas |
+| `pasir` di `sogan` | 8,5 : 1 | Teks kedua di latar gelap |
+| `garis-kontrol` di `gading` | 3,6 : 1 | Batas kontrol (minimal 3 : 1) |
+| `emas` di `gading` | 1,8 : 1 | **Gagal.** Jangan untuk teks atau batas penting |
+
+Warna kain (swatch di chip warna) bukan token brand. Ambil dari data warna produk, dan selalu tulis nama warnanya di samping swatch, jangan andalkan warna saja.
+
+**Gradient [BARU]:** hanya satu, yaitu lapisan gelap di bagian bawah foto hero supaya teks terbaca: dari `sogan` penuh di 0 sampai 70% tinggi blok teks, lalu memudar ke transparan di bagian paling atas. Semua teks hero harus duduk di area yang `sogan` penuh, supaya kontrasnya pasti. Tidak ada gradient lain di mana pun.
 
 ## 4. Tipografi
 
-- **Display:** Newsreader. Alasan: kontras goresan tinggi pada serif ini terasa seperti garis canting, dan hurufnya tetap terbaca di ukuran besar.
-- Wordmark "Batik Astina" memakai serif yang sama, "Astina" italic.
-- **Body dan UI:** Instrument Sans. Alasan: grotesk ringkas dengan angka yang rapi, cocok untuk metadata katalog dan tombol.
-- Bobot yang dimuat: Newsreader 400, 500, italic 400, italic 500; Instrument Sans 400 dan 500. Enam berat, turun dari sepuluh. Bobot 600 dihapus karena tidak dipakai di halaman mana pun.
-- Wordmark: "Batik" reguler, "Astina" italic. Ini wordmark teks, bukan logo resmi.
-- H1: `clamp(2.75rem, 7vw, 5.5rem)`, line-height 0.94.
-- H2: `clamp(2rem, 4.5vw, 3.5rem)`, line-height 1.0.
-- Body: 15px di mobile, 16px di desktop, line-height 1.7.
-- Label dan metadata: minimal 12px. Uppercase hanya untuk header tabel dan label state, tracking maksimal 0.08em.
-- Tidak ada teks 8-10px. Tidak ada uppercase dengan tracking 0.18em sampai 0.30em.
+- **Judul [BARU]:** Cormorant Garamond, bobot 500 dan 600, italic 500 untuk penekanan. Dipakai untuk wordmark, H1, H2, dan nama model di kartu.
+- **Isi dan antarmuka [BARU]:** Manrope, bobot 400, 500, 600, 700. Dipakai untuk paragraf, harga, tombol, label, form.
+- Muat dari Google Fonts dengan `display=swap`, hanya bobot di atas.
+- Alasan Cormorant Garamond: serif berkontras tinggi yang terasa seperti label butik dan busana hari raya, cocok dengan pilihan pemilik pada arah "Sogan Lebaran".
+- Alasan Manrope: sans yang lebar dan jelas di layar HP, angka harganya rapi, dan tetap enak dibaca untuk kalimat bahasa Indonesia yang panjang.
 
-## 5. Komposisi
+| Peran | Huruf | Ukuran di HP | Catatan |
+|---|---|---|---|
+| Wordmark | Cormorant 600 | 24 sampai 26px | "ASTINA" huruf besar, jarak huruf 0.12em, di bawahnya "BATIK PEKALONGAN" Manrope 10px emas, jarak 0.14em. Ini satu-satunya tempat huruf besar berjarak lebar, karena ia bagian dari wordmark |
+| H1 hero | Cormorant 500 | 36 sampai 40px, line-height 1.02 | Boleh satu frasa italic |
+| H1 halaman produk | Cormorant 600 | 36 sampai 38px | Nama model saja, kata "Kaftan" di depan |
+| H2 bagian | Cormorant 500 atau 600 | 24 sampai 30px | |
+| Nama model di kartu | Cormorant 600 | 20px | Rata tengah |
+| Label kecil | Manrope 600 | 12 sampai 13px | Huruf biasa (bukan huruf besar), tanpa jarak huruf tambahan, warna `emas-teks` di terang atau `emas` di gelap. Hanya dipakai kalau menambah informasi yang tidak ada di judul |
+| Isi | Manrope 400 | 14 sampai 15px, line-height 1.55 | Maksimal 62 karakter per baris |
+| Harga | Manrope 700 | 22px di halaman produk, 13 sampai 16px di kartu | Angka tabular |
+| Tombol | Manrope 700 | 14 sampai 15px | Huruf biasa, contoh "Lihat 26 model", bukan huruf besar semua |
 
-- Satu focal point per layar. Di home, headline dan plate utama berbagi satu komposisi; tidak ada kartu lain yang menyaingi ukurannya.
-- RHYTHM 3: setiap halaman punya bentuk yang berbeda.
-  - Home: masthead, plate utama, index bernomor, artikel dengan crop foto asli, catatan pesan dua langkah, pita marketplace.
-  - Katalog: rail filter lengket di kiri, grid plate di kanan.
-  - Produk: galeri lengket di kiri, informasi di kanan, daftar fakta, index model berikutnya.
-  - Lembar pesanan: tabel harga penuh, bukan hero duplikat.
-- Spacing memakai skala 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Section tidak memakai padding yang sama terus-menerus.
-- Lebar konten maksimal 1320px. Teks panjang maksimal 62ch.
-- Tidak ada shadow, glass, glow, atau gradient. Elevasi tidak dipakai karena katalog ini datar seperti kertas.
-- Radius: 0 untuk kartu, tombol, input, dan plate. Bulat hanya untuk swatch warna dan avatar inisial jika benar-benar diperlukan.
+- **[BARU]** Cormorant tipis di ukuran kecil. Jangan pakai di bawah 20px.
+- **[TETAP]** Tidak ada teks di bawah 11px. Input minimal 16px supaya iOS tidak memperbesar halaman.
 
-## 6. Komponen
+## 5. Bentuk, jarak, dan kedalaman
 
-### Header
+- **Radius [BARU]** (menggantikan radius 0 yang lama):
+  - Hero: tanpa radius, foto penuh selebar layar (permintaan pemilik, 21 Desember 2026)
+  - Blok besar (Tentang kain, ajakan WhatsApp): 24px
+  - Kartu produk: 20px, foto di dalamnya 16px
+  - Panel info dan accordion: 16px
+  - Tombol: penuh (`999px`, bentuk pil)
+  - Chip warna dan tombol ikon: penuh
+  - Swatch: lingkaran
+  - Input (cari, form checkout): 12px, bukan pil, supaya kolom isian terbedakan dari tombol
+  - Alasan: makin kecil dan makin sering ditekan sebuah elemen, makin bulat bentuknya. Blok besar tetap bersudut lembut, bukan pil, supaya halaman tidak terasa seperti deretan kapsul.
+- **Jarak [TETAP]:** skala 4, 8, 12, 16, 20, 24, 28, 32, 48. Tepi halaman di HP 16px. Hero tidak punya tepi. Jarak antarbagian sengaja tidak sama: 28px sebelum judul bagian besar, 18 sampai 20px di antara blok yang berhubungan.
+- **Bayangan [TETAP]:** tidak ada. Pemisahan lewat warna permukaan (`kertas` di atas `gading`) dan garis tipis.
+- **Gerak [TETAP]:** hanya hover dan focus, transisi warna 150 sampai 200ms. Tidak ada animasi muncul saat load, parallax, atau carousel otomatis. Hormati `prefers-reduced-motion`.
 
-- Wordmark teks di kiri, navigasi di kanan. Tidak ada strip fakta atau banner di atas header: pemilik merasa pita itu membingungkan dan terlihat seperti iklan, jadi dihapus.
-- Navigasi: `Katalog`, `Cerita`, `Cara pesan`. Tiga tujuan yang berbeda dan semuanya ada.
-- Tautan `Lembar pesanan` tetap ada di home, katalog, dan footer, bukan di header.
-- Mobile: tombol menu 44x44, panel vertikal, `aria-controls`, `aria-expanded`, Escape menutup, tautan menutup panel.
-- Header solid putih dengan border bawah. Tanpa backdrop blur.
+## 6. Foto dan motif
 
-### Plate produk
+- **[BARU]** Foto produk rasio 4:5, sudut membulat sesuai bagian 5. Foto pertama: badan penuh, model berhijab, cahaya terang.
+- **[BARU]** Setiap model idealnya punya tiga foto: badan penuh, dekat bagian motif, dan cara jatuh kainnya saat bergerak.
+- **[BARU]** Potongan dekat motif dipakai sebagai elemen dekoratif satu-satunya (misalnya di blok "Tentang kain"). Tidak ada wallpaper batik generik.
+- **[TETAP]** Jangan menghapus watermark atau mengarang foto.
+- **[CEK]** Banyak foto sekarang adalah foto pemasok, sebagian membawa watermark merek lain dan tulisan larangan menjiplak, termasuk foto Lato dan Almina. Foto seperti itu jangan dipakai di hero atau iklan Meta. Prioritas foto sendiri: Lato, Almina, Claudya, Alexa, Daunda (model terlaris menurut Kalodata). Frame dari rekaman live bisa jadi sumber cepat.
 
-- Rasio 4:5, `object-cover`, latar paper.
-- Nomor plate di atas nama.
-- Nama model dalam Newsreader, harga dalam Instrument Sans.
-- Jumlah warna ditulis sebagai fakta, bukan badge.
-- Hover hanya mengubah warna garis dan teks. Tidak ada scale, lift, atau shadow.
-- Di bawah 380px, nama dan harga disusun vertikal agar tidak keluar container.
+## 7. Komponen
 
-### Filter katalog
+### Wordmark [CEK]
+- "ASTINA" dengan baris "BATIK PEKALONGAN" adalah wordmark teks sementara, bukan logo resmi. Kalau Batik Astina punya logo, pakai logo itu dan hapus aturan ini. Jangan membuat simbol atau monogram.
 
-- Radio tunggal, bukan chip multi-aktif.
-- Setiap baris minimal 44px, berisi swatch, nama warna, dan jumlah model.
-- Opsi `Semua warna` selalu ada dan menjadi reset.
-- Memilih warna tidak hanya menyembunyikan model. Foto setiap kartu yang tampil ikut berganti ke varian warna itu, dan label warna di kartu ikut berubah. Memilih `Semua warna` mengembalikan foto utama.
-- Peta URL varian dibuat saat build di `katalog.astro`, jadi tidak ada permintaan gambar untuk warna yang tidak sedang dipilih.
-- Hasil pencarian diumumkan lewat `aria-live="polite"`.
-- Empty state berisi sebab dan tombol `Reset filter`.
-- `cari` memakai border `line`, tinggi 44px, font 16px, dan focus ring terakota.
-- Slug `coklat` dinormalkan menjadi `cokelat` di lapisan data.
+### Pita atas [BARU]
+- Latar `sogan`, teks `emas` 12px, satu baris, rata tengah.
+- Isi: satu fakta yang berlaku sekarang, misalnya "Koleksi Lebaran 1448 H, dikirim dari Pekalongan". Ganti setelah Lebaran.
 
-### Halaman produk
+### Header [BARU]
+- Latar `sogan`, tinggi 64px. Kiri tombol menu, tengah wordmark, kanan tombol keranjang (lingkaran `sogan-2`) dengan jumlah item.
+- **[TETAP]** Tombol 44x44, menu bisa dibuka keyboard, Escape menutup, `aria-expanded`.
+- **[TETAP]** Pencarian tetap ada, di dalam menu atau ikon cari.
 
-- Breadcrumb, nomor plate, nama, harga, jumlah warna.
-- Galeri utama dan deretan tombol warna yang semuanya terlihat. `aria-pressed` diperbarui saat warna berubah.
-- Fakta bahan, potongan, dan motif dalam definition list, bukan tiga kartu.
-- WhatsApp memakai nomor toko yang sudah dikonfirmasi. Kalau nomor dikosongkan, tampilkan `WhatsApp belum tersedia` dan arahkan ke marketplace, jangan membuat tautan mati.
-- Tombol `Tambah ke keranjang` menyimpan warna dan jumlah ke localStorage. Pembeli bisa membuka `/keranjang/` atau langsung mengirim pesan WhatsApp dari halaman produk.
-- Model berikutnya berupa index bernomor, bukan grid kartu.
+### Hero [BARU]
+- Foto penuh selebar layar, tanpa kartu, bingkai, atau sudut membulat (permintaan pemilik). Tinggi di HP sekitar 580px.
+- Lapisan gradient (bagian 3) di bawah, berisi: H1, satu kalimat dengan harga, dan satu tombol emas pil "Lihat 26 model".
+- Tidak ada label kecil di atas H1. Pita atas sudah menyebut Lebaran, dan H1 sudah menyebut hari raya.
+- Harga wajib terlihat di layar pertama.
+- **[TETAP]** Foto hero berupa `<img>`, tidak `loading="lazy"`, dengan `fetchpriority="high"` serta `width` dan `height`.
 
-### Lembar pesanan
+### Chip warna "Belanja per warna" [BARU, dari Pastel Adem]
+- Ditaruh tepat di bawah hero, sebelum daftar model.
+- Tiap chip: tinggi 44px, pil, latar `kertas`, batas `garis-kontrol`, swatch lingkaran 26px, nama warna Manrope 600 14px.
+- Aktif: batas `sogan` 1.5px. Gunakan `aria-pressed` atau radio.
+- Chip pertama "Semua warna" sekaligus tombol reset, lalu 5 warna yang paling banyak modelnya. Daftar warna lengkap ada di katalog. Jangan tulis jumlah warna yang tidak dihitung dari data.
+- Memilih warna membuka katalog dengan filter warna itu, dan foto kartu berganti ke varian warna tersebut **[TETAP]** (logika filter lama dipakai lagi).
+- Chip yang sama dipakai di halaman produk untuk memilih warna.
 
-- Satu pekerjaan: semua model Rp100.000 dalam satu tabel yang bisa dipindai.
-- Tautan internal dari home, katalog, dan footer.
-- Bukan duplikat home. Tidak ada hero kedua, tidak ada cerita kedua.
+### Kartu produk [BARU]
+- Latar `kertas`, radius 20px, padding 6px, foto 4:5 radius 16px.
+- Di bawah foto, rata tengah: nama dengan kata benda dulu, "Kaftan Asmat" (Cormorant 600 20px), lalu "Rp100.000 · 6 warna" (Manrope 13px `muted`).
+- Grid 2 kolom di HP, jarak 14px.
+- Seluruh kartu adalah tautan ke halaman produk. Hover hanya mengubah warna teks.
+- Label seperti "Terlaris" hanya boleh muncul kalau datanya ada.
 
-### Keranjang dan ongkir
+### Halaman produk [BARU]
+- Galeri: foto utama 4:5 radius 24px, deretan foto kecil 64x80 di bawahnya.
+- Label kecil "Kaftan rayon santung", H1 "Kaftan Alexa", harga 22px tebal, catatan "Harga sama untuk semua warna".
+- "Warna: Navy" lalu chip warna (lihat di atas).
+- Tiga kotak fakta: Bahan, Potongan, Ukuran.
+- Accordion (`details`/`summary`, tinggi minimal 52px): Ukuran dan cara ukur, Cara mencuci, Pengiriman dari Pekalongan, Tukar dan retur. Isi yang belum ada ditulis sebagai `[ISI DARI PEMILIK]`, jangan dikarang.
+- Foto mengikuti warna yang dipilih. Kalau warna itu belum punya foto, tulis "Foto warna hitam belum ada. Foto di atas warna navy." Jangan pakai foto warna lain diam-diam.
+- Tombol garis "Tanya stok lewat WhatsApp".
+- Pita beli menempel di bawah layar (HP dan tablet saja): latar `sogan`, harga dan warna terpilih di kiri, tombol emas "Tambah ke keranjang" di kanan. **[TETAP]** Pakai safe area iPhone, jangan menutup focus ring.
+- **[TETAP]** Marketplace (TikTok Shop, Tokopedia, Shopee) di balik satu disclosure, bukan tiga tombol yang bersaing.
 
-- Keranjang menyimpan pilihan di localStorage dengan kunci `batik-astina-keranjang-v1`. Item disimpan sebagai slug, warna, dan qty.
-- Batas antarmuka: 1 sampai 10 buah per baris, maksimal 20 baris. Cek ongkir dibatasi 20 baris atau 50 buah. Pesanan lebih besar diarahkan ke WhatsApp atau marketplace.
-- `/keranjang/` memakai `noindex`, tidak masuk sitemap, dan bukan checkout. Stok, ongkir final, dan pembayaran tetap dikonfirmasi lewat WhatsApp atau marketplace.
-- Header menampilkan jumlah item. Jumlah diperbarui dari localStorage dan acara `storage` antar tab.
-- Berat dihitung di server dari berat produk dikali jumlah ditambah `packingGram`, lalu dibulatkan ke atas ke kilogram utuh, minimal 1 kg. Angka berat masih menunggu timbangan pemilik.
-- Area tujuan dicari lewat `/api/area?keyword=`. Satu provider: mengantar. Pencarian area hanya butuh `MENGANTAR_API_KEY`; tarif live butuh key dan `MENGANTAR_ORIGIN_ID`. Kalau kredensial belum terbaca atau upstream gagal, server turun ke dataset wilayah lokal (`mode:"perkiraan"`) dan mengirim `alasan` serta `upstream: {status, pesan}` untuk diagnosa. Combobox memakai debounce 300 ms, minimal 2 huruf, maksimal 5 saran, dan navigasi panah, Enter, Escape. Setiap saran menampilkan nama area dan provinsi.
-- Tarif otomatis lewat `GET`/`POST /api/ongkir`. API key mengantar dan `estimatedSpecialPrice` tidak pernah masuk ke browser. Keranjang mengirim `{ dest, nama, items }`; server menghitung berat sendiri. Harga jual tarif live adalah harga dasar ditambah `MENGANTAR_HANDLING_RP`, lalu dibulatkan ke atas 500 rupiah.
-- Perkiraan zona hanya untuk jalur `dest` lokal (`w:...`) atau saat mengantar gagal dan zona diketahui. Selalu berlabel `Perkiraan zona`; jangan menyamarkannya sebagai tarif kurir.
-- Tanpa kredensial, area dan ongkir tetap menjawab 200 dengan `mode:"perkiraan"`: Jawa Rp15.000, Luar Jawa Rp25.000 untuk 1 kg pertama.
-- Cache area `s-maxage=1800`. Cache tarif `s-maxage=900` dengan `stale-while-revalidate` dan `stale-if-error`. Respons dev memakai `no-store` dari modul yang sama.
-- Tarif live tetap estimasi. ETA hanya ditampilkan kalau dikirim upstream. Jangan mengarang ETA, tarif, atau status pengiriman.
-- Tiga tarif termurah tampil lebih dulu, sisanya di `Lihat semua`. Tarif termurah dipilih otomatis. Ongkir perkiraan juga disimpan ke localStorage supaya checkout menampilkan total yang sama, dengan label `Perkiraan zona`.
-- Saat jumlah atau area berubah, tarif lama dibuang dan status meminta cek ulang.
-- WhatsApp adalah CTA akhir. Pesan berisi item, subtotal, berat, tujuan, ongkir kalau ada, dan total. Pembayaran tidak diproses di situs.
+### Keranjang dan checkout [TETAP, gaya BARU]
+- Alur dan logika lama tetap: localStorage, cek ongkir lewat server, perkiraan zona berlabel, konfirmasi admin lewat WhatsApp, kode pesanan.
+- Yang berubah hanya tampilan: latar `gading`, panel `kertas` radius 16px, tombol pil, judul Cormorant.
+- Penanda langkah: 1 Keranjang, 2 Data pengiriman, 3 Konfirmasi. Langkah aktif `sogan`, `aria-current="step"`.
 
-## 7. Motion
+### Ajakan WhatsApp [BARU]
+- Satu blok di akhir beranda: latar `kertas` radius 24px, judul "Butuh saran ukuran?", satu kalimat, tombol pil `sogan` "Chat WhatsApp". Pesan otomatis menyebut model dan warna yang sedang dilihat.
+- **[TETAP]** Tidak ada tombol WhatsApp mengambang yang menutupi konten. Nomor dari `src/data/toko.ts`.
 
-MOTION 1: hover dan focus saja.
+### Info live TikTok [CEK]
+- Usulan: baris kecil di pita atas atau di atas footer, "Live tiap malam di TikTok @batikastina", dengan tautan ke profil.
+- Jam live belum dikonfirmasi pemilik. Jangan tulis jam sampai pemilik menyebutkannya.
 
-- Transisi warna 150-200ms.
-- Tidak ada reveal saat load, parallax, loop, atau animasi beruntun.
-- `scroll-behavior: smooth` hanya aktif jika pengguna tidak meminta reduced motion.
-- Tidak ada endless pulse atau status dot dekoratif.
+### Footer [BARU]
+- Latar `gading`, garis atas `garis`, teks `muted` 12px. Isi: tautan katalog, bantuan, privasi, dan kanal TikTok Shop, Tokopedia, Shopee.
 
-## 8. Copy
+## 8. Aturan HP dulu
 
-- Tanpa em dash. Gunakan koma, titik, titik dua, atau kurung.
-- Tanpa "minggu ini", "tanpa perantara", "dijahit", "dijawab pengelola", atau "Karya Pekalongan" sampai pemilik mengonfirmasi.
-- Angka warna dihitung dari data: 26 model, 26 warna unik, 139 foto kombinasi model dan warna.
-- CTA spesifik: `Lihat 26 model`, `Buka katalog`, `Beli di Tokopedia`, `Beli di Shopee`, `Reset filter`, `Tambah ke keranjang`, `Cek ongkir`, `Kirim daftar lewat WhatsApp`.
-- Tidak ada "Jelajahi", "Temukan", atau "Explore".
-- Klaim harga selalu disertai catatan bahwa harga dan stok akhir ada di marketplace.
-- Tidak ada testimoni, angka penjualan, atau logo klien.
+- **[TETAP]** Uji di lebar 360, 390, dan 414px. Tidak boleh ada gulir ke samping.
+- **[BARU]** Layar pertama beranda memuat foto hero, H1, harga, dan satu tombol.
+- **[BARU]** Chip warna terlihat setelah satu gulir pendek dari hero.
+- **[TETAP]** Semua tombol dan chip minimal 44x44px.
+- **[TETAP]** Grid katalog 2 kolom. Nama model maksimal dua baris.
 
-## 9. Aset
+### Desktop dan tablet [BARU]
 
-- Logo: wordmark teks. Tidak ada monogram atau simbol yang dikarang. Favicon memakai huruf `BA` sebagai penanda teks, bukan logo resmi.
-- Foto: `fotoUtama` di `src/data/katalog.json` memilih varian bersih untuk foto card, foto awal halaman produk, dan keadaan awal filter warna.
-- 16 model punya varian foto bersih. 10 model hanya punya foto kolase atau berwatermark di repo: Daunda, Riyana, Lato, Kunci, Almina, Claudya, Polkadot, Sultan Hitam, Kirania, dan sebagian Madina/Sonya. Jangan menghapus watermark atau mengarang foto. Minta foto asli ke pemilik. Sampai itu ada, foto yang tersedia tetap dipakai dan dicatat di laporan.
-- WhatsApp: nomor toko ada di `src/data/toko.ts` dan tidak boleh diganti dengan nomor contoh. Kalau nomor dikosongkan, tampilkan status belum tersedia dan arahkan ke marketplace.
+Contoh: papan G (beranda desktop) dan H (halaman produk desktop) di kanvas.
 
-## 10. Aksesibilitas dan state
+| Lebar layar | Nama | Tata letak |
+|---|---|---|
+| di bawah 768px | HP | Satu kolom, aturan di atas |
+| 768 sampai 1023px | Tablet | Grid produk 3 kolom, hero masih bertumpuk (foto di atas, teks di bawah) |
+| 1024px ke atas | Desktop | Grid produk 4 kolom, hero dua sisi, halaman produk dua kolom |
 
-- Skip link ke `#main`.
-- Focus ring 2px terakota dengan offset 2px di semua kontrol.
-- Tap target minimal 44x44.
-- Kontras teks minimal 4,5:1, teks besar minimal 3:1.
-- Menu mobile: keyboard, Escape, klik tautan, `aria-expanded`.
-- Filter: radio, `aria-live`, reset, empty state.
-- Keranjang: tombol jumlah minimal 44px, `aria-live` untuk perubahan jumlah, dan status kosong yang menjelaskan langkah berikutnya.
-- Combobox area: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`. Daftar saran memakai `role="listbox"` dan `role="option"`. Panah, Enter, dan Escape bekerja tanpa mouse.
-- Status pemuatan, hasil, dan galat ongkir memakai `aria-live="polite"` dan `aria-atomic="true"`.
-- Gambar: fallback teks berisi nama model saat gagal muat.
-- Tanpa JavaScript: semua model tetap tampil, dengan catatan bahwa filter membutuhkan JavaScript.
-- Tema terang saja, putih. Alasan: pemilik meminta latar putih supaya foto dan tipografi menonjol. Tanpa toggle, jadi tidak ada mode kedua yang bisa rusak.
+- **Lebar konten:** maksimal 1200px, di tengah, tepi 24px. Teks panjang maksimal 62 karakter per baris. Hero dan pita gelap tetap selebar layar.
+- **Header desktop:** satu baris setinggi 76px. Menu teks di kiri (Katalog, Pertanyaan, Chat WhatsApp), wordmark di tengah (32px), cari dan keranjang di kanan. Tidak ada tombol menu.
+- **Hero desktop:** selebar layar, tinggi sekitar 640px, tanpa kartu atau bingkai. Kiri: teks di atas `sogan` padat (H1 sampai 72px, kalimat harga 17px, tombol "Lihat 26 model" dan "Tanya lewat WhatsApp"). Kanan: foto mengisi penuh, dengan gradient dari `sogan` di tepi kiri foto yang memudar ke transparan sekitar 45% lebar foto, sehingga foto menyatu dengan sisi teks. Teks tidak pernah duduk di atas foto.
+- **Grid produk:** `repeat(auto-fill, minmax(220px, 1fr))` dengan jarak 24px, jadi 4 kolom di 1200px dan turun sendiri di layar lebih kecil. Kartu sama seperti di HP, nama 22px.
+- **Chip warna:** judul "Belanja per warna" dan chip berada di satu baris kalau muat.
+- **Tentang kain dan ajakan WhatsApp:** berdampingan dalam satu baris (2 : 1), turun bertumpuk di bawah sekitar 860px.
+- **Halaman produk desktop:** dua kolom. Kiri: deretan foto kecil vertikal 84x105px dan foto utama 4:5. Kanan (maksimal 520px): label, H1 52px, harga 26px, chip warna, tombol "Tambah ke keranjang" dan "Tanya stok lewat WhatsApp" berdampingan, kotak fakta, accordion. Pita beli menempel di bawah **tidak** dipakai di desktop, karena tombolnya sudah terlihat.
+- **Breadcrumb** tampil di halaman produk desktop: Beranda / Katalog / Kaftan Alexa.
+- Semua baris memakai `flex-wrap` atau grid otomatis, sehingga tidak ada gulir ke samping di lebar berapa pun.
 
-## 11. Yang tidak dipakai
+## 9. Aksesibilitas
 
-- Shadow kartu, hover lift, scale gambar.
-- Wallpaper batik generik, grain, garis oval berulang.
-- Uppercase mikro dengan tracking lebar.
-- Panah dekoratif di setiap CTA. `↗` hanya untuk tautan keluar.
-- Kartu unggulan seragam tanpa focal point.
-- Tiga langkah "Cara pesan" sebagai template.
-- Klaim yang belum terbukti.
-- Tarif ongkir karangan, ETA karangan, atau status pengiriman tanpa data kurir.
-- Latar krem atau motif sebagai hiasan.
+- **[TETAP]** Skip link ke `#main`, kontras teks minimal 4,5 : 1, kontrol minimal 3 : 1.
+- **[BARU]** Focus ring 2px dengan offset 2px: warna `sogan` di latar terang, `emas` di latar gelap. (Terakota lama tidak dipakai lagi.)
+- **[TETAP]** Chip warna dan pilihan warna memakai `aria-pressed` atau radio, dan nama warna selalu tertulis.
+- **[TETAP]** `aria-live` untuk jumlah keranjang, hasil filter, dan hasil ongkir.
+- **[TETAP]** Setiap foto punya alt yang menyebut model dan warna, dan fallback teks nama model kalau gagal dimuat.
+- **[TETAP]** Tanpa JavaScript, semua model tetap tampil.
+- **[BARU]** Semua yang bisa ditekan memakai `cursor: pointer` di CSS dasar; yang nonaktif `cursor: not-allowed`. Hover, active, dan disabled punya tampilan berbeda, tidak hanya beda warna (misalnya garis bawah atau perubahan latar).
+- **[BARU]** Tindakan memakai `<button>`, pindah halaman memakai `<a href>`. Tombol ikon punya `aria-label`, ikonnya `aria-hidden="true"`.
+- **[TETAP]** Setiap halaman punya `lang="id"`, `<title>` sendiri, landmark `header`, `nav`, `main`, `footer`, satu `h1`, dan tidak melompati level judul. Jangan blokir zoom.
+- **[TETAP]** Menu HP bisa ditutup dengan Escape.
 
-## 12. Keputusan setelah audit
+## 9b. State yang wajib ada [BARU]
 
-- Latar utama diganti putih atas permintaan pemilik. Palet inti tetap: indigo, soga, terakota, ink, muted, line.
-- Filter warna katalog sekarang mengganti foto kartu ke varian yang dipilih, atas permintaan pemilik. Peta URL dibuat saat build, jadi halaman tetap ringan.
-- Foto cerita memakai Pita warna maroon, bukan Pamela sage, karena Pamela sage bermotif padat dan tidak cocok dengan kalimat "motif yang tidak terlalu ramai".
-- Hero plate memakai Lukis warna putih, foto bersih satu model, dan motif floral besar yang terbaca dari jarak jauh.
-- WhatsApp memakai nomor toko yang sudah dikonfirmasi. Status `belum tersedia` hanya muncul kalau nomor dikosongkan.
-- Keranjang dan cek ongkir ditambahkan sebagai alur tanpa checkout. Pembayaran tetap lewat WhatsApp atau marketplace.
-- Ongkir otomatis memakai mengantar dari server, dengan perkiraan zona sebagai jaring pengaman. Harga dan berat adalah estimasi, bukan tarif final.
+| Tempat | Kosong | Memuat | Galat |
+|---|---|---|---|
+| Filter warna dan cari di katalog | "Belum ada model warna ini" + tombol "Lihat semua warna" | Kartu lama tetap tampil sampai hasil baru siap | Pesan "Katalog gagal dimuat" + tombol "Coba lagi" |
+| Foto produk per warna | "Foto warna X belum ada. Foto di atas warna Y." | Kotak `kertas` seukuran foto (rasio 4:5) | Nama model sebagai teks di dalam kotak foto |
+| Keranjang | "Keranjang masih kosong" + tautan ke katalog | (dibaca dari perangkat, langsung tampil) | (tidak ada) |
+| Cek ongkir | Minta isi area tujuan dulu | "Menghitung ongkir…" dengan `aria-live` | "Ongkir belum bisa dihitung" + label "Perkiraan zona" sebagai cadangan [TETAP] |
+| Checkout | (tidak berlaku) | Tombol kirim nonaktif dengan teks "Mengirim pesanan…" | Pesan di atas form, isian yang sudah diketik tetap ada |
+| Tambah ke keranjang | (tidak berlaku) | (langsung) | Kalau gagal simpan, tulis "Belum tersimpan, coba lagi" |
+
+## 9c. Kinerja [BARU]
+
+- Setiap `<img>` punya `width` dan `height` atau `aspect-ratio`. Foto kartu `loading="lazy"`, foto hero tidak.
+- Font dimuat dengan `display=swap` dan `preconnect`. Tidak ada script pihak ketiga yang memblokir di `<head>`; Meta Pixel dimuat `async`.
+- Jangan menulis skor Lighthouse atau angka Web Vitals yang tidak diukur.
+
+## 10. Nada bahasa
+
+- **[BARU]** Sopan, hangat, dan tenang, seperti pemilik butik yang membantu pelanggan memilih. Bukan teriak promo.
+- **[BARU]** Toko menyebut diri "kami". Pembeli disapa "Kakak" atau "Kak" di ajakan dan template WhatsApp. Jangan pakai "Anda". **[CEK]** apakah sapaan ini cocok dengan cara bicara di live.
+- **[TETAP]** Kalimat pendek, sebut angka, kata benda dulu lalu nama model ("Kaftan Alexa", bukan "Alexa").
+- **[TETAP]** Jujur soal batas: ongkir perkiraan, warna di layar bisa berbeda, stok dikonfirmasi.
+
+Contoh:
+
+| Tempat | Pakai | Jangan |
+|---|---|---|
+| H1 hero | Anggun di hari raya, *tetap adem.* | Koleksi terbaik nomor satu! |
+| Kalimat hero | Kaftan batik Pekalongan dari rayon santung. Rp100.000 per potong. | Buruan sebelum kehabisan! |
+| Judul bagian | Belanja per warna / Model pilihan | Jelajahi koleksi kami |
+| Tentang kain | Motif batik khas Pekalongan. Rayon santung yang jatuh lembut. | Motif pesisir |
+| Ajakan WA | Butuh saran ukuran? Kami bantu pilih model dan warna lewat WhatsApp. | Hubungi admin untuk informasi lebih lanjut |
+| Catatan warna | Warna di layar bisa sedikit berbeda dari kain aslinya. | (tidak ditulis sama sekali) |
+| Template WA | Halo Kak, saya mau tanya Kaftan Alexa warna Navy, stoknya ada? | Halo admin |
+
+Kata yang tidak dipakai:
+
+- **"pesisir"** dalam bentuk apa pun ("batik pesisir", "motif pesisir", "biru pesisir"). Permintaan pemilik, 21 Desember 2026. Gantinya: "batik Pekalongan", "motif khas Pekalongan".
+- **[TETAP]** "Jelajahi", "Temukan", "Explore", "minggu ini", "Karya Pekalongan".
+- **[TETAP]** Istilah internal: "plate", "index", "lembar pesanan".
+- **[TETAP]** Em dash. Pakai koma, titik, atau titik dua.
+- **[BARU]** "tulis", "cap", atau "handmade" untuk kain, kecuali pemilik mengonfirmasi cara pembuatannya.
+
+## 11. Boleh dan jangan
+
+Boleh:
+- Latar gelap `sogan` untuk header, hero, dan satu atau dua pita per halaman.
+- Emas sebagai aksen kecil: tombol di latar gelap, label, garis.
+- Sudut membulat dan tombol pil di semua kontrol.
+- Satu gradient gelap di bawah foto hero.
+
+Jangan:
+- Emas sebagai teks di latar terang (gagal kontras).
+- Gradient di tombol, kartu, atau latar halaman.
+- Bayangan, efek kaca, glow, atau kartu yang membesar saat hover.
+- Rating bintang, jumlah terjual, testimoni, atau hitung mundur palsu.
+- Harga coret dan diskon persen yang tidak benar-benar berlaku.
+- Foto dengan watermark merek lain di hero, kartu unggulan, atau iklan.
+- Lebih dari satu tombol utama di satu layar.
+
+## 11b. Alasan keputusan [BARU]
+
+- **Warna sogan dan emas:** pemilik memilih arah "Sogan Lebaran" karena terasa seperti butik dan menjual untuk hari raya.
+- **Latar gading, bukan gelap penuh:** foto kain dan teks panjang lebih jelas di latar terang; gelap dipakai sebagai pita untuk bagian penting saja. Satu tema saja, tanpa mode gelap, karena identitas brand sudah membawa warna gelap.
+- **Gradient hero:** pemilik menyukainya, dan fungsinya membuat teks terbaca di atas foto.
+- **Tata letak:** hero, chip warna, model pilihan, tentang kain, ajakan WhatsApp. Urutannya mengikuti pertanyaan pembeli: ini apa, warnanya apa saja, modelnya mana, kainnya bagaimana, kalau ragu tanya ke siapa.
+- **Kartu produk:** produk memang perlu dibandingkan berdampingan; kartu `kertas` di atas `gading` memisahkan tanpa bayangan.
+- **Chip warna di atas:** pemilik menyukainya dari arah "Pastel Adem"; pembeli live sering mulai dari warna, bukan dari nama model.
+- **Sudut membulat:** pemilik menyukainya; memberi rasa ramah pada arah butik yang gelap.
+- **Ikon:** hanya menu, cari, keranjang, dan kembali, garis tipis yang sama. Tidak ada ikon hiasan.
+
+## 12. Catatan untuk agen coding
+
+Ganti token di `src/styles/global.css` (`@theme`):
+
+| Token lama | Nilai lama | Token baru | Nilai baru |
+|---|---|---|---|
+| `mori` | `#ffffff` | `gading` | `#F6EFE3` |
+| `paper` | `#ffffff` | `kertas` | `#FFFDF8` |
+| `ink` | `#1b1b18` | `sogan` | `#2B1D14` |
+| `indigo` | `#1e3547` | `sogan` (tombol) / `sogan-2` | `#2B1D14` / `#4A3626` |
+| `soga` | `#7a4a2b` | `emas-teks` | `#7A5C22` |
+| `terakota` | `#b4553c` | `emas` (aksen di gelap) | `#D4B06A` |
+| `muted` | `#5f5a50` | `muted` | `#6E5A48` |
+| `line` | `#8f8574` | `garis-kontrol` | `#8F7A60` |
+| (baru) | | `garis`, `pasir`, `galat`, `ok` | lihat bagian 3 |
+| `wa` | `#1fa855` | hapus | Tombol WA memakai warna brand |
+
+- `--font-serif`: "Cormorant Garamond". `--font-sans`: "Manrope".
+- Hapus aturan lama "radius 0" dan "latar putih".
+- Pertahankan semua logika: katalog dari folder foto, `katalog.json`, keranjang, ongkir, checkout, admin, Meta Pixel.
+- Kerjakan per halaman: beranda, halaman produk, katalog, keranjang, checkout, lalu sisanya. Cek tiap halaman di 360 dan 390px sebelum lanjut.
+- Sebelum menyerahkan, jalankan `npm run build`, buka setiap halaman, dan klik setiap tombol, tautan, chip, accordion, dan menu satu per satu. Catat hasilnya per elemen. Tidak boleh ada tombol yang tidak melakukan apa pun.
+
+## 13. Yang perlu dikonfirmasi pemilik [CEK]
+
+1. Harga di web Rp100.000 per potong. Rata-rata di TikTok Shop sekitar Rp86 ribu (perkiraan Kalodata). Harga mana yang ditampilkan di web?
+2. Jam live TikTok yang biasa.
+3. Sapaan "Kak" atau tetap netral.
+4. Ukuran per model (lingkar dada dan panjang) untuk kotak "Ukuran".
+5. Kebijakan tukar dan retur.
+6. Tautan Shopee di web sekarang mengarah ke toko bernama "elrumycollection". Apakah itu toko yang benar?
+7. Jadwal foto sendiri untuk lima model terlaris.
+8. Apakah Batik Astina punya logo resmi, atau wordmark teks "ASTINA" dipakai dulu.

@@ -8,6 +8,8 @@ import { getProduk, warnaHex, labelWarna, rupiah, ringkasanKatalog } from '../da
 
 const semua = getProduk();
 const ringkasan = ringkasanKatalog();
+const hargaDasar = Math.min(...semua.map((p) => p.harga));
+const hargaSama = semua.every((p) => p.harga === hargaDasar);
 
 const hitung = new Map<string, number>();
 for (const p of semua) {
@@ -37,127 +39,97 @@ for (const p of semua) {
 ---
 
 <Base
-  judul={`Katalog ${ringkasan.model} Model Batik Rp100.000 | Batik Astina`}
-  deskripsi={`Semua model batik Astina dalam satu halaman. ${ringkasan.model} model kaftan dan gamis Pekalongan, rayon santung, ${rupiah(100000)}. Saring menurut warna atau cari nama model.`}
+  judul={`Katalog ${ringkasan.model} Model Kaftan Batik ${rupiah(hargaDasar)} | Batik Astina`}
+  deskripsi={`Semua model kaftan batik Pekalongan Batik Astina dalam satu halaman. ${ringkasan.model} model, rayon santung, ${rupiah(hargaDasar)}. Saring menurut warna atau cari nama model.`}
 >
   <Header />
-  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
-    <div class="max-w-[720px]">
-      <p class="text-[12px] uppercase tracking-[.08em] text-soga">Katalog</p>
-      <h1 class="mt-3 font-serif text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.94]">Katalog {ringkasan.model} model.</h1>
-      <p class="mt-5 max-w-[560px] text-[16px] leading-7 text-muted">
-        Semua model {rupiah(100000)}. Pilih warna untuk melihat foto yang sesuai, atau cari nama model.
-      </p>
-      <p class="mt-2 text-[13px] leading-6 text-soga">
-        Stok dan promo terbaru ada di Tokopedia dan Shopee.
-        <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/kaftan-100rb/">Lihat daftar harga</a>.
-      </p>
-    </div>
+  <main id="main" class="mx-auto max-w-[1248px] px-4 pb-16 pt-7 sm:px-6 lg:pb-24 lg:pt-10">
+    <nav aria-label="Jejak halaman" class="hidden text-[13px] text-muted lg:block">
+      <ol class="flex gap-2">
+        <li><a class="hover:underline hover:underline-offset-4" href="/">Beranda</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">Katalog</li>
+      </ol>
+    </nav>
 
-    <div class="mt-9 grid gap-8 lg:grid-cols-[260px_1fr] lg:items-start lg:gap-10">
-      <!-- Filter: chip horizontal di mobile, rail di desktop -->
-      <aside class="min-w-0 lg:sticky lg:top-[96px] lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:pr-2">
-        <div>
-          <label for="cari" class="text-[12px] uppercase tracking-[.08em] text-soga">Cari model</label>
-          <div class="relative mt-2">
-            <svg
-              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
-            </svg>
-            <input
-              id="cari"
-              type="search"
-              placeholder="Nama model atau warna"
-              autocomplete="off"
-              class="h-11 w-full border border-line bg-paper pl-10 pr-3 text-[16px] text-ink placeholder:text-muted focus:border-indigo"
-            />
-          </div>
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 lg:mt-3">
+      <div class="max-w-[640px]">
+        <h1 class="font-serif text-[36px] font-semibold leading-[1.05] lg:text-[48px]">Katalog {ringkasan.model} model</h1>
+        <p class="mt-2 text-[15px] leading-[1.55] text-muted">
+          {hargaSama ? `Semua model ${rupiah(hargaDasar)}.` : `Mulai ${rupiah(hargaDasar)}.`} Pilih warna untuk melihat foto yang sesuai, atau cari nama model.
+        </p>
+      </div>
+
+      <div class="w-full sm:w-[320px]">
+        <label for="cari" class="label-kecil">Cari model</label>
+        <div class="relative mt-1.5">
+          <svg
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-4-4" />
+          </svg>
+          <input id="cari" type="search" placeholder="Nama model atau warna" autocomplete="off" class="isian pl-10" />
         </div>
-
-        <fieldset class="mt-5 min-w-0 border-t border-ink/15 pt-4 lg:mt-6">
-          <legend class="text-[12px] uppercase tracking-[.08em] text-soga">Warna</legend>
-          <div class="mt-2 -mx-5 min-w-0 overflow-x-auto pb-2 lg:mx-0 lg:overflow-visible lg:pb-0">
-            <div class="flex w-max gap-2 px-5 lg:block lg:w-auto lg:px-0">
-            <label
-              class="filter-row relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border border-ink/15 px-3 text-[13px] lg:shrink lg:gap-3 lg:border-0 lg:border-b lg:border-ink/10 lg:px-1 lg:py-1 lg:text-[14px]"
-            >
-              <input type="radio" name="warna" value="" data-label="Semua warna" class="peer sr-only" checked />
-              <span class="filter-mark flex h-4 w-4 shrink-0 items-center justify-center border border-line" aria-hidden="true"></span>
-              <span class="min-w-0 flex-1 whitespace-nowrap leading-5 lg:whitespace-normal">Semua warna</span>
-              <span class="tabular shrink-0 text-[12px] text-muted">{semua.length}</span>
-            </label>
-
-            {
-              warnaTersedia.map(([slug, jumlah]) => (
-                <label class="filter-row relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border border-ink/15 px-3 text-[13px] lg:shrink lg:gap-3 lg:border-0 lg:border-b lg:border-ink/10 lg:px-1 lg:py-1 lg:text-[14px]">
-                  <input
-                    type="radio"
-                    name="warna"
-                    value={slug}
-                    data-label={labelWarna(slug)}
-                    class="peer sr-only"
-                  />
-                  <span
-                    class="filter-swatch h-4 w-4 shrink-0 rounded-full border border-ink/20"
-                    style={`background:${warnaHex(slug)}`}
-                    aria-hidden="true"
-                  />
-                  <span class="min-w-0 flex-1 whitespace-nowrap leading-5 lg:whitespace-normal">{labelWarna(slug)}</span>
-                  <span class="tabular shrink-0 text-[12px] text-muted">{jumlah}</span>
-                </label>
-              ))
-            }
-            </div>
-          </div>
-        </fieldset>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ink/15 pt-3">
-          <p id="jumlah" data-harga={rupiah(100000)} class="text-[13px] leading-5 text-muted" aria-live="polite" aria-atomic="true">
-            {semua.length} model, semua {rupiah(100000)}
-          </p>
-          <button
-            id="reset"
-            type="button"
-            class="inline-flex min-h-11 items-center border-b border-indigo text-[13px] text-indigo hover:text-soga"
-          >Reset filter</button>
-        </div>
-      </aside>
-
-      <!-- Grid plate -->
-      <div class="min-w-0">
-        <div id="grid" class="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
-          {semua.map((p) => <ProductCard p={p} />)}
-        </div>
-
-        <div id="kosong" class="hidden border-t border-ink/15 py-16">
-          <h2 class="font-serif text-[30px] leading-tight">Tidak ada model yang cocok.</h2>
-          <p id="kosong-pesan" class="mt-2 max-w-[480px] text-[15px] leading-7 text-muted">
-            Coba kata kunci lain, atau pilih semua warna.
-          </p>
-          <button
-            id="reset-kosong"
-            type="button"
-            class="mt-5 inline-flex min-h-11 items-center bg-indigo px-5 py-2 text-[14px] text-paper hover:bg-ink"
-          >Reset filter</button>
-        </div>
-
-        <noscript>
-          <p class="mt-6 border-t border-ink/15 pt-5 text-[14px] leading-7 text-muted">
-            Pencarian dan filter membutuhkan JavaScript. Semua {semua.length} model tetap tampil di atas dan bisa dibuka satu per satu.
-          </p>
-        </noscript>
       </div>
     </div>
+
+    <!-- Chip warna: satu baris yang bisa digeser di HP, membungkus di layar lebar -->
+    <fieldset class="mt-6 min-w-0">
+      <legend class="label-kecil">Warna</legend>
+      <div class="gulir-x -mx-4 mt-2 px-4 pb-2 sm:mx-0 sm:px-0">
+        <div class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+          <label class="chip chip-tanpa-swatch">
+            <input type="radio" name="warna" value="" data-label="Semua warna" class="sr-only" checked />
+            Semua warna
+            <span class="chip-jumlah tabular">{semua.length}</span>
+          </label>
+          {
+            warnaTersedia.map(([slug, jumlah]) => (
+              <label class="chip">
+                <input type="radio" name="warna" value={slug} data-label={labelWarna(slug)} class="sr-only" />
+                <span class="swatch" style={`background:${warnaHex(slug)}`} aria-hidden="true" />
+                {labelWarna(slug)}
+                <span class="chip-jumlah tabular">{jumlah}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-garis pt-3">
+      <p id="jumlah" data-harga={rupiah(hargaDasar)} data-harga-sama={hargaSama ? '1' : ''} class="text-[14px] leading-5 text-muted" aria-live="polite" aria-atomic="true">
+        {semua.length} model{hargaSama ? `, semua ${rupiah(hargaDasar)}` : ''}
+      </p>
+      <button id="reset" type="button" class="tautan inline-flex min-h-11 items-center text-[14px]">Reset filter</button>
+    </div>
+
+    <div id="grid" class="mt-4 grid grid-cols-2 gap-3.5 md:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] lg:gap-6">
+      {semua.map((p, i) => <ProductCard p={p} prioritas={i < 4} />)}
+    </div>
+
+    <div id="kosong" class="panel mt-4 hidden px-6 py-12 text-center">
+      <h2 id="kosong-judul" class="font-serif text-[28px] font-semibold leading-tight">Belum ada model warna ini</h2>
+      <p id="kosong-pesan" class="mx-auto mt-2 max-w-[440px] text-[15px] leading-[1.55] text-muted">
+        Coba kata kunci lain, atau lihat semua warna.
+      </p>
+      <button id="reset-kosong" type="button" class="tombol tombol-utama mt-5">Lihat semua warna</button>
+    </div>
+
+    <noscript>
+      <p class="mt-6 border-t border-garis pt-5 text-[14px] leading-6 text-muted">
+        Pencarian dan filter membutuhkan JavaScript. Semua {semua.length} model tetap tampil di atas dan bisa dibuka satu per satu.
+      </p>
+    </noscript>
   </main>
   <Footer />
   <script is:inline type="application/json" id="foto-map" set:html={JSON.stringify(fotoMap)}></script>
@@ -174,6 +146,8 @@ for (const p of semua) {
   const resetKosong = document.getElementById('reset-kosong');
 
   const HARGA = jumlah?.dataset.harga ?? '';
+  const HARGA_SAMA = jumlah?.dataset.hargaSama === '1';
+  const kosongJudul = document.getElementById('kosong-judul');
 
   let petaFoto: Record<string, Record<string, { src: string; label: string }>> = {};
   try {
@@ -238,8 +212,12 @@ for (const p of semua) {
       } else if (kueri && warnaAktif) {
         jumlah.textContent = `${tampil} model warna ${labelAktif} untuk "${kueri}"`;
       } else {
-        jumlah.textContent = `${tampil} model, semua ${HARGA}`;
+        jumlah.textContent = HARGA_SAMA ? `${tampil} model, semua ${HARGA}` : `${tampil} model`;
       }
+    }
+
+    if (kosongJudul) {
+      kosongJudul.textContent = warnaAktif && !kueri ? 'Belum ada model warna ini' : 'Belum ada model yang cocok';
     }
 
     if (kosongPesan) {
@@ -247,9 +225,15 @@ for (const p of semua) {
       if (kueri) bagian.push(`kata kunci "${kueri}"`);
       if (warnaAktif) bagian.push(`warna ${labelAktif}`);
       kosongPesan.textContent = bagian.length
-        ? `Tidak ada model dengan ${bagian.join(' pada ')}. Coba kata lain, atau pilih semua warna.`
-        : 'Coba kata kunci lain, atau pilih semua warna.';
+        ? `Belum ada model dengan ${bagian.join(' pada ')}. Coba kata lain, atau lihat semua warna.`
+        : 'Coba kata kunci lain, atau lihat semua warna.';
     }
+
+    // Simpan warna di alamat halaman, supaya tautan dari beranda dan tombol Kembali tetap cocok.
+    const url = new URL(window.location.href);
+    if (warnaAktif) url.searchParams.set('warna', warnaAktif);
+    else url.searchParams.delete('warna');
+    if (url.href !== window.location.href) history.replaceState(null, '', url);
   };
 
   const resetSemua = () => {
@@ -260,8 +244,16 @@ for (const p of semua) {
   };
 
   // Pencarian dari header memakai ?cari=, jadi kata kunci tidak hilang saat pindah halaman.
-  const awal = new URLSearchParams(window.location.search).get('cari');
+  const param = new URLSearchParams(window.location.search);
+  const awal = param.get('cari');
   if (awal && cari) cari.value = awal;
+
+  // Chip warna di beranda membuka katalog dengan ?warna=, langsung tersaring.
+  const warnaAwal = (param.get('warna') ?? '').toLowerCase().trim();
+  if (warnaAwal) {
+    const cocok = radios.find((r) => r.value === warnaAwal);
+    if (cocok) for (const r of radios) r.checked = r === cocok;
+  }
 
   cari?.addEventListener('input', terapkan);
   for (const r of radios) r.addEventListener('change', terapkan);

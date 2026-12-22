@@ -21,15 +21,13 @@ interface Props {
 }
 
 const { p, tetangga } = Astro.props;
-const total = getProduk().length;
-const nomor = String(p.nomor).padStart(2, '0');
 const awal = Math.max(0, p.foto.findIndex((f) => f.slugWarna === p.fotoUtama.slugWarna));
 const warnaUnik = [...new Map(p.foto.map((f) => [f.slugWarna, f])).values()];
 const warnaTampil = 6;
 const warnaSisa = Math.max(0, warnaUnik.length - warnaTampil);
-const waPesan = `Halo Batik Astina, saya mau tanya Kaftan ${p.nama} warna ${p.fotoUtama.warna} (${rupiah(p.harga)}). Apakah stoknya ada?`;
+const waPesan = `Halo Kak, saya mau tanya Kaftan ${p.nama} warna ${p.fotoUtama.warna} (${rupiah(p.harga)}), stoknya ada?`;
 const wa = linkWa(waPesan);
-const waUkuran = linkWa(`Halo Batik Astina, saya mau tanya ukuran Kaftan ${p.nama}. Lingkar dada dan panjangnya berapa?`);
+const waUkuran = linkWa(`Halo Kak, saya mau tanya ukuran Kaftan ${p.nama}. Lingkar dada dan panjangnya berapa?`);
 const beratTotal = p.beratGram + PACKING_GRAM;
 const judul = `Kaftan ${p.nama}, Batik Pekalongan ${rupiah(p.harga)} | Batik Astina`;
 const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} pilihan warna, ${rupiah(p.harga)}. Lihat foto tiap warna dan cek ongkir dari Pekalongan.`;
@@ -37,22 +35,22 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
 
 <Base judul={judul} deskripsi={deskripsi}>
   <Header />
-  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-28 pt-6 md:px-8 md:pb-32 md:pt-8">
-    <nav aria-label="Breadcrumb" class="mb-5 text-[12px] text-muted">
-      <ol class="flex flex-wrap items-center gap-1">
-        <li><a class="inline-flex min-h-11 items-center hover:text-soga" href="/">Beranda</a></li>
+  <main id="main" class="mx-auto max-w-[1248px] px-4 pb-28 pt-4 sm:px-6 lg:pb-20 lg:pt-6">
+    <nav aria-label="Jejak halaman" class="mb-2 hidden text-[13px] text-muted lg:block">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a class="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4" href="/">Beranda</a></li>
         <li aria-hidden="true">/</li>
-        <li><a class="inline-flex min-h-11 items-center hover:text-soga" href="/katalog/">Katalog</a></li>
+        <li><a class="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4" href="/katalog/">Katalog</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="text-ink" aria-current="page">Kaftan {p.nama}</span></li>
+        <li><span class="text-sogan" aria-current="page">Kaftan {p.nama}</span></li>
       </ol>
     </nav>
 
-    <div class="grid gap-9 lg:grid-cols-[1.02fr_.98fr] lg:items-start lg:gap-12">
-      <!-- Galeri -->
-      <div class="lg:sticky lg:top-[96px]">
-        <div class="plate-photo relative aspect-[4/5] overflow-hidden">
-          <span class="img-fallback">{p.nama}</span>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-start lg:gap-12">
+      <!-- Galeri: foto kecil di bawah (HP) atau vertikal di kiri (desktop) -->
+      <div class="lg:sticky lg:top-[96px] lg:grid lg:grid-cols-[84px_minmax(0,1fr)] lg:gap-4">
+        <div class="plate-photo relative aspect-[4/5] overflow-hidden rounded-[24px] bg-kertas lg:order-2">
+          <span class="img-fallback">Kaftan {p.nama}</span>
           {
             p.foto.map((f, i) => (
               <div class={`absolute inset-0 ${i === awal ? '' : 'hidden'}`} data-variant-img={f.slugWarna}>
@@ -62,6 +60,7 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
                   width={700}
                   format="webp"
                   loading={i === awal ? 'eager' : 'lazy'}
+                  fetchpriority={i === awal ? 'high' : undefined}
                   class="h-full w-full object-cover"
                   data-foto
                 />
@@ -70,27 +69,44 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
           }
         </div>
 
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-ink/20 pt-3 text-[12px] text-muted">
-          <p>Model {nomor} dari {total}</p>
-          <p>{warnaUnik.length} warna</p>
-        </div>
+        <ul class="gulir-x -mx-4 mt-3 flex gap-2 px-4 pb-1 sm:mx-0 sm:px-0 lg:order-1 lg:mt-0 lg:max-h-[640px] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible lg:p-0.5" aria-label="Foto per warna">
+          {
+            p.foto.map((f, i) => (
+              <li class="shrink-0">
+                <button
+                  type="button"
+                  data-thumb={f.slugWarna}
+                  aria-current={i === awal ? 'true' : undefined}
+                  aria-label={`Lihat foto warna ${f.warna}`}
+                  class="block h-20 w-16 overflow-hidden rounded-[12px] border-2 border-transparent bg-kertas hover:border-garis-kontrol aria-[current=true]:border-sogan lg:h-[105px] lg:w-[84px]"
+                >
+                  <Image
+                    src={f.src}
+                    alt=""
+                    width={168}
+                    format="webp"
+                    loading="lazy"
+                    class="h-full w-full object-cover"
+                  />
+                </button>
+              </li>
+            ))
+          }
+        </ul>
       </div>
 
       <!-- Informasi -->
-      <div>
-        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Kaftan rayon santung &middot; Pekalongan</p>
-        <h1 class="mt-3 font-serif text-[clamp(2.3rem,5vw,4rem)] leading-[0.96]">Kaftan {p.nama}</h1>
+      <div class="min-w-0">
+        <p class="label-kecil">Kaftan rayon santung</p>
+        <h1 class="mt-1 font-serif text-[38px] font-semibold leading-[1.04] lg:text-[52px]">Kaftan {p.nama}</h1>
 
-        <div class="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <p class="tabular text-[24px] font-medium leading-none text-indigo">{rupiah(p.harga)}</p>
-          <p class="text-[13px] text-muted">Harga sama untuk semua warna.</p>
+        <div class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p class="tabular text-[22px] font-bold leading-none lg:text-[26px]">{rupiah(p.harga)}</p>
+          <p class="text-[13px] text-muted">Harga sama untuk semua warna</p>
         </div>
 
-        <div class="mt-7 border-t border-ink/15 pt-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Warna</h2>
-            <p class="text-[14px] text-ink">Warna: <span id="label-warna" class="font-medium" aria-live="polite">{p.fotoUtama.warna}</span></p>
-          </div>
+        <div class="mt-6">
+          <p class="text-[15px] font-semibold">Warna: <span id="label-warna" class="font-normal" aria-live="polite">{p.fotoUtama.warna}</span></p>
           <div id="pilih-warna" role="group" aria-label="Pilih warna" class="mt-3 flex flex-wrap items-center gap-2">
             {
               p.foto.map((f, i) => (
@@ -99,10 +115,10 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
                   data-ganti-warna={f.slugWarna}
                   data-warna-label={f.warna}
                   aria-pressed={i === awal ? 'true' : 'false'}
-                  class={`${i >= warnaTampil ? 'hidden' : ''} flex min-h-11 items-center gap-2 border border-line px-3 text-[13px] text-ink hover:border-indigo aria-pressed:border-indigo aria-pressed:bg-indigo/5`}
+                  class={`chip ${i >= warnaTampil ? 'hidden' : ''}`}
                   data-warna-extra={i >= warnaTampil ? '1' : undefined}
                 >
-                  <span class="h-3.5 w-3.5 rounded-full border border-ink/20" style={`background:${warnaHex(f.slugWarna)}`} aria-hidden="true"></span>
+                  <span class="swatch" style={`background:${warnaHex(f.slugWarna)}`} aria-hidden="true"></span>
                   {f.warna}
                 </button>
               ))
@@ -112,7 +128,7 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
                 <button
                   type="button"
                   id="lihat-warna"
-                  class="inline-flex min-h-11 items-center border-b border-indigo text-[13px] text-indigo hover:text-soga"
+                  class="tautan inline-flex min-h-11 items-center px-2 text-[14px]"
                   aria-expanded="false"
                   aria-controls="pilih-warna"
                 >+{warnaSisa} warna lain</button>
@@ -121,215 +137,196 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
           </div>
         </div>
 
-        <div class="mt-6 flex flex-wrap items-baseline justify-between gap-3 border-t border-ink/15 pt-4">
-          <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Ukuran</h2>
+        <div class="mt-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <p id="label-jumlah" class="text-[15px] font-semibold">Jumlah</p>
+            <p class="text-[13px] text-muted">Maks. 10 per model</p>
+          </div>
+          <div class="mt-2 flex h-12 w-fit items-center rounded-full border border-garis-kontrol bg-kertas" role="group" aria-labelledby="label-jumlah">
+            <button
+              id="qty-kurang"
+              type="button"
+              class="flex h-11 w-11 items-center justify-center rounded-full text-[20px] hover:bg-gading disabled:opacity-40"
+              aria-label="Kurangi jumlah"
+            >−</button>
+            <input
+              id="qty"
+              type="number"
+              min="1"
+              max="10"
+              step="1"
+              value="1"
+              inputmode="numeric"
+              class="tabular h-11 w-12 bg-transparent text-center text-[16px] font-semibold"
+              aria-label="Jumlah"
+            />
+            <button
+              id="qty-tambah"
+              type="button"
+              class="flex h-11 w-11 items-center justify-center rounded-full text-[20px] hover:bg-gading disabled:opacity-40"
+              aria-label="Tambah jumlah"
+            >+</button>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col gap-3 lg:flex-row">
+          <button
+            id="tambah-keranjang"
+            type="button"
+            class="tombol tombol-utama min-h-12 w-full lg:flex-1"
+            data-slug={p.slug}
+            data-nama={p.nama}
+            data-harga={p.harga}
+          >Tambah ke keranjang</button>
           {
-            waUkuran ? (
-              <a class="text-[13px] text-indigo underline decoration-indigo/30 underline-offset-4 hover:decoration-indigo" href={waUkuran} target="_blank" rel="noreferrer">
-                Tanya lingkar dada dan panjang
-              </a>
-            ) : (
-              <span class="text-[13px] text-muted">Tanyakan lewat WhatsApp</span>
+            wa && (
+              <a
+                id="tanya-wa"
+                class="tombol tombol-garis min-h-12 w-full lg:flex-1"
+                href={wa}
+                target="_blank"
+                rel="noreferrer"
+                data-wa-nomor={NOMOR_WA}
+                data-wa-base="Halo Kak, saya mau tanya"
+                data-wa-nama={`Kaftan ${p.nama}`}
+                data-wa-harga={rupiah(p.harga)}
+                aria-label={`Tanya stok Kaftan ${p.nama} lewat WhatsApp, membuka tab baru`}
+              >Tanya stok lewat WhatsApp</a>
             )
           }
         </div>
-        <p class="mt-2 max-w-[480px] text-[14px] leading-6 text-muted">
-          Model dibuat longgar dengan lengan karet. Sebelum memesan, tanyakan lingkar dada dan panjang model ini bila Anda butuh angka pasti.
+        <p id="status-keranjang" class="mt-3 min-h-6 text-[14px] leading-6 text-ok" aria-live="polite" aria-atomic="true"></p>
+        <p class="mt-1 text-[13px] leading-6 text-muted">
+          Ongkir dihitung di <a class="tautan" href="/keranjang/">keranjang</a> setelah semua model dipilih.
         </p>
 
-        <div class="mt-6 border-t border-ink/15 pt-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 class="text-[12px] uppercase tracking-[.08em] text-soga">Jumlah</h2>
-            <p class="text-[13px] text-muted">Maks. 10 per model</p>
+        <dl class="mt-6 grid grid-cols-3 gap-2 text-[14px]">
+          <div class="panel p-3">
+            <dt class="label-kecil">Bahan</dt>
+            <dd class="mt-1 leading-5">Rayon santung</dd>
           </div>
-          <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div class="flex h-11 w-fit items-center border border-line" role="group" aria-label="Jumlah produk">
-              <button
-                id="qty-kurang"
-                type="button"
-                class="flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Kurangi jumlah"
-              >−</button>
-              <input
-                id="qty"
-                type="number"
-                min="1"
-                max="10"
-                step="1"
-                value="1"
-                inputmode="numeric"
-                class="tabular h-11 w-12 border-x border-line bg-paper text-center text-[14px] text-ink focus:border-indigo"
-                aria-label="Jumlah"
-              />
-              <button
-                id="qty-tambah"
-                type="button"
-                class="flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Tambah jumlah"
-              >+</button>
-            </div>
+          <div class="panel p-3">
+            <dt class="label-kecil">Potongan</dt>
+            <dd class="mt-1 leading-5">Longgar, lengan karet</dd>
           </div>
-
-          <div class="mt-4 flex flex-col gap-3">
-            <button
-              id="tambah-keranjang"
-              type="button"
-              class="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-indigo px-5 py-3 text-[15px] font-medium text-paper hover:bg-ink"
-              data-slug={p.slug}
-            >Tambah ke keranjang</button>
-            {
-              wa && (
-                <a
-                  id="tanya-wa"
-                  class="inline-flex min-h-11 w-full items-center justify-center gap-2 border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo"
-                  href={wa}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-wa-nomor={NOMOR_WA}
-                  data-wa-base="Halo Batik Astina, saya mau tanya"
-                  data-wa-nama={`Kaftan ${p.nama}`}
-                  data-wa-harga={rupiah(p.harga)}
-                  aria-label={`Tanya Kaftan ${p.nama} lewat WhatsApp, membuka tab baru`}
-                >Tanya stok lewat WhatsApp <span aria-hidden="true">↗</span></a>
-              )
-            }
-          </div>
-          <p id="status-keranjang" class="mt-3 min-h-6 text-[13px] leading-6 text-soga" aria-live="polite" aria-atomic="true"></p>
-          <p class="mt-1 text-[13px] leading-6 text-muted">
-            Ongkir dihitung di <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/keranjang/">keranjang</a> setelah semua model dipilih.
-          </p>
-        </div>
-
-        <details class="mt-6 border-t border-ink/15 pt-4">
-          <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-[14px] text-ink">
-            <span>Sudah yakin? Beli di Tokopedia atau Shopee</span>
-            <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
-          </summary>
-          <div class="mt-3 flex flex-col gap-3 sm:flex-row">
-            <a
-              class="inline-flex min-h-11 items-center justify-center gap-2 border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo"
-              href="https://www.tokopedia.com/batik-astina/product"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Beli Kaftan ${p.nama} di Tokopedia, membuka tab baru`}
-            >Beli di Tokopedia <span aria-hidden="true">↗</span></a>
-            <a
-              class="inline-flex min-h-11 items-center justify-center gap-2 border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo"
-              href="https://shopee.co.id/elrumycollection"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Beli Kaftan ${p.nama} di Shopee, membuka tab baru`}
-            >Beli di Shopee <span aria-hidden="true">↗</span></a>
-          </div>
-          <p class="mt-3 mb-1 text-[13px] leading-6 text-muted">Stok, promo, dan pembayaran lewat platform ada di sana.</p>
-        </details>
-
-        <dl class="mt-7 grid gap-4 border-t border-ink/15 pt-5 text-[14px] sm:grid-cols-3">
-          <div>
-            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Bahan</dt>
-            <dd class="mt-1 leading-6">Rayon santung</dd>
-          </div>
-          <div>
-            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Potongan</dt>
-            <dd class="mt-1 leading-6">Longgar, lengan karet</dd>
-          </div>
-          <div>
-            <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Motif</dt>
-            <dd class="mt-1 leading-6">Batik pesisir</dd>
+          <div class="panel p-3">
+            <dt class="label-kecil">Ukuran</dt>
+            <dd class="mt-1 leading-5">Satu ukuran longgar</dd>
           </div>
         </dl>
 
-        <div class="mt-7 border-t border-ink/15">
-          <details class="border-b border-ink/15">
-            <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-[14px] text-ink">
-              <span>Bahan dan rasa kain</span>
-              <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
+        <div class="mt-5 flex flex-col gap-2">
+          <details class="panel px-4">
+            <summary class="flex min-h-[52px] items-center justify-between gap-4 py-3 text-[15px] font-semibold">
+              <span class="faq-judul">Ukuran dan cara ukur</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
             </summary>
-            <p class="mb-4 max-w-[520px] text-[14px] leading-7 text-muted">
-              Rayon santung, tenunan ringan yang jatuh lembut dan tidak kaku. Motif mengikuti katalog, warna mengikuti stok yang tersedia.
-            </p>
-          </details>
-          <details class="border-b border-ink/15">
-            <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-[14px] text-ink">
-              <span>Ukuran</span>
-              <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
-            </summary>
-            <p class="mb-4 max-w-[520px] text-[14px] leading-7 text-muted">
-              Model dibuat longgar dengan lengan karet, jadi satu ukuran dipakai untuk banyak bentuk tubuh. Untuk angka lingkar dada dan panjang model ini, tanyakan lewat WhatsApp sebelum memesan.
-            </p>
-          </details>
-          <details class="border-b border-ink/15">
-            <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-[14px] text-ink">
-              <span>Cara cuci</span>
-              <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
-            </summary>
-            <p class="mb-4 max-w-[520px] text-[14px] leading-7 text-muted">
-              Cuci tangan dengan air dingin dan sabun lembut, jangan pakai pemutih, jemur di tempat teduh. Setrika suhu rendah dari sisi dalam kain.
-            </p>
-          </details>
-          <details class="border-b border-ink/15">
-            <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-[14px] text-ink">
-              <span>Pengiriman dari Pekalongan</span>
-              <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
-            </summary>
-            <div class="mb-4 max-w-[520px] text-[14px] leading-7 text-muted">
+            <div class="mb-4 max-w-[520px] text-[14px] leading-[1.6] text-muted">
               <p>
-                Berat {p.beratGram} gram per potong, ditambah {PACKING_GRAM} gram kemasan, jadi total sekitar {beratTotal} gram per paket.
-                Ongkir dihitung dari berat total sebelum Anda membayar.
+                Model dibuat longgar dengan lengan karet, jadi satu ukuran dipakai untuk banyak bentuk tubuh. Untuk angka
+                lingkar dada dan panjang model ini, tanyakan dulu sebelum memesan.
               </p>
-              <p class="mt-2">Tarif yang tampil adalah estimasi. Ongkir final dikonfirmasi admin sebelum pembayaran.</p>
+              {waUkuran && (
+                <a class="tautan mt-2 inline-flex min-h-11 items-center" href={waUkuran} target="_blank" rel="noreferrer">
+                  Tanya ukuran lewat WhatsApp
+                </a>
+              )}
             </div>
           </details>
-          <details class="border-b border-ink/15">
-            <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-3 text-[14px] text-ink">
-              <span>Retur dan tukar</span>
-              <span class="faq-ikon text-[18px] leading-none text-soga" aria-hidden="true">+</span>
+          <details class="panel px-4">
+            <summary class="flex min-h-[52px] items-center justify-between gap-4 py-3 text-[15px] font-semibold">
+              <span class="faq-judul">Cara mencuci</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
             </summary>
-            <p class="mb-4 max-w-[520px] text-[14px] leading-7 text-muted">
-              Kalau paket datang rusak atau salah kirim, hubungi WhatsApp dengan foto paket dan produk. Kami bantu selesaikan, termasuk tukar warna atau model selama stok tersedia.
+            <p class="mb-4 max-w-[520px] text-[14px] leading-[1.6] text-muted">
+              Cuci tangan dengan air dingin dan sabun lembut, jangan pakai pemutih, jemur di tempat teduh. Setrika suhu
+              rendah dari sisi dalam kain.
             </p>
+          </details>
+          <details class="panel px-4">
+            <summary class="flex min-h-[52px] items-center justify-between gap-4 py-3 text-[15px] font-semibold">
+              <span class="faq-judul">Pengiriman dari Pekalongan</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
+            </summary>
+            <div class="mb-4 max-w-[520px] text-[14px] leading-[1.6] text-muted">
+              <p>
+                Berat {p.beratGram} gram per potong, ditambah {PACKING_GRAM} gram kemasan, jadi total sekitar
+                {beratTotal} gram per paket. Ongkir dihitung dari berat total sebelum pembayaran.
+              </p>
+              <p class="mt-2">Tarif yang tampil adalah perkiraan. Ongkir final dikonfirmasi admin sebelum pembayaran.</p>
+            </div>
+          </details>
+          <details class="panel px-4">
+            <summary class="flex min-h-[52px] items-center justify-between gap-4 py-3 text-[15px] font-semibold">
+              <span class="faq-judul">Tukar dan retur</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
+            </summary>
+            <p class="mb-4 max-w-[520px] text-[14px] leading-[1.6] text-muted">
+              Kalau paket datang rusak atau salah kirim, hubungi WhatsApp dengan foto paket dan produk. Kami bantu
+              selesaikan, termasuk tukar warna atau model selama stok tersedia.
+            </p>
+          </details>
+          <details class="panel px-4">
+            <summary class="flex min-h-[52px] items-center justify-between gap-4 py-3 text-[15px] font-semibold">
+              <span class="faq-judul">Beli di TikTok Shop, Tokopedia, atau Shopee</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
+            </summary>
+            <div class="mb-4">
+              <div class="flex flex-wrap gap-2">
+                <a
+                  class="tombol tombol-garis"
+                  href="https://www.tokopedia.com/batik-astina/product"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Beli Kaftan ${p.nama} di Tokopedia, membuka tab baru`}
+                >Tokopedia <span aria-hidden="true">↗</span></a>
+                <a
+                  class="tombol tombol-garis"
+                  href="https://shopee.co.id/elrumycollection"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Beli Kaftan ${p.nama} di Shopee, membuka tab baru`}
+                >Shopee <span aria-hidden="true">↗</span></a>
+              </div>
+              <p class="mt-3 text-[13px] leading-6 text-muted">
+                Stok, promo, dan pembayaran lewat platform ada di sana. TikTok Shop ada di profil TikTok @batikastina.
+              </p>
+            </div>
           </details>
         </div>
 
-        <p class="mt-6 max-w-[520px] text-[13px] leading-6 text-muted">
-          Warna di layar bisa sedikit berbeda dari kain. Stok dan promo terbaru ada di marketplace.
+        <p class="mt-5 max-w-[520px] text-[13px] leading-6 text-muted">
+          Warna di layar bisa sedikit berbeda dari kain aslinya.
         </p>
       </div>
     </div>
 
-    <!-- Model berikutnya -->
-    <section class="mt-16 border-t border-ink/15 pt-8 md:mt-20">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-[12px] uppercase tracking-[.08em] text-soga">Model berikutnya</p>
-          <h2 class="mt-2 font-serif text-[clamp(1.9rem,4vw,2.75rem)] leading-none">Masih ada {tetangga.length} model lain.</h2>
-        </div>
-        <a href="/katalog/" class="inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga">Buka katalog</a>
+    <!-- Model lain -->
+    <section aria-labelledby="judul-lain" class="mt-14 lg:mt-20">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 id="judul-lain" class="font-serif text-[26px] font-semibold leading-tight lg:text-[30px]">Model lain</h2>
+        <a href="/katalog/" class="tautan inline-flex min-h-11 items-center text-[14px]">Buka katalog</a>
       </div>
-      <div class="mt-7 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4 md:gap-x-6">
+      <div class="mt-4 grid grid-cols-2 gap-3.5 md:grid-cols-4 lg:gap-6">
         {tetangga.map((t) => <ProductCard p={t} />)}
       </div>
     </section>
   </main>
 
-  <!-- Bar pembelian menempel di bawah, muncul setelah tombol utama terlewati -->
+  <!-- Pita beli menempel di bawah (HP dan tablet), muncul setelah tombol utama terlewati -->
   <div
     id="bar-beli"
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-mori opacity-0 transition-opacity duration-200"
+    class="latar-gelap pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-sogan text-gading opacity-0 transition-opacity duration-200 lg:!hidden"
     hidden
   >
-    <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:px-8">
+    <div class="mx-auto flex max-w-[1248px] items-center justify-between gap-4 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
       <div class="min-w-0">
-        <p class="tabular text-[16px] font-medium leading-tight text-indigo">{rupiah(p.harga)}</p>
-        <p id="bar-warna" class="truncate text-[12px] leading-5 text-muted">{p.fotoUtama.warna}</p>
+        <p class="tabular text-[16px] font-bold leading-tight">{rupiah(p.harga)}</p>
+        <p id="bar-warna" class="truncate text-[13px] leading-5 text-pasir">{p.fotoUtama.warna}</p>
       </div>
       <div class="flex items-center gap-3">
         <p id="bar-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
-        <button
-          id="bar-tambah"
-          type="button"
-          class="inline-flex min-h-11 shrink-0 items-center justify-center bg-indigo px-5 py-2.5 text-[14px] font-medium text-paper hover:bg-ink"
-        >Tambah ke keranjang</button>
+        <button id="bar-tambah" type="button" class="tombol tombol-emas shrink-0">Tambah ke keranjang</button>
       </div>
     </div>
   </div>
@@ -344,12 +341,14 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
     MAKS_BARIS,
     MAKS_QTY,
   } from '../../scripts/keranjang';
+  import { lacak } from '../../scripts/meta';
 
   const tombol = [...document.querySelectorAll<HTMLButtonElement>('[data-ganti-warna]')];
   const gambar = [...document.querySelectorAll<HTMLElement>('[data-variant-img]')];
   const label = document.getElementById('label-warna');
   const barWarna = document.getElementById('bar-warna');
   const tanyaWa = document.getElementById('tanya-wa') as HTMLAnchorElement | null;
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
 
   const pilihWarna = (b: HTMLButtonElement) => {
     const target = b.dataset.gantiWarna;
@@ -359,21 +358,37 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
     for (const x of tombol) {
       x.setAttribute('aria-pressed', String(x === b));
     }
+    for (const t of thumbs) {
+      if (t.dataset.thumb === target) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    }
     if (label && b.dataset.warnaLabel) label.textContent = b.dataset.warnaLabel;
     if (barWarna && b.dataset.warnaLabel) barWarna.textContent = b.dataset.warnaLabel;
 
     if (tanyaWa && b.dataset.warnaLabel) {
       const nomorWa = tanyaWa.dataset.waNomor ?? '';
-      const dasar = tanyaWa.dataset.waBase ?? 'Halo Batik Astina, saya mau tanya';
+      const dasar = tanyaWa.dataset.waBase ?? 'Halo Kak, saya mau tanya';
       const nama = tanyaWa.dataset.waNama ?? '';
       const harga = tanyaWa.dataset.waHarga ?? '';
-      const teks = `${dasar} ${nama} warna ${b.dataset.warnaLabel} (${harga}). Apakah stoknya ada?`;
+      const teks = `${dasar} ${nama} warna ${b.dataset.warnaLabel} (${harga}), stoknya ada?`;
       tanyaWa.href = `https://wa.me/${nomorWa}?text=${encodeURIComponent(teks)}`;
     }
   };
 
   for (const b of tombol) {
     b.addEventListener('click', () => pilihWarna(b));
+  }
+
+  // Foto kecil: satu foto per warna, jadi menekannya sama dengan memilih warna itu.
+  for (const t of thumbs) {
+    t.addEventListener('click', () => {
+      const chip = tombol.find((b) => b.dataset.gantiWarna === t.dataset.thumb);
+      if (!chip) return;
+      if (chip.hasAttribute('data-warna-extra') && chip.classList.contains('hidden')) {
+        document.getElementById('lihat-warna')?.click();
+      }
+      pilihWarna(chip);
+    });
   }
 
   // Swatch tambahan: ditampilkan hanya setelah pembeli meminta.
@@ -395,6 +410,14 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
   const kurang = document.getElementById('qty-kurang') as HTMLButtonElement | null;
   const tambahQty = document.getElementById('qty-tambah') as HTMLButtonElement | null;
   const tambah = document.getElementById('tambah-keranjang') as HTMLButtonElement | null;
+  const hargaSatuan = Number(tambah?.dataset.harga ?? 0) || 0;
+  const dataProduk = {
+    content_ids: [tambah?.dataset.slug ?? ''],
+    content_name: `Kaftan ${tambah?.dataset.nama ?? ''}`,
+    content_type: 'product',
+    currency: 'IDR',
+  };
+  lacak('ViewContent', { ...dataProduk, value: hargaSatuan });
   const status = document.getElementById('status-keranjang');
 
   const batasQty = (n: number) => Math.min(MAKS_QTY, Math.max(1, Math.trunc(Number(n)) || 1));
@@ -439,12 +462,14 @@ const deskripsi = `Kaftan ${p.nama} dalam rayon santung, ${p.foto.length} piliha
       return;
     }
 
+    lacak('AddToCart', { ...dataProduk, value: hargaSatuan * selisih, num_items: selisih });
+
     status.replaceChildren(
       document.createTextNode(`${labelWarna}, ${selisih} buah ditambahkan ke keranjang. `),
     );
     const tautan = document.createElement('a');
     tautan.href = '/keranjang/';
-    tautan.className = 'underline decoration-soga/40 underline-offset-4 hover:decoration-soga';
+    tautan.className = 'tautan';
     tautan.textContent = 'Lihat keranjang';
     status.append(tautan);
 

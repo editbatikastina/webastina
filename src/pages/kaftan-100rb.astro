@@ -8,7 +8,7 @@ import { linkWa } from '../data/toko';
 const semua = getProduk();
 const ringkasan = ringkasanKatalog();
 const nomor = (n: number) => String(n).padStart(2, '0');
-const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Boleh info cara pesan dan stok model?');
+const waSheet = linkWa('Halo Kak, saya mau pesan kaftan Batik Astina. Boleh info cara pesan dan stok model?');
 ---
 
 <Base
@@ -16,40 +16,40 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
   deskripsi={`Satu tabel berisi ${ringkasan.model} model kaftan dan gamis batik Pekalongan, rayon santung, ${rupiah(100000)}. Pilih model untuk melihat semua warna.`}
 >
   <Header />
-  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
+  <main id="main" class="mx-auto max-w-[1248px] px-4 pb-20 pt-10 sm:px-6 lg:pb-28 lg:pt-14">
     <div class="grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
       <div class="max-w-[700px]">
-        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Daftar harga</p>
-        <h1 class="mt-3 font-serif text-[clamp(2.5rem,7vw,5.25rem)] leading-[0.94]">Semua model, {rupiah(100000)}.</h1>
-        <p class="mt-5 max-w-[560px] text-[16px] leading-7 text-muted">
+        <p class="label-kecil">Daftar harga</p>
+        <h1 class="mt-2 font-serif text-[36px] font-semibold leading-[1.05] lg:text-[48px]">Semua model, {rupiah(100000)}</h1>
+        <p class="mt-5 max-w-[560px] text-[16px] leading-[1.6] text-muted">
           {ringkasan.model} model kaftan dan gamis batik Pekalongan dalam rayon santung. Pilih model, lalu lanjut ke marketplace untuk cek stok dan pembayaran.
         </p>
       </div>
-      <div class="border-t border-ink/20 pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-        <p class="text-[14px] leading-6 text-soga">
+      <div class="border-t border-garis pt-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <p class="text-[14px] leading-6 text-emas-teks">
           Halaman ini daftar harga. Untuk menyusun beberapa model, buka keranjang, lalu lanjutkan lewat WhatsApp atau marketplace.
         </p>
-        <a href="/keranjang/" class="mt-3 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga">Buka keranjang</a>
-        <a href="/katalog/" class="mt-3 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga sm:ml-4">Buka katalog dengan filter warna</a>
+        <a href="/keranjang/" class="mt-3 tautan inline-flex min-h-11 items-center text-[14px]">Buka keranjang</a>
+        <a href="/katalog/" class="mt-3 tautan inline-flex min-h-11 items-center text-[14px] sm:ml-4">Buka katalog dengan filter warna</a>
       </div>
     </div>
 
-    <dl class="mt-10 grid grid-cols-2 gap-5 border-y border-ink/15 py-5 sm:grid-cols-4">
+    <dl class="mt-10 grid grid-cols-2 gap-5 border-y border-garis py-5 sm:grid-cols-4">
       <div>
-        <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Model</dt>
-        <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.model}</dd>
+        <dt class="label-kecil">Model</dt>
+        <dd class="mt-1 font-serif text-[28px] font-semibold leading-none">{ringkasan.model}</dd>
       </div>
       <div>
-        <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Warna unik</dt>
-        <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.warna}</dd>
+        <dt class="label-kecil">Warna unik</dt>
+        <dd class="mt-1 font-serif text-[28px] font-semibold leading-none">{ringkasan.warna}</dd>
       </div>
       <div>
-        <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Foto warna</dt>
-        <dd class="mt-1 font-serif text-[28px] leading-none">{ringkasan.foto}</dd>
+        <dt class="label-kecil">Foto warna</dt>
+        <dd class="mt-1 font-serif text-[28px] font-semibold leading-none">{ringkasan.foto}</dd>
       </div>
       <div>
-        <dt class="text-[12px] uppercase tracking-[.08em] text-soga">Harga</dt>
-        <dd class="tabular mt-1 text-[20px] font-medium leading-none text-indigo">{rupiah(100000)}</dd>
+        <dt class="label-kecil">Harga</dt>
+        <dd class="tabular mt-1 text-[20px] font-medium leading-none text-sogan">{rupiah(100000)}</dd>
       </div>
     </dl>
 
@@ -57,16 +57,16 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
     <section class="mt-12" aria-labelledby="daftar-model">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-[12px] uppercase tracking-[.08em] text-soga">Daftar lengkap</p>
-          <h2 id="daftar-model" class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Pilih model.</h2>
+          <p class="label-kecil">Daftar lengkap</p>
+          <h2 id="daftar-model" class="mt-2 font-serif text-[28px] font-semibold leading-tight lg:text-[32px]">Pilih model</h2>
         </div>
         <p class="max-w-[360px] text-[13px] leading-6 text-muted">
           Klik nama model untuk melihat semua warna dan foto. Harga di halaman ini mengikuti data katalog.
         </p>
       </div>
 
-      <div class="mt-6 border-t border-ink/25">
-        <div class="hidden grid-cols-[56px_1fr_100px_120px] gap-4 border-b border-ink/15 py-2 text-[12px] uppercase tracking-[.08em] text-soga md:grid">
+      <div class="mt-6 border-t border-garis">
+        <div class="hidden grid-cols-[56px_1fr_100px_120px] gap-4 border-b border-garis py-2 label-kecil md:grid">
           <span>No.</span>
           <span>Model</span>
           <span>Warna</span>
@@ -77,15 +77,15 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
           semua.map((p) => (
             <a
               href={`/produk/${p.slug}/`}
-              class="grid min-h-14 grid-cols-[40px_1fr_auto] items-center gap-4 border-b border-ink/15 py-2 text-ink hover:text-soga md:grid-cols-[56px_1fr_100px_120px]"
+              class="grid min-h-14 grid-cols-[40px_1fr_auto] items-center gap-4 border-b border-garis py-2 text-sogan hover:underline hover:underline-offset-4 md:grid-cols-[56px_1fr_100px_120px]"
             >
-              <span class="tabular text-[12px] text-soga">{nomor(p.nomor)}</span>
+              <span class="tabular text-[12px] text-emas-teks">{nomor(p.nomor)}</span>
               <span class="min-w-0">
-                <span class="block truncate font-serif text-[22px] leading-tight">{p.nama}</span>
+                <span class="block truncate font-serif text-[22px] font-semibold leading-tight">Kaftan {p.nama}</span>
                 <span class="mt-0.5 block text-[12px] leading-5 text-muted md:hidden">{p.foto.length} warna</span>
               </span>
               <span class="hidden text-[13px] leading-5 text-muted md:block">{p.foto.length} warna</span>
-              <span class="tabular text-right text-[13px] leading-5 text-indigo">{rupiah(p.harga)}</span>
+              <span class="tabular text-right text-[13px] leading-5 text-sogan">{rupiah(p.harga)}</span>
             </a>
           ))
         }
@@ -93,21 +93,21 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
     </section>
 
     <!-- Cara pesan -->
-    <section id="cara-pesan" class="mt-16 border-t border-ink/15 pt-10">
+    <section id="cara-pesan" class="mt-16 border-t border-garis pt-10">
       <div class="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
         <div>
-          <p class="text-[12px] uppercase tracking-[.08em] text-soga">Cara pesan</p>
-          <h2 class="mt-2 font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Dua langkah.</h2>
+          <p class="label-kecil">Cara pesan</p>
+          <h2 class="mt-2 font-serif text-[28px] font-semibold leading-tight lg:text-[32px]">Dua langkah</h2>
         </div>
         <ol class="grid gap-5 sm:grid-cols-2">
-          <li class="border-t border-ink/20 pt-4">
-            <p class="tabular text-[12px] text-soga">01</p>
-            <h3 class="mt-2 font-serif text-[24px] leading-tight">Susun di keranjang</h3>
+          <li class="border-t border-garis pt-4">
+            <p class="tabular text-[12px] text-emas-teks">01</p>
+            <h3 class="mt-2 font-serif text-[24px] font-semibold leading-tight">Susun di keranjang</h3>
             <p class="mt-2 text-[14px] leading-6 text-muted">Buka halaman model, pilih warna dan jumlah, lalu tambahkan ke keranjang.</p>
           </li>
-          <li class="border-t border-ink/20 pt-4">
-            <p class="tabular text-[12px] text-soga">02</p>
-            <h3 class="mt-2 font-serif text-[24px] leading-tight">Cek ongkir lalu pesan</h3>
+          <li class="border-t border-garis pt-4">
+            <p class="tabular text-[12px] text-emas-teks">02</p>
+            <h3 class="mt-2 font-serif text-[24px] font-semibold leading-tight">Cek ongkir lalu pesan</h3>
             <p class="mt-2 text-[14px] leading-6 text-muted">Cek perkiraan ongkir di keranjang, lalu tanya stok lewat WhatsApp atau marketplace.</p>
           </li>
         </ol>
@@ -116,7 +116,7 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
       <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {waSheet && (
           <a
-            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-wa px-6 py-3 text-[14px] font-medium text-white hover:brightness-95"
+            class="tombol tombol-garis"
             href={waSheet}
             target="_blank"
             rel="noreferrer"
@@ -124,14 +124,14 @@ const waSheet = linkWa('Halo Batik Astina, saya mau pesan kaftan Rp100.000. Bole
           >Chat WhatsApp <span aria-hidden="true">↗</span></a>
         )}
         <a
-          class="inline-flex min-h-11 items-center justify-center gap-2 bg-indigo px-6 py-3 text-[14px] font-medium text-paper hover:bg-ink"
+          class="tombol tombol-utama"
           href="https://www.tokopedia.com/batik-astina/product"
           target="_blank"
           rel="noreferrer"
           aria-label="Beli di Tokopedia, membuka tab baru"
         >Beli di Tokopedia <span aria-hidden="true">↗</span></a>
         <a
-          class="inline-flex min-h-11 items-center justify-center gap-2 border border-line px-6 py-3 text-[14px] text-indigo hover:border-indigo"
+          class="tombol tombol-garis"
           href="https://shopee.co.id/elrumycollection"
           target="_blank"
           rel="noreferrer"

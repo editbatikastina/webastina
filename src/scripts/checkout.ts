@@ -6,6 +6,7 @@
  * katalog; angka dari browser tidak pernah dipercaya.
  */
 import { bacaOngkir, bacaKeranjang, beratKirimKg, formatRupiah, jumlahUnit } from './keranjang';
+import { lacak } from './meta';
 
 interface ProdukData {
   slug: string;
@@ -88,11 +89,11 @@ function mulai(data: DataHalaman) {
     daftar.innerHTML = '';
     for (const b of baris) {
       const row = document.createElement('div');
-      row.className = 'flex gap-3 border-b border-ink/15 py-4';
+      row.className = 'flex gap-3 border-b border-garis py-3';
       row.innerHTML = `
-        <img src="${b.produk.foto}" alt="" width="64" height="80" class="h-20 w-16 shrink-0 object-cover" />
+        <img src="${b.produk.foto}" alt="" width="64" height="80" class="h-20 w-16 shrink-0 rounded-[12px] object-cover" />
         <div class="min-w-0 flex-1">
-          <p class="font-serif text-[16px] leading-tight">${b.produk.nama}</p>
+          <p class="font-serif text-[20px] font-semibold leading-tight">Kaftan ${b.produk.nama}</p>
           <p class="mt-1 text-[12px] leading-5 text-muted">${b.warnaLabel} · ${b.qty} x ${formatRupiah(b.produk.harga)}</p>
         </div>
         <p class="tabular shrink-0 text-[14px]">${formatRupiah(b.jumlah)}</p>
@@ -123,6 +124,15 @@ function mulai(data: DataHalaman) {
     tulis('ringkas-ongkir', 'Dikonfirmasi admin');
     tulis('ringkas-total', formatRupiah(subtotal));
   }
+
+  const dataPixel = {
+    content_ids: [...new Set(items.map((i) => i.slug))],
+    content_type: 'product',
+    num_items: jumlahUnit(items),
+    value: subtotal,
+    currency: 'IDR',
+  };
+  lacak('InitiateCheckout', dataPixel);
 
   /* ── submit ───────────────────────────────────────────────────────────── */
 
@@ -196,7 +206,11 @@ function mulai(data: DataHalaman) {
       }
 
       const tujuan = `/pesanan/?kode=${encodeURIComponent(jawaban.kode)}#t=${encodeURIComponent(jawaban.token)}`;
-      window.location.assign(tujuan);
+      // Pesanan masuk, tapi belum dibayar (admin konfirmasi lewat WhatsApp),
+      // jadi dicatat sebagai Lead, bukan Purchase. Jeda singkat supaya
+      // kiriman Pixel sempat jalan sebelum pindah halaman.
+      lacak('Lead', dataPixel, jawaban.kode);
+      window.setTimeout(() => window.location.assign(tujuan), 300);
     } catch {
       pesan('Koneksi terputus. Coba lagi; pesanan yang sama tidak akan tercatat dua kali.');
       tombol?.removeAttribute('disabled');

@@ -19,11 +19,17 @@ const favicon = '/favicon.svg';
 
 /**
  * Slot integrasi Meta (issue #6). Kosong = tidak dirender sama sekali
- * (nol berat, nol error console). Diisi saat akun Meta Business siap,
- * tanpa menyentuh halaman mana pun.
+ * (nol berat, nol error console).
+ *
+ * GANTI_PIXEL_ID: isi Pixel ID dari Meta Events Manager (angka ±15 digit).
+ * Cara paling mudah: tambahkan variabel lingkungan PUBLIC_META_PIXEL_ID di
+ * Cloudflare Pages (Settings > Environment variables), lalu deploy ulang.
+ * Bisa juga ditulis langsung di antara tanda kutip di bawah.
+ * Kode verifikasi domain Meta (opsional): PUBLIC_META_VERIFIKASI.
  */
-const META_PIXEL_ID = '';
-const META_VERIFIKASI = '';
+const env = import.meta.env as Record<string, string | undefined>;
+const META_PIXEL_ID = (env.PUBLIC_META_PIXEL_ID ?? '').trim() || '';
+const META_VERIFIKASI = (env.PUBLIC_META_VERIFIKASI ?? '').trim() || '';
 
 /* Token verifikasi Google Search Console. */
 const GOOGLE_SITUS_VERIFIKASI = '5QZrSjKR0a-fnCLibca7s7Ml27wg_GUVXVD5wXL2j70';
@@ -39,7 +45,7 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#2b1d14" />
     <meta name="generator" content={Astro.generator} />
     <title>{judul}</title>
     <meta name="description" content={deskripsi} />
@@ -59,7 +65,7 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     {META_PIXEL_ID && (
@@ -70,9 +76,12 @@ const kanonik = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astr
       </script>
     )}
   </head>
-  <body class="min-h-screen bg-mori font-sans text-ink antialiased">
+  <body class="min-h-screen bg-gading font-sans text-sogan antialiased">
     <slot />
     <script>
+      import { lacakKlikWhatsApp } from '../scripts/meta';
+      lacakKlikWhatsApp();
+
       const cekFoto = (img: HTMLImageElement) => {
         if (img.complete && img.naturalWidth === 0) {
           img.style.opacity = '0';

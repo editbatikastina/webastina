@@ -4,17 +4,18 @@ import { rupiah, type Produk } from '../data/products';
 
 interface Props {
   p: Produk;
+  /** Kartu di atas lipatan pertama boleh dimuat lebih awal. */
+  prioritas?: boolean;
 }
 
-const { p } = Astro.props;
-const nomor = String(p.nomor).padStart(2, '0');
+const { p, prioritas = false } = Astro.props;
 const jumlahWarna = new Set(p.foto.map((f) => f.slugWarna)).size;
 const cari = `${p.nama} ${p.slug} ${p.foto.map((f) => f.warna).join(' ')}`.toLowerCase();
 ---
 
 <a
   href={`/produk/${p.slug}/`}
-  class="group block text-ink no-underline"
+  class="group block rounded-[20px] bg-kertas p-1.5 pb-3 text-sogan no-underline"
   data-produk
   data-slug={p.slug}
   data-nama={p.nama}
@@ -23,32 +24,29 @@ const cari = `${p.nama} ${p.slug} ${p.foto.map((f) => f.warna).join(' ')}`.toLow
   data-warna-utama={p.fotoUtama.slugWarna}
   data-label-utama={p.fotoUtama.warna}
 >
-  <div class="plate-photo relative aspect-[4/5] overflow-hidden">
-    <span class="img-fallback">{p.nama}</span>
+  <div class="plate-photo relative aspect-[4/5] overflow-hidden rounded-[16px] bg-gading">
+    <span class="img-fallback">Kaftan {p.nama}</span>
     <Image
       src={p.fotoUtama.src}
       alt={`Kaftan ${p.nama} warna ${p.fotoUtama.warna}`}
       width={640}
       format="webp"
-      loading="lazy"
+      loading={prioritas ? 'eager' : 'lazy'}
       class="relative h-full w-full object-cover"
       data-foto
     />
   </div>
 
-  <div class="mt-3 flex items-baseline justify-between gap-3 border-b border-ink/15 pb-2 text-[12px] leading-none">
-    <span class="tabular text-soga">{nomor}</span>
-    <span class="text-right text-muted" data-label-warna>{p.fotoUtama.warna}</span>
-  </div>
-
-  <div class="pt-3">
-    <h3 class="font-serif text-[20px] leading-tight group-hover:text-soga md:text-[22px]">{p.nama}</h3>
-    <div class="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span class="tabular text-[16px] font-medium text-indigo">{rupiah(p.harga)}</span>
-      <span class="text-[12px] leading-5 text-muted">{jumlahWarna} warna</span>
-    </div>
-    <span
-      class="mt-1 inline-block border-b border-ink/25 pb-0.5 text-[12px] leading-5 text-muted group-hover:border-soga group-hover:text-soga"
-    >Lihat warna</span>
+  <div class="px-1 pt-3 text-center">
+    <h3 class="font-serif text-[20px] font-semibold leading-tight group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 lg:text-[22px]">
+      Kaftan {p.nama}
+    </h3>
+    <p class="mt-1 text-[13px] leading-5 text-muted">
+      <span class="tabular font-semibold text-sogan">{rupiah(p.harga)}</span>
+      <span aria-hidden="true"> · </span><span class="sr-only">, </span>{jumlahWarna} warna
+    </p>
+    <p class="mt-0.5 text-[12px] leading-5 text-muted">
+      <span class="sr-only">Warna di foto: </span><span data-label-warna>{p.fotoUtama.warna}</span>
+    </p>
   </div>
 </a>

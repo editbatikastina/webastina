@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Langkah from '../components/Langkah.astro';
 import { getProduk, PACKING_GRAM, rupiah } from '../data/products';
 import { NOMOR_WA, WA_TERSEDIA } from '../data/toko';
 import { ONGKIR_CATATAN } from '../data/ongkir';
@@ -38,70 +39,68 @@ const dataHalaman = {
 
 <Base
   judul="Keranjang | Batik Astina"
-  deskripsi="Susun daftar kaftan dan gamis Batik Astina, cek perkiraan ongkir, lalu lanjutkan pesanan lewat WhatsApp atau marketplace."
+  deskripsi="Susun daftar kaftan Batik Astina, cek perkiraan ongkir dari Pekalongan, lalu lanjutkan pesanan."
   noindex
 >
   <Header />
-  <main id="main" class="mx-auto max-w-[1320px] px-5 pb-20 pt-10 md:px-8 md:pb-28 md:pt-14">
-    <div class="grid gap-6 border-b border-ink/20 pb-6 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
-      <div>
-        <p class="text-[12px] uppercase tracking-[.08em] text-soga">Langkah 1 dari 3</p>
-        <h1 class="mt-3 font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.94]">Daftar pesanan.</h1>
-      </div>
-      <div class="max-w-[440px] text-[13px] leading-6 text-muted lg:justify-self-end">
-        <p>Periksa model, warna, dan jumlah. Ongkir dihitung dari Pekalongan sebelum Anda mengisi data pengiriman.</p>
-        <p class="mt-2">Pilihan Anda tersimpan di browser ini.</p>
-      </div>
+  <main id="main" class="mx-auto max-w-[1248px] px-4 pb-16 pt-6 sm:px-6 lg:pb-24 lg:pt-8">
+    <Langkah aktif={1} />
+    <div class="mt-3 grid gap-3 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
+      <h1 class="font-serif text-[36px] font-semibold leading-[1.05] lg:text-[48px]">Keranjang</h1>
+      <p class="max-w-[440px] text-[14px] leading-[1.55] text-muted lg:justify-self-end">
+        Periksa model, warna, dan jumlah. Ongkir dihitung dari Pekalongan sebelum mengisi data pengiriman. Pilihan
+        tersimpan di browser ini.
+      </p>
     </div>
 
     <noscript>
       <style>#memuat-keranjang{display:none!important}</style>
-      <div class="mt-8 border-t border-ink/15 pt-5">
-        <p class="max-w-[560px] text-[14px] leading-7 text-muted">
+      <div class="panel mt-6 p-5">
+        <p class="max-w-[560px] text-[14px] leading-6 text-muted">
           Keranjang membutuhkan JavaScript. Tanpa JavaScript, daftar pesanan tidak bisa disusun di halaman ini. Buka
-          <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/katalog/">katalog</a>
+          <a class="tautan" href="/katalog/">katalog</a>
           atau
-          <a class="underline decoration-soga/40 underline-offset-4 hover:decoration-soga" href="/kaftan-100rb/">daftar harga</a>,
+          <a class="tautan" href="/kaftan-100rb/">daftar harga</a>,
           lalu pesan lewat WhatsApp atau marketplace.
         </p>
       </div>
     </noscript>
 
-    <p id="memuat-keranjang" class="mt-10 text-[14px] text-muted">Memuat keranjang...</p>
+    <p id="memuat-keranjang" class="mt-8 text-[14px] text-muted">Memuat keranjang…</p>
 
-    <section id="keranjang-kosong" class="mt-10 border-t border-ink/15 pt-8" aria-labelledby="judul-kosong" hidden>
-      <h2 id="judul-kosong" class="font-serif text-[clamp(2rem,4vw,3rem)] leading-none">Keranjang masih kosong.</h2>
-      <p class="mt-3 max-w-[480px] text-[15px] leading-7 text-muted">
-        Mulai dari katalog, pilih model, lalu tentukan warna dan jumlah. Setelah itu ongkir bisa dihitung dari Pekalongan.
+    <section id="keranjang-kosong" class="panel mt-6 px-6 py-12 text-center" aria-labelledby="judul-kosong" hidden>
+      <h2 id="judul-kosong" class="font-serif text-[28px] font-semibold leading-tight">Keranjang masih kosong</h2>
+      <p class="mx-auto mt-2 max-w-[440px] text-[15px] leading-[1.55] text-muted">
+        Pilih model dari katalog, tentukan warna dan jumlah. Setelah itu ongkir bisa dihitung dari Pekalongan.
       </p>
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-        <a class="inline-flex min-h-11 items-center justify-center bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink" href="/katalog/">Lihat {semua.length} model</a>
-        <a class="inline-flex min-h-11 items-center justify-center border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo" href="/kaftan-100rb/">Buka daftar harga</a>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <a class="tombol tombol-utama" href="/katalog/">Lihat {semua.length} model</a>
+        <a class="tombol tombol-garis" href="/kaftan-100rb/">Buka daftar harga</a>
       </div>
     </section>
 
-    <div id="keranjang-isi" class="mt-8 grid gap-10 lg:grid-cols-[1.25fr_.75fr] lg:items-start" hidden>
+    <div id="keranjang-isi" class="mt-6 grid gap-8 lg:grid-cols-[1.25fr_.75fr] lg:items-start" hidden>
       <section aria-labelledby="judul-item">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="judul-item" class="text-[12px] uppercase tracking-[.08em] text-soga">Model dipilih</h2>
+          <h2 id="judul-item" class="text-[15px] font-semibold">Model dipilih</h2>
           <button
             id="kosongkan"
             type="button"
-            class="inline-flex min-h-11 items-center text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-terakota"
+            class="inline-flex min-h-11 items-center text-[13px] text-muted underline decoration-garis-kontrol underline-offset-4 hover:text-galat hover:decoration-galat"
           >Kosongkan keranjang</button>
         </div>
 
-        <div id="daftar-item" class="mt-3 border-t border-ink/25"></div>
+        <div id="daftar-item" class="mt-2 flex flex-col gap-3"></div>
 
-        <p id="status-keranjang" class="mt-4 min-h-6 text-[13px] leading-6 text-soga" aria-live="polite" aria-atomic="true"></p>
+        <p id="status-keranjang" class="mt-3 min-h-6 text-[14px] leading-6 text-ok" aria-live="polite" aria-atomic="true"></p>
 
-        <a id="tambah-model" href="/katalog/" class="mt-4 inline-flex min-h-11 items-center border-b border-indigo pb-1 text-[14px] text-indigo hover:text-soga">Tambah model lain</a>
+        <a id="tambah-model" href="/katalog/" class="tombol tombol-garis mt-2">Tambah model lain</a>
       </section>
 
-      <aside class="border-t border-ink/25 pt-5 lg:sticky lg:top-[96px]" aria-labelledby="judul-ringkasan">
-        <h2 id="judul-ringkasan" class="text-[12px] uppercase tracking-[.08em] text-soga">Ringkasan</h2>
+      <aside class="panel p-5 lg:sticky lg:top-[96px]" aria-labelledby="judul-ringkasan">
+        <h2 id="judul-ringkasan" class="font-serif text-[26px] font-semibold leading-tight">Ringkasan</h2>
 
-        <dl class="mt-4 space-y-2 text-[14px]">
+        <dl class="mt-3 space-y-2 text-[14px]">
           <div class="flex items-baseline justify-between gap-4">
             <dt class="text-muted">Jumlah</dt>
             <dd id="ringkas-qty" class="tabular">0</dd>
@@ -119,11 +118,11 @@ const dataHalaman = {
           </div>
         </dl>
 
-        <div class="mt-6 border-t border-ink/15 pt-5">
-          <h3 class="text-[12px] uppercase tracking-[.08em] text-soga">Ongkir dari Pekalongan</h3>
+        <div class="mt-5 border-t border-garis pt-4">
+          <h3 class="text-[15px] font-semibold">Ongkir dari Pekalongan</h3>
 
-          <label for="tujuan" class="mt-3 block text-[13px] text-muted">Area tujuan</label>
-          <div id="pembungkus-area" class="relative mt-2">
+          <label for="tujuan" class="mt-3 block text-[13px] font-semibold text-muted">Area tujuan</label>
+          <div id="pembungkus-area" class="relative mt-1.5">
             <input
               id="tujuan"
               type="text"
@@ -135,50 +134,42 @@ const dataHalaman = {
               aria-describedby="petunjuk-area"
               autocomplete="off"
               placeholder="Kota, kecamatan, atau kode pos"
-              class="h-11 w-full border border-line bg-paper px-3 pr-12 text-[16px] text-ink placeholder:text-muted/70 focus:border-indigo"
+              class="isian pr-12"
             />
-            <span id="memuat-area" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted" aria-hidden="true" hidden>...</span>
+            <span id="memuat-area" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted" aria-hidden="true" hidden>…</span>
             <ul
               id="saran-area"
               role="listbox"
               aria-label="Saran area"
-              class="absolute left-0 top-full z-20 mt-1 max-h-64 w-full overflow-auto border border-line bg-paper"
+              class="absolute left-0 top-full z-20 mt-1 max-h-64 w-full overflow-auto rounded-[12px] border border-garis-kontrol bg-kertas"
               hidden
             ></ul>
           </div>
           <p id="petunjuk-area" class="mt-2 text-[12px] leading-5 text-muted">
             Ketik minimal 2 huruf, lalu pilih area dari daftar. Tarif muncul setelah area dipilih.
           </p>
-          <p id="status-area" class="mt-1 min-h-5 text-[12px] leading-5 text-soga" aria-live="polite" aria-atomic="true"></p>
+          <p id="status-area" class="mt-1 min-h-5 text-[12px] leading-5 text-emas-teks" aria-live="polite" aria-atomic="true"></p>
 
-          <p class="mt-3 text-[12px] leading-5 text-muted">
-            Tarif dihitung dari berat total. Angka ini estimasi; ongkir final dikonfirmasi admin sebelum pembayaran.
+          <p class="mt-2 text-[12px] leading-5 text-muted">
+            Tarif dihitung dari berat total. Angka ini perkiraan; ongkir final dikonfirmasi admin sebelum pembayaran.
           </p>
           <p id="batas-cek-ongkir" class="mt-2 text-[12px] leading-5 text-muted">
             Cek otomatis untuk maksimal 20 baris atau 50 buah. Pesanan lebih besar lewat WhatsApp atau marketplace.
           </p>
 
-          <button
-            id="cek-ongkir"
-            type="button"
-            aria-describedby="batas-cek-ongkir"
-            class="mt-3 inline-flex min-h-11 w-full items-center justify-center border border-indigo px-4 py-2.5 text-[14px] font-medium text-indigo hover:bg-indigo hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
-          >Cek ongkir</button>
-          <p id="status-ongkir" class="mt-3 min-h-6 text-[13px] leading-6 text-soga" aria-live="polite" aria-atomic="true"></p>
-          <div id="hasil-ongkir" class="mt-2"></div>
+          <button id="cek-ongkir" type="button" aria-describedby="batas-cek-ongkir" class="tombol tombol-garis mt-3 w-full">Cek ongkir</button>
+          <p id="status-ongkir" class="mt-3 min-h-6 text-[13px] leading-6 text-emas-teks" aria-live="polite" aria-atomic="true"></p>
+          <div id="hasil-ongkir" class="mt-1"></div>
         </div>
 
-        <div class="mt-6 border-t border-ink/15 pt-5">
+        <div class="mt-5 border-t border-garis pt-4">
           <div class="flex items-baseline justify-between gap-4">
-            <span id="label-total" class="text-[13px] text-muted">Subtotal</span>
-            <span id="ringkas-total" class="tabular text-[24px] font-medium text-indigo">Rp0</span>
+            <span id="label-total" class="text-[14px] text-muted">Subtotal</span>
+            <span id="ringkas-total" class="tabular text-[24px] font-bold">Rp0</span>
           </div>
           <p id="catatan-total" class="mt-1 text-right text-[12px] leading-5 text-muted">Belum termasuk ongkir.</p>
 
-          <a
-            class="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-indigo px-5 py-3 text-[14px] font-medium text-paper hover:bg-ink"
-            href="/checkout/"
-          >Lanjut isi data pengiriman</a>
+          <a class="tombol tombol-utama mt-5 min-h-12 w-full" href="/checkout/">Lanjut isi data pengiriman</a>
           <p class="mt-2 text-[12px] leading-5 text-muted">
             Pesanan masuk ke daftar kami dulu. Admin mengonfirmasi stok dan ongkir final lewat WhatsApp sebelum pembayaran.
           </p>
@@ -188,30 +179,36 @@ const dataHalaman = {
               id="pesan-wa"
               href="#"
               hidden
-              class="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-wa px-5 py-3 text-[14px] font-medium text-white hover:brightness-95"
+              class="tombol tombol-garis mt-4 w-full"
               target="_blank"
               rel="noreferrer"
             >Kirim daftar lewat WhatsApp <span aria-hidden="true">↗</span></a>
           ) : (
-            <p class="mt-5 border-t border-ink/15 pt-4 text-[13px] leading-6 text-muted">Nomor WhatsApp belum tersedia. Lanjutkan lewat marketplace.</p>
+            <p class="mt-4 border-t border-garis pt-4 text-[13px] leading-6 text-muted">Nomor WhatsApp belum tersedia. Lanjutkan lewat marketplace.</p>
           )}
 
-          <a
-            class="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 border border-line px-5 py-3 text-[14px] text-indigo hover:border-indigo"
-            href="https://www.tokopedia.com/batik-astina/product"
-            target="_blank"
-            rel="noreferrer"
-          >Beli lewat Tokopedia <span aria-hidden="true">↗</span></a>
-          <a
-            class="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 px-5 py-3 text-[14px] text-indigo underline decoration-line underline-offset-4 hover:text-soga"
-            href="https://shopee.co.id/elrumycollection"
-            target="_blank"
-            rel="noreferrer"
-          >Beli lewat Shopee <span aria-hidden="true">↗</span></a>
-
-          <p class="mt-3 text-[12px] leading-5 text-muted">
-            WhatsApp untuk konfirmasi stok dan ongkir. Pembayaran lewat marketplace atau sesuai petunjuk penjual.
-          </p>
+          <details class="mt-4 border-t border-garis pt-2">
+            <summary class="flex min-h-11 items-center justify-between gap-4 text-[14px] font-semibold">
+              <span class="faq-judul">Beli lewat Tokopedia atau Shopee</span>
+              <span class="faq-ikon text-[20px] leading-none text-emas-teks" aria-hidden="true">+</span>
+            </summary>
+            <div class="mt-2 flex flex-wrap gap-2 pb-2">
+              <a
+                class="tombol tombol-garis"
+                href="https://www.tokopedia.com/batik-astina/product"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Beli lewat Tokopedia, membuka tab baru"
+              >Tokopedia <span aria-hidden="true">↗</span></a>
+              <a
+                class="tombol tombol-garis"
+                href="https://shopee.co.id/elrumycollection"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Beli lewat Shopee, membuka tab baru"
+              >Shopee <span aria-hidden="true">↗</span></a>
+            </div>
+          </details>
         </div>
       </aside>
     </div>

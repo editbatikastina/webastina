@@ -325,7 +325,7 @@ function mulai() {
       opsi.setAttribute('aria-selected', String(i === indeksAktif));
       opsi.className = [
         'flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-2 text-[13px] leading-5',
-        i === indeksAktif ? 'bg-indigo text-paper' : 'text-ink hover:bg-indigo/5',
+        i === indeksAktif ? 'bg-sogan text-gading' : 'text-sogan hover:bg-gading',
       ].join(' ');
 
       const teks = document.createElement('span');
@@ -335,7 +335,7 @@ function mulai() {
       const kode = document.createElement('span');
       kode.className = [
         'tabular shrink-0 text-[11px]',
-        i === indeksAktif ? 'text-paper/80' : 'text-muted',
+        i === indeksAktif ? 'text-pasir' : 'text-muted',
       ].join(' ');
       kode.textContent = pilihan.provinsi;
 
@@ -419,12 +419,12 @@ function mulai() {
 
       const baris = node(
         'article',
-        'grid grid-cols-[76px_1fr] gap-4 border-b border-ink/15 py-5 sm:grid-cols-[96px_1fr]',
+        'grid grid-cols-[76px_1fr] gap-4 rounded-[16px] border border-garis bg-kertas p-3 sm:grid-cols-[96px_1fr] sm:p-4',
       );
 
-      const tautanFoto = node('a', 'block text-ink no-underline');
+      const tautanFoto = node('a', 'block text-sogan no-underline');
       tautanFoto.href = `/produk/${p.slug}/`;
-      const bingkai = node('div', 'aspect-[4/5] overflow-hidden bg-paper');
+      const bingkai = node('div', 'aspect-[4/5] overflow-hidden rounded-[12px] bg-gading');
       const foto = node('img', 'h-full w-full object-cover');
       foto.src = p.foto;
       foto.alt = `Kaftan ${p.nama} warna ${labelWarna}`;
@@ -437,26 +437,26 @@ function mulai() {
       const isiBaris = node('div', 'min-w-0');
       const kepala = node('div', 'flex items-start justify-between gap-4');
       const kiri = node('div', 'min-w-0');
-      kiri.append(
-        node('span', 'tabular block text-[12px] leading-none text-soga', String(p.nomor).padStart(2, '0')),
+      const nama = node(
+        'a',
+        'block font-serif text-[22px] font-semibold leading-tight text-sogan hover:underline hover:underline-offset-4',
+        `Kaftan ${p.nama}`,
       );
-
-      const nama = node('a', 'mt-1 block font-serif text-[24px] leading-tight text-ink hover:text-soga', p.nama);
       nama.href = `/produk/${p.slug}/`;
       kiri.append(nama);
       kiri.append(node('p', 'mt-1 text-[13px] leading-5 text-muted', `Warna ${labelWarna}`));
 
-      const harga = node('p', 'tabular shrink-0 text-[13px] leading-5 text-indigo', formatRupiah(p.harga));
+      const harga = node('p', 'tabular shrink-0 text-[13px] leading-5 text-muted', formatRupiah(p.harga));
       kepala.append(kiri, harga);
 
       const kaki = node('div', 'mt-4 flex flex-wrap items-center justify-between gap-4');
-      const grup = node('div', 'flex h-11 w-fit items-center border border-line');
+      const grup = node('div', 'flex h-11 w-fit items-center rounded-full border border-garis-kontrol bg-kertas');
       grup.setAttribute('role', 'group');
       grup.setAttribute('aria-label', `Jumlah ${p.nama}, warna ${labelWarna}`);
 
       const kurang = node(
         'button',
-        'flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40',
+        'flex h-11 w-11 items-center justify-center rounded-full text-[18px] text-sogan hover:bg-gading disabled:cursor-not-allowed disabled:opacity-40',
         '−',
       );
       kurang.type = 'button';
@@ -468,14 +468,14 @@ function mulai() {
 
       const angka = node(
         'span',
-        'tabular flex h-11 w-10 items-center justify-center border-x border-line text-[14px]',
+        'tabular flex h-11 w-10 items-center justify-center text-[15px] font-semibold',
         String(item.qty),
       );
       angka.setAttribute('aria-label', `Jumlah ${item.qty}`);
 
       const tambah = node(
         'button',
-        'flex h-11 w-11 items-center justify-center text-[18px] text-indigo hover:bg-indigo/5 disabled:cursor-not-allowed disabled:opacity-40',
+        'flex h-11 w-11 items-center justify-center rounded-full text-[18px] text-sogan hover:bg-gading disabled:cursor-not-allowed disabled:opacity-40',
         '+',
       );
       tambah.type = 'button';
@@ -489,12 +489,12 @@ function mulai() {
 
       const kanan = node('div', 'flex items-center gap-4');
       kanan.append(
-        node('p', 'tabular text-[15px] font-medium text-ink', formatRupiah(p.harga * item.qty)),
+        node('p', 'tabular text-[15px] font-bold text-sogan', formatRupiah(p.harga * item.qty)),
       );
 
       const hapus = node(
         'button',
-        'min-h-11 px-1 text-[13px] text-muted underline decoration-line underline-offset-4 hover:text-terakota',
+        'min-h-11 px-1 text-[13px] text-muted underline decoration-garis-kontrol underline-offset-4 hover:text-galat hover:decoration-galat',
         'Hapus',
       );
       hapus.type = 'button';
@@ -555,14 +555,14 @@ function mulai() {
     for (const rate of tampil) {
       const label = node(
         'label',
-        'flex min-h-11 cursor-pointer items-center gap-3 border-b border-ink/15 py-2',
+        'flex min-h-11 cursor-pointer items-center gap-3 border-b border-garis py-2',
       );
 
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'kurir';
       radio.value = kunciRate(rate);
-      radio.className = 'h-4 w-4 shrink-0 accent-indigo';
+      radio.className = 'h-4 w-4 shrink-0 accent-sogan';
       radio.checked = kunciRate(rate) === rateTerpilih;
       radio.setAttribute(
         'aria-label',
@@ -587,7 +587,7 @@ function mulai() {
       if (rate.service && !rate.perkiraan) nama.append(node('span', 'text-muted', ` ${rate.service}`));
 
       const kanan = node('span', 'shrink-0 text-right');
-      kanan.append(node('span', 'tabular block text-[14px] text-indigo', formatRupiah(rate.price)));
+      kanan.append(node('span', 'tabular block text-[14px] font-semibold text-sogan', formatRupiah(rate.price)));
       kanan.append(
         node(
           'span',
@@ -607,7 +607,7 @@ function mulai() {
     if (!semuaKurir && rates.length > 3) {
       const lihatSemua = node(
         'button',
-        'mt-2 inline-flex min-h-11 items-center text-[13px] text-indigo underline decoration-line underline-offset-4 hover:text-soga',
+        'tautan mt-2 inline-flex min-h-11 items-center text-[13px]',
         `Lihat semua ${rates.length} kurir`,
       );
       lihatSemua.type = 'button';
@@ -636,9 +636,9 @@ function mulai() {
     rateTerpilih = null;
     semuaKurir = false;
 
-    const kotak = node('div', 'border-l-2 border-terakota pl-3');
+    const kotak = node('div', 'rounded-[12px] border border-garis bg-gading p-3');
     kotak.append(
-      node('p', 'text-[13px] leading-6 text-ink', 'Tarif otomatis belum bisa dihitung.'),
+      node('p', 'text-[13px] font-semibold leading-6 text-sogan', 'Ongkir belum bisa dihitung.'),
     );
     kotak.append(
       node(

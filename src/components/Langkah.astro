@@ -1,0 +1,53 @@
+---
+/**
+ * Penanda langkah pemesanan: 1 Keranjang, 2 Data pengiriman, 3 Konfirmasi.
+ * Langkah aktif berwarna sogan dan memakai aria-current="step".
+ */
+interface Props {
+  aktif: 1 | 2 | 3;
+}
+
+const { aktif } = Astro.props;
+const langkah = [
+  { n: 1, label: 'Keranjang', href: '/keranjang/' },
+  { n: 2, label: 'Data pengiriman', href: '/checkout/' },
+  { n: 3, label: 'Konfirmasi', href: null },
+] as const;
+---
+
+<nav aria-label="Langkah pemesanan">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px]">
+    {
+      langkah.map((l, i) => {
+        const sekarang = l.n === aktif;
+        const lewat = l.n < aktif;
+        const isi = (
+          <>
+            <span
+              class:list={[
+                'tabular flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[13px] font-bold',
+                sekarang
+                  ? 'border-sogan bg-sogan text-gading'
+                  : lewat
+                    ? 'border-sogan bg-kertas text-sogan'
+                    : 'border-garis-kontrol bg-kertas text-muted',
+              ]}
+              aria-hidden="true"
+            >{l.n}</span>
+            <span class:list={[sekarang ? 'font-bold text-sogan' : lewat ? 'text-sogan' : 'text-muted']}>{l.label}</span>
+          </>
+        );
+        return (
+          <li class="flex items-center gap-2">
+            {i > 0 && <span class="h-px w-4 bg-garis-kontrol sm:w-8" aria-hidden="true" />}
+            {lewat && l.href ? (
+              <a href={l.href} class="flex min-h-11 items-center gap-2 hover:underline hover:underline-offset-4">{isi}</a>
+            ) : (
+              <span class="flex min-h-11 items-center gap-2" aria-current={sekarang ? 'step' : undefined}>{isi}</span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>
